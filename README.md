@@ -1,6 +1,6 @@
 # HayatNFC · Hayat Yanımda
 
-**İklim krizi ve afetlere dayanıklı 2053 gençliği için NFC + QR acil sağlık kimliği ve internetsiz çalışan yapay zekâ destekli acil durum asistanı.**
+**İklim krizi ve afetlere dayanıklı 2053 gençliği için NFC acil sağlık kimliği ve internetsiz çalışan yapay zekâ destekli acil durum asistanı.**
 
 Yapay Zekâ ile Sürdürülebilir Gelecek Hackathonu · Karabük Üniversitesi · Aralık 2026
 Ekip: Emir Yılmaz · Kenan Ünal · Arda Kadir Bayar
