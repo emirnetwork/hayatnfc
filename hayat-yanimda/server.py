@@ -175,6 +175,8 @@ KURALLAR:
 2. Kullanıcının durumuna en uygun kaynağı seç ve adımları onun cümlesine göre sadeleştirip sırala (en fazla 6 adım).
 3. Kaynaklar soruyu karşılamıyorsa "kapsam_disi": true döndür.
 4. Hayati tehlike olabilecek her durumda 112'yi aramayı ilk adımlarda belirt.
+5. Türkçe karakterleri (ç,ğ,ı,ö,ş,ü) her zaman doğru kullan.
+6. Kaynaktaki güvenlik adımlarını atlama; sadece sırasını ve dilini kişiye göre uyarla.
 Yanıtı yalnızca şu JSON biçiminde ver:
 {"baslik": "kısa başlık", "adimlar": ["adım 1", "adım 2"], "kullanilan_kaynaklar": ["kaynak_id"], "kapsam_disi": false}"""
 
