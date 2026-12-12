@@ -1,0 +1,517 @@
+{
+  "_aciklama": "Hayat Yanımda offline bilgi tabanı. Her kayıt: id, baslik, ornek_sorular (kullanıcının yazabileceği farklı cümleler), adimlar, kritik (true ise hayati durum). Yeni konu eklemek için aynı yapıda bir kayıt ekleyin. Gerçek kullanımdan önce bir sağlık profesyoneline kontrol ettirin.",
+  "kayitlar": [
+    {
+      "id": "nefes_yok",
+      "kritik": true,
+      "baslik": "Nefes Almıyor / Kalp Durması",
+      "ornek_sorular": [
+        "nefes almıyor",
+        "nefesi yok",
+        "kalbi durdu",
+        "kalp atmıyor",
+        "nabız yok",
+        "kalp masajı nasıl yapılır",
+        "suni teneffüs",
+        "cpr",
+        "tepki vermiyor nefes almıyor"
+      ],
+      "adimlar": [
+        "<b>Hemen 112</b>'yi ara ve telefonu hoparlöre al; görevli seni adım adım yönlendirir.",
+        "Kişiyi sert bir zemine sırtüstü yatır.",
+        "Ellerini göğsün ortasına üst üste koy; kollarını bükmeden dakikada 100–120 kez, yaklaşık 5–6 cm derinlikte bastır.",
+        "Yakında otomatik eksternal defibrilatör (OED) varsa getirt ve cihazın sesli komutlarını izle.",
+        "Sağlık ekibi gelene veya kişi nefes almaya başlayana kadar durma."
+      ],
+      "anahtar": []
+    },
+    {
+      "id": "deprem",
+      "kritik": false,
+      "baslik": "Deprem / Afet Yönlendirmesi",
+      "ornek_sorular": [
+        "deprem oluyor",
+        "deprem oldu ne yapmalıyım",
+        "her yer sallanıyor",
+        "sarsıntı",
+        "enkaz altındayım",
+        "göçük altında kaldım",
+        "bina yıkıldı",
+        "artçı sarsıntı",
+        "deprem anında ne yapılır"
+      ],
+      "adimlar": [
+        "Sarsıntı sırasında <b>Çök-Kapan-Tutun</b> pozisyonu al; cam, dolap ve ağır eşyalardan uzaklaş.",
+        "Sarsıntı bitene kadar yerinde kal. Asansör ve merdiven kullanma.",
+        "HayatNFC bilekliğini, anahtarlığını veya çanta etiketini görünür tut; ilk müdahale ekibi kritik sağlık bilgine ulaşabilir.",
+        "Enkaz altındaysan: ağzını bir bezle kapat, gereksiz hareket etme, boruya veya duvara vurarak ya da düdükle ses ver. Sürekli bağırma, enerjini koru.",
+        "Mümkünse <b>112</b>'yi ara. Sarsıntı bitince afet toplanma alanına git."
+      ],
+      "anahtar": [
+        "deprem",
+        "sarsinti",
+        "sallan",
+        "enkaz",
+        "gocuk",
+        "yikil",
+        "cokt"
+      ]
+    },
+    {
+      "id": "alerji",
+      "kritik": false,
+      "baslik": "Ciddi Alerjik Reaksiyon",
+      "ornek_sorular": [
+        "alerjim tuttu",
+        "alerji krizi",
+        "arı soktu",
+        "dudaklarım şişiyor",
+        "dili şişti",
+        "her yerim kaşınıyor kurdeşen",
+        "anafilaksi",
+        "fıstık yedi nefes alamıyor",
+        "ilaca alerji",
+        "adrenalin kalemi nasıl kullanılır"
+      ],
+      "adimlar": [
+        "Nefes darlığı, dil veya dudak şişmesi, yaygın kurdeşen ya da baş dönmesi varsa <b>hemen 112</b>'yi ara.",
+        "Kişinin adrenalin oto-enjektörü varsa kullanmasına yardım et (uyluğun dış yan yüzüne).",
+        "Alerjiye yol açan şeyden (yiyecek, arı, ilaç) uzaklaştır.",
+        "Nefes almakta zorlanıyorsa oturt; baygınlık hissi varsa sırtüstü yatırıp bacaklarını kaldır.",
+        "Belirtiler geçse bile sağlık ekibince değerlendirilmesi gerekir. HayatNFC profili alerji bilgisini ekibe gösterir."
+      ],
+      "anahtar": [
+        "alerj",
+        "anafilak",
+        "kurdesen",
+        "sisi",
+        "sism",
+        "sisti",
+        "sokt",
+        "fistig",
+        "bogazim kapan",
+        "adrenalin",
+        "epipen"
+      ]
+    },
+    {
+      "id": "bayilma",
+      "kritik": false,
+      "baslik": "Bayılma / Bilinç Kaybı",
+      "ornek_sorular": [
+        "arkadaşım bayıldı",
+        "bayılacak gibiyim",
+        "yere yığıldı",
+        "bilinci kapalı ama nefes alıyor",
+        "kendinde değil",
+        "gözleri kapandı düştü",
+        "başım dönüyor bayılıyorum"
+      ],
+      "adimlar": [
+        "Kişiyi güvenli bir yere sırtüstü yatır; ortam tehlikeliyse önce kendini koru.",
+        "Nefes alıp almadığını kontrol et. <b>Nefes almıyorsa hemen 112</b>'yi ara.",
+        "Nefes alıyorsa bacaklarını 20–30 cm kaldır, sıkı giysilerini gevşet.",
+        "1 dakika içinde kendine gelmezse <b>112</b>'yi ara ve kişiyi yan yatır (derlenme pozisyonu).",
+        "Tam kendine gelene kadar yiyecek veya içecek verme."
+      ],
+      "anahtar": [
+        "bayil",
+        "bilinc",
+        "kendine gel",
+        "yigil",
+        "kendinde"
+      ]
+    },
+    {
+      "id": "kanama",
+      "kritik": false,
+      "baslik": "Kanama Kontrolü",
+      "ornek_sorular": [
+        "çok kanıyor",
+        "kanama durmuyor",
+        "elimi kestim",
+        "derin kesik",
+        "yaralandı kan akıyor",
+        "bacağından kan geliyor",
+        "kanama nasıl durdurulur"
+      ],
+      "adimlar": [
+        "Varsa eldiven tak veya araya temiz bir bez koy.",
+        "Yaranın üzerine temiz bezle <b>doğrudan ve sıkıca bastır</b>.",
+        "Bez ıslanırsa kaldırma; üstüne yenisini ekleyip bastırmaya devam et.",
+        "Kanama yoğunsa veya durmuyorsa <b>112</b>'yi ara.",
+        "Kişiyi sıcak tut ve yanında kal. Kan grubu bilgisi HayatNFC profilinde yer alır."
+      ],
+      "anahtar": [
+        "kan ",
+        "kaniy",
+        "kanam",
+        "kesik",
+        "kest",
+        "yaram",
+        "fiskir",
+        "yarasi",
+        "yaradan"
+      ]
+    },
+    {
+      "id": "yangin",
+      "kritik": false,
+      "baslik": "Yangın ve Yanık",
+      "ornek_sorular": [
+        "yangın çıktı",
+        "her yer duman",
+        "ev yanıyor",
+        "elim yandı",
+        "yanık var",
+        "kaynar su döküldü",
+        "üstüm tutuştu"
+      ],
+      "adimlar": [
+        "Binayı terk et ve <b>112</b>'yi ara. Asansör kullanma.",
+        "Duman varsa eğilerek veya emekleyerek ilerle; ağzını ıslak bir bezle kapat.",
+        "Kapıyı açmadan önce elinin tersiyle kontrol et; sıcaksa açma, başka çıkış ara.",
+        "Giysin tutuşursa: <b>dur, yere yat, yuvarlan</b>.",
+        "Yanıkları 10–20 dakika ılık akan suyla soğut; buz, yoğurt veya diş macunu sürme."
+      ],
+      "anahtar": [
+        "yangin",
+        "duman",
+        "alev",
+        "yanik",
+        "yaniyor",
+        "yandi",
+        "tutus",
+        "kaynar"
+      ]
+    },
+    {
+      "id": "nobet",
+      "kritik": false,
+      "baslik": "Sara (Epilepsi) Nöbeti",
+      "ornek_sorular": [
+        "nöbet geçiriyor",
+        "sara krizi",
+        "epilepsi",
+        "titriyor kasılıyor",
+        "ağzından köpük geliyor",
+        "kasılma nöbeti",
+        "sara krizi geçiriyor",
+        "epilepsi nöbeti geçirdi",
+        "bayıldı ve titriyor"
+      ],
+      "adimlar": [
+        "Çevredeki sert ve keskin eşyaları uzaklaştır, başının altına yumuşak bir şey koy.",
+        "Kişiyi tutmaya çalışma, <b>ağzına hiçbir şey sokma</b>.",
+        "Nöbetin süresini tut.",
+        "Nöbet 5 dakikadan uzun sürerse, tekrarlarsa, kişi yaralandıysa ya da ilk nöbetiyse <b>112</b>'yi ara.",
+        "Nöbet bitince kişiyi yan yatır ve kendine gelene kadar yanında kal."
+      ],
+      "anahtar": [
+        "nobet",
+        "sara",
+        "epilep",
+        "kasil",
+        "kopuk"
+      ]
+    },
+    {
+      "id": "astim",
+      "kritik": false,
+      "baslik": "Astım Krizi",
+      "ornek_sorular": [
+        "astım krizi",
+        "nefes alamıyorum hırıltı",
+        "inhaler",
+        "fısfıs",
+        "nefes darlığı"
+      ],
+      "adimlar": [
+        "Kişiyi dik oturt ve sakin kalmasına yardım et.",
+        "Kendi kurtarıcı inhalerini (genellikle mavi) kullanmasına yardım et.",
+        "Birkaç dakikada düzelmiyorsa, konuşamıyorsa veya dudakları morarıyorsa <b>112</b>'yi ara.",
+        "Sıkı giysilerini gevşet; dumanlı veya tozlu ortamdan uzaklaştır."
+      ],
+      "anahtar": [
+        "astim",
+        "inhaler",
+        "hirilti",
+        "fisfis"
+      ]
+    },
+    {
+      "id": "seker",
+      "kritik": false,
+      "baslik": "Diyabet / Kan Şekeri Düşmesi",
+      "ornek_sorular": [
+        "şekerim düştü",
+        "diyabet krizi",
+        "şeker hastası titriyor terliyor",
+        "hipoglisemi",
+        "insülin",
+        "kan şekeri düşük"
+      ],
+      "adimlar": [
+        "Kişinin bilinci açık ve yutabiliyorsa şekerli bir içecek, meyve suyu veya şeker ver.",
+        "15 dakika bekle; düzelmezse bir kez daha ver.",
+        "<b>Bilinci bulanık veya yutamıyorsa ağızdan hiçbir şey verme</b>, hemen <b>112</b>'yi ara.",
+        "Düzelince kişi bir şeyler yemeli. Diyabet bilgisi HayatNFC profilinde yer alır."
+      ],
+      "anahtar": [
+        "seker",
+        "diyabet",
+        "insulin",
+        "hipoglis"
+      ]
+    },
+    {
+      "id": "bogulma",
+      "kritik": false,
+      "baslik": "Soluk Yolu Tıkanması (Boğulma)",
+      "ornek_sorular": [
+        "boğazına yemek kaçtı",
+        "boğuluyor",
+        "lokma takıldı",
+        "nefes alamıyor öksüremiyor",
+        "heimlich",
+        "boğazında bir şey kaldı",
+        "çocuk boğuluyor",
+        "yemek boğazında kaldı"
+      ],
+      "adimlar": [
+        "Kişi öksürebiliyorsa güçlü öksürmeye devam etmesini söyle.",
+        "Öksüremiyor, konuşamıyor veya nefes alamıyorsa <b>112</b>'yi ara.",
+        "Öne eğerek kürek kemiklerinin arasına 5 kez sert vur.",
+        "Geçmezse arkasına geç, ellerini göbeğin üstünde birleştir ve içe-yukarı 5 kez bastır (Heimlich). Dönüşümlü tekrarla.",
+        "Kişi bilincini kaybederse yere yatır ve 112 görevlisinin yönlendirmesiyle kalp masajına başla."
+      ],
+      "anahtar": [
+        "bogul",
+        "bogaz",
+        "lokma",
+        "heimlich",
+        "takil",
+        "bogazina kac"
+      ]
+    },
+    {
+      "id": "kirik",
+      "kritik": false,
+      "baslik": "Kırık / Burkulma Şüphesi",
+      "ornek_sorular": [
+        "kolum kırıldı",
+        "bacağı kırık olabilir",
+        "ayağımı burktum",
+        "düştü kemiği kırıldı",
+        "çıkık"
+      ],
+      "adimlar": [
+        "Yaralı bölgeyi hareket ettirme; bulduğun pozisyonda destekle.",
+        "Açık yara varsa temiz bir bezle ört, kemiği yerine itmeye çalışma.",
+        "Şişlik için bez sarılı soğuk uygula (buzu doğrudan cilde koyma).",
+        "Şiddetli ağrı, şekil bozukluğu veya baş-boyun-sırt yaralanması şüphesinde <b>112</b>'yi ara; kişiyi kımıldatma."
+      ],
+      "anahtar": [
+        "kirik",
+        "kiril",
+        "burk",
+        "cikik"
+      ]
+    },
+    {
+      "id": "panik",
+      "kritik": false,
+      "baslik": "Panik ve Yoğun Kaygı",
+      "ornek_sorular": [
+        "panik atak",
+        "çok korkuyorum",
+        "kalbim çok hızlı atıyor kaygı",
+        "sakinleşemiyorum",
+        "nefesim daralıyor panik"
+      ],
+      "adimlar": [
+        "Güvenli ve sakin bir yere geç.",
+        "Yavaş nefes al: 4 saniye burnundan al, 6 saniye ağzından ver. Birkaç dakika tekrarla.",
+        "Etrafında gördüğün 5 şeyi say; bu, dikkatini şimdiye getirir.",
+        "Göğüs ağrısı, bayılma hissi veya geçmeyen nefes darlığı varsa bunu panik sanma, <b>112</b>'yi ara."
+      ],
+      "anahtar": [
+        "panik",
+        "kayg",
+        "kork",
+        "sakinles",
+        "endise",
+        "stres",
+        "gergin"
+      ]
+    },
+    {
+      "id": "gogus_agrisi",
+      "kritik": false,
+      "baslik": "Göğüs Ağrısı (Kalp Krizi Şüphesi)",
+      "ornek_sorular": [
+        "göğsüm ağrıyor",
+        "kalp krizi geçiriyor",
+        "sol koluma vuran ağrı",
+        "göğsümde baskı var",
+        "kalbim ağrıyor",
+        "göğsü sıkışıyor",
+        "göğsüm sıkışıyor"
+      ],
+      "adimlar": [
+        "<b>Hemen 112</b>'yi ara.",
+        "Kişiyi rahat bir pozisyonda oturt, hareket ettirme ve sakin tut.",
+        "Sıkı giysilerini gevşet.",
+        "Bilincini kaybeder ve nefes almazsa 112 görevlisinin yönlendirmesiyle kalp masajına başla."
+      ],
+      "anahtar": [
+        "gogs",
+        "gogus",
+        "kalp kriz",
+        "sol kol",
+        "kalbim agri"
+      ]
+    },
+    {
+      "id": "internet",
+      "kritik": false,
+      "baslik": "İnternet / Şebeke Kesintisi",
+      "ornek_sorular": [
+        "internet yok",
+        "şebeke çekmiyor",
+        "telefon çekmiyor",
+        "arama yapamıyorum",
+        "bağlantı koptu",
+        "hat yok",
+        "mesaj gitmiyor"
+      ],
+      "adimlar": [
+        "Acil çağrı için <b>112</b>'yi yine de dene; acil aramalar başka operatörün şebekesi üzerinden de bağlanabilir.",
+        "Arama geçmiyorsa kısa SMS gönder; SMS kesintide daha kolay iletilebilir.",
+        "Şarjı koru: ekran parlaklığını azalt, gereksiz uygulamaları kapat.",
+        "HayatNFC etiketin internet olmadan da görevliye seni tanıtmanın yolu; etiketi görünür tut.",
+        "Önceden belirlenen afet toplanma alanına git."
+      ],
+      "anahtar": [
+        "internet",
+        "sebeke",
+        "cekmiy",
+        "hat yok",
+        "baglanti",
+        "sinyal",
+        "arama yapam"
+      ]
+    },
+    {
+      "id": "hayatnfc",
+      "kritik": false,
+      "baslik": "HayatNFC Nasıl Çalışır?",
+      "ornek_sorular": [
+        "hayatnfc nedir",
+        "nasıl kullanılır",
+        "nfc bileklik ne işe yarar",
+        "profilimi nasıl oluştururum",
+        "kayıt olmak istiyorum",
+        "etiket nasıl okutulur",
+        "qr kod",
+        "bilgilerimi kim görebilir",
+        "verilerim güvende mi"
+      ],
+      "adimlar": [
+        "<b>Hesap / Giriş</b> bölümünden hesap aç ve <b>Sağlık Profilim</b> ekranında bilgilerini kaydet.",
+        "Bileklik, kart, anahtarlık veya çanta etiketini her gün yanında taşı.",
+        "Acil durumda görevli telefonunu etikete dokundurur veya QR kodu tarar.",
+        "Tam profil yalnızca yetkili görevli hesabına açılır; etiketin kendisi sağlık verisi taşımaz."
+      ],
+      "anahtar": [
+        "hayatnfc",
+        "nfc",
+        "bileklik",
+        "etiket",
+        "qr",
+        "profil",
+        "kayit ol",
+        "verilerim"
+      ]
+    },
+    {
+      "id": "suda_bogulma",
+      "kritik": false,
+      "baslik": "Suda Boğulma Tehlikesi",
+      "ornek_sorular": [
+        "denizde boğuluyor",
+        "havuzda biri boğuluyor",
+        "suya düştü yüzme bilmiyor",
+        "sahilde boğulmak üzere biri var",
+        "nehre düştü"
+      ],
+      "anahtar": [
+        "deniz",
+        "havuz",
+        "sahil",
+        "nehir",
+        "gol",
+        "suya",
+        "suda",
+        "yuzme"
+      ],
+      "adimlar": [
+        "Hemen yardım için bağır ve <b>112</b>'yi ara.",
+        "Eğitimin yoksa suya atlama; can simidi, ip, sopa veya yüzen bir cisim uzat ya da at.",
+        "Kişi sudan çıkarılınca nefes alıp almadığını kontrol et.",
+        "Nefes almıyorsa 112 görevlisinin yönlendirmesiyle kalp masajına başla.",
+        "Nefes alıyorsa yan yatır, ıslak giysilerini çıkarıp üşümemesi için ört."
+      ]
+    },
+    {
+      "id": "kafa",
+      "kritik": false,
+      "baslik": "Kafa Çarpması",
+      "ornek_sorular": [
+        "kafamı çarptım",
+        "başını vurdu",
+        "düştü kafasını çarptı",
+        "kafa travması",
+        "başım çarptı başım dönüyor"
+      ],
+      "anahtar": [
+        "kafa",
+        "basini carp",
+        "basimi carp",
+        "basini vur",
+        "travma"
+      ],
+      "adimlar": [
+        "Boyun ağrısı varsa veya düşme ciddiyse kişiyi hareket ettirme, <b>112</b>'yi ara.",
+        "Çarpan bölgeye beze sarılı soğuk uygula.",
+        "Kusma, bilinç bulanıklığı, aşırı uyku hali, şiddetlenen baş ağrısı veya konuşma bozukluğu olursa <b>hemen 112</b>'yi ara.",
+        "İlk saatlerde kişiyi yalnız bırakma ve belirtileri izle."
+      ]
+    },
+    {
+      "id": "sel",
+      "kritik": false,
+      "baslik": "Sel ve Su Baskını",
+      "ornek_sorular": [
+        "sel bastı",
+        "evi su bastı",
+        "sokaklar su altında",
+        "taşkın var",
+        "sel geliyor"
+      ],
+      "anahtar": [
+        "sel",
+        "su bask",
+        "su bast",
+        "taskin",
+        "su altinda"
+      ],
+      "adimlar": [
+        "Hemen yüksek bir yere çık; bodrum ve alt katlardan uzaklaş.",
+        "Akan suya yürüyerek veya araçla girme; 15 cm akan su bile insanı devirebilir.",
+        "Güvenliyse elektriği kapat, ıslak elle elektrikli cihazlara dokunma.",
+        "Mahsur kaldıysan <b>112</b>'yi ara ve yerini görünür bir şeyle belli et."
+      ]
+    }
+  ]
+}

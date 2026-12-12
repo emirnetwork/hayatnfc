@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f3ec">
+  <meta name="description" content="HayatNFC: Acil durumda kan grubu, alerji, kronik rahatsızlık ve acil iletişim bilgisine NFC veya QR ile hızlı ve yetkili erişim sağlayan öğrenci prototipi.">
+  <title>HayatNFC | Acil Sağlık Kimliği</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,600&family=Manrope:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- =========================================================
+     ÜST MENÜ
+     data-view  → ayrı ekranı (view) açar
+     data-scroll → ana sayfadaki bir bölüme kaydırır
+     ========================================================= -->
+<header class="topbar" id="topbar">
+  <a class="brand" href="#home" data-view-link="home" aria-label="HayatNFC ana sayfa">
+    <span class="brand-mark" aria-hidden="true">✚</span>
+    <span class="brand-text">Hayat<span class="accent">NFC</span><small data-i18n="brand.sub">Acil sağlık kimliği</small></span>
+  </a>
+
+  <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Menüyü aç/kapat">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav id="mainNav" class="main-nav" aria-label="Ana menü">
+    <button class="nav-link" data-scroll="how" data-i18n="nav.how">Nasıl çalışır</button>
+    <button class="nav-link" data-scroll="trust" data-i18n="nav.trust">Güvenlik</button>
+    <button class="nav-link" data-scroll="demo" data-i18n="nav.demo">Örnek profil</button>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <button class="nav-btn" data-view="register" data-i18n="nav.account">Hesap / Giriş</button>
+    <button class="nav-btn" data-view="profile" data-i18n="nav.profile">Sağlık Profilim</button>
+    <button class="nav-btn" data-view="responder" data-i18n="nav.responder">Görevli Paneli</button>
+    <button class="nav-btn" data-view="nfc" data-i18n="nav.nfc">Etiket Oku</button>
+    <div class="lang-switch" role="group" aria-label="Dil seçimi">
+      <button class="lang-btn active" data-lang="tr" aria-pressed="true">TR</button>
+      <button class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+<!-- =========================================================
+     ANA SAYFA (tanıtım akışı)
+     ========================================================= -->
+<section id="home" class="view active" aria-label="Ana sayfa">
+
+  <!-- 1) HERO -->
+  <div class="hero wrap">
+    <div class="hero-copy">
+      <p class="kicker" data-i18n="hero.kicker">ACİL DURUM SAĞLIK KİMLİĞİ · NFC + QR</p>
+      <h1 data-i18n-html="hero.title">Acil durumda <em>her saniye</em> önemlidir.</h1>
+      <p class="lead" data-i18n="hero.lead">HayatNFC; kan grubu, alerji, kronik rahatsızlık ve acil iletişim bilgisini bileklik, kart veya etiket üzerinden müdahale ekibine ulaştırmayı hedefler. Telefonunuzun kilidine, şarjına ya da ek bir uygulamaya bağlı kalmadan.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" data-scroll="demo"><span data-i18n="hero.cta1">Örnek profili incele</span> <span aria-hidden="true">→</span></button>
+        <button class="btn btn-ghost" data-scroll="how" data-i18n="hero.cta2">Nasıl çalışır?</button>
+      </div>
+      <ul class="hero-trust">
+        <li data-i18n="hero.t1">Etikette sağlık verisi tutulmaz</li>
+        <li data-i18n="hero.t2">Tam profil yalnızca yetkili görevliye</li>
+        <li data-i18n="hero.t3">Satır düzeyinde veri güvenliği (RLS)</li>
+      </ul>
+    </div>
+
+    <!-- Hero görseli: CSS ile çizilmiş bileklik + okunan profil kartı -->
+    <div class="hero-visual" aria-hidden="true">
+      <div class="pulse-rings"><span></span><span></span><span></span></div>
+      <div class="band">
+        <div class="band-strap"></div>
+        <div class="band-face">
+          <span class="band-logo">✚ HayatNFC</span>
+          <span class="band-qr"></span>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-head"><span class="dot-live"></span> <span data-i18n="hero.read">NFC okundu · 2 sn</span></div>
+        <div class="mini-row"><small data-i18n="demo.blood">Kan grubu</small><strong>0 Rh−</strong></div>
+        <div class="mini-row"><small data-i18n="demo.allergy">Alerji</small><strong class="crit" data-i18n="hero.allergyVal">Penisilin</strong></div>
+        <div class="mini-row"><small data-i18n="demo.ice">Acil iletişim</small><strong>●●● ●●●</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hızlı özellik şeridi -->
+  <div class="wrap">
+    <ul class="facts">
+      <li><strong data-i18n="facts.1a">Tek dokunuş</strong><span data-i18n="facts.1b">NFC veya QR ile açılır</span></li>
+      <li><strong data-i18n="facts.2a">Uygulamasız</strong><span data-i18n="facts.2b">Telefonun tarayıcısı yeterli</span></li>
+      <li><strong data-i18n="facts.3a">Şarjsız</strong><span data-i18n="facts.3b">Pasif çip, pil gerektirmez</span></li>
+      <li><strong data-i18n="facts.4a">İki katman</strong><span data-i18n="facts.4b">Temel bilgi + yetkili erişim</span></li>
+    </ul>
+  </div>
+
+  <!-- 2) SORUN -->
+  <section class="block wrap reveal" id="problem" aria-labelledby="problemTitle">
+    <div class="block-head">
+      <span class="num">01</span>
+      <p class="kicker" data-i18n="problem.kicker">SORUN</p>
+      <h2 id="problemTitle" data-i18n="problem.title">Acil durumda hasta çoğu zaman konuşamaz.</h2>
+      <p class="block-lead" data-i18n="problem.lead">Afet, kaza veya ani bir kriz anında müdahale ekibi tanımadığı biriyle karşılaşır. Kan grubu, alerjiler ve kullanılan ilaçlar bilinmeden verilen her karar risk taşır.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card">
+        <span class="card-icon" aria-hidden="true">?</span>
+        <h3 data-i18n="problem.c1t">Ekip bilgisiz çalışır</h3>
+        <p data-i18n="problem.c1p">Hasta bilinçsizse ya da panikteyse en kritik bilgiler sorulamaz.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon" aria-hidden="true">▯</span>
+        <h3 data-i18n="problem.c2t">Telefon yardım etmez</h3>
+        <p data-i18n="problem.c2p">Kilitli, şarjı bitmiş, kırılmış veya enkazın altında kalmış olabilir.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon" aria-hidden="true">⌁</span>
+        <h3 data-i18n="problem.c3t">Afette şebeke çöker</h3>
+        <p data-i18n="problem.c3p">Deprem gibi durumlarda internet ve mobil şebeke saatlerce kesilebilir.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3) NASIL ÇALIŞIR -->
+  <section class="block band-block reveal" id="how" aria-labelledby="howTitle">
+    <div class="wrap">
+      <div class="block-head">
+        <span class="num">02</span>
+        <p class="kicker" data-i18n="how.kicker">NASIL ÇALIŞIR</p>
+        <h2 id="howTitle" data-i18n="how.title">Kayıttan müdahaleye üç adım.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-no">1</span>
+          <h3 data-i18n="how.s1t">Profilini oluştur</h3>
+          <p data-i18n="how.s1p">E-posta ile hesap aç, doğrula ve sağlık profilini ayrı ekranda doldur. Bilgilerin yalnızca senin hesabına bağlı kayıtta tutulur.</p>
+          <button class="text-link" data-view="register"><span data-i18n="how.s1cta">Hesap oluştur</span> →</button>
+        </li>
+        <li class="step">
+          <span class="step-no">2</span>
+          <h3 data-i18n="how.s2t">Her gün yanında taşı</h3>
+          <p data-i18n="how.s2p">Bileklik, kart veya anahtarlık etiketi. Pasif NFC çipi pil istemez, kapanmaz, şarjı bitmez. QR kod yedek olarak her telefonda çalışır.</p>
+        </li>
+        <li class="step">
+          <span class="step-no">3</span>
+          <h3 data-i18n="how.s3t">Ekip okutur</h3>
+          <p data-i18n="how.s3p">Görevli telefonu etikete yaklaştırır. Temel acil bilgiler hızla görünür; tam profil ise yalnızca yetkisi doğrulanmış görevliye açılır.</p>
+          <button class="text-link" data-scroll="demo"><span data-i18n="how.s3cta">Örneği gör</span> →</button>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4) TAŞIMA ŞEKİLLERİ -->
+  <section class="block wrap reveal" id="carriers" aria-labelledby="carrierTitle">
+    <div class="block-head">
+      <span class="num">03</span>
+      <p class="kicker" data-i18n="carry.kicker">TAŞIMA ŞEKLİ</p>
+      <h2 id="carrierTitle" data-i18n="carry.title">Bir çip, farklı taşıma seçenekleri.</h2>
+      <p class="block-lead" data-i18n="carry.lead">Her seçenekte aynı NFC çipi ve QR kod bulunur. Kişi kendi günlük hayatına en uygun olanı seçer.</p>
+    </div>
+    <div class="grid-4">
+      <article class="card carrier"><span class="carrier-ic band-ic" aria-hidden="true"></span><h3 data-i18n="carry.c1t">Bileklik</h3><p data-i18n="carry.c1p">Su geçirmez silikon; duşta, sporda, uykuda üzerinde.</p></article>
+      <article class="card carrier"><span class="carrier-ic card-ic" aria-hidden="true"></span><h3 data-i18n="carry.c2t">Cüzdan kartı</h3><p data-i18n="carry.c2p">Kimlik kartının yanında, kredi kartı boyutunda.</p></article>
+      <article class="card carrier"><span class="carrier-ic key-ic" aria-hidden="true"></span><h3 data-i18n="carry.c3t">Anahtarlık</h3><p data-i18n="carry.c3p">Evden çıkarken unutulmayan tek eşya.</p></article>
+      <article class="card carrier"><span class="carrier-ic tag-ic" aria-hidden="true"></span><h3 data-i18n="carry.c4t">Etiket</h3><p data-i18n="carry.c4p">Okul çantası, kask veya tekerlekli sandalyeye yapıştırılır.</p></article>
+    </div>
+  </section>
+
+  <!-- 5) ÖRNEK PROFİL + ÇEVRİMDIŞI DAYANIKLILIK (etkileşimli) -->
+  <section class="block band-block reveal" id="demo" aria-labelledby="demoTitle">
+    <div class="wrap">
+      <div class="block-head">
+        <span class="num">04</span>
+        <p class="kicker" data-i18n="demo.kicker">ÖRNEK PROFİL · CANLI DENE</p>
+        <h2 id="demoTitle" data-i18n="demo.title">Şebeke olsa da olmasa da okunabilsin.</h2>
+        <p class="block-lead" data-i18n="demo.lead">Aşağıdaki profil tamamen kurgusaldır. İki katmanı değiştirerek görevlinin her durumda ne gördüğünü inceleyebilirsin.</p>
+      </div>
+
+      <div class="demo">
+        <!-- Katman seçici -->
+        <div class="demo-tabs" role="tablist" aria-label="Erişim katmanı">
+          <button class="demo-tab active" role="tab" aria-selected="true" aria-controls="layerChip" id="tabChip" data-layer="chip">
+            <strong data-i18n="demo.tab1">1. Katman · Çipten</strong><small data-i18n="demo.tab1s">Çevrimdışı, temel bilgi</small>
+          </button>
+          <button class="demo-tab" role="tab" aria-selected="false" aria-controls="layerFull" id="tabFull" data-layer="full">
+            <strong data-i18n="demo.tab2">2. Katman · Sunucudan</strong><small data-i18n="demo.tab2s">Çevrimiçi, yetkili görevli</small>
+          </button>
+        </div>
+
+        <div class="demo-stage">
+          <!-- Telefon çerçevesi -->
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+
+            <!-- KATMAN 1: çipten okunan sade görünüm -->
+            <div class="layer active" id="layerChip" role="tabpanel" aria-labelledby="tabChip">
+              <div class="layer-bar offline"><span>⌁ NFC</span><span data-i18n="demo.offline">çevrimdışı</span></div>
+              <div class="chip-view">
+                <p class="chip-title">✚ HayatNFC · <span data-i18n="demo.emergency">ACİL</span></p>
+                <p><b>Deniz Yılmaz</b> · 2001</p>
+                <p><span data-i18n="demo.blood">Kan grubu</span>: <b>0 Rh−</b></p>
+                <p class="crit-line"><span data-i18n="demo.allergy">Alerji</span>: <b data-i18n="demo.allergyVal">Penisilin (anafilaksi)</b></p>
+                <p><span data-i18n="demo.cond">Durum</span>: <b data-i18n="demo.condVal">Tip 1 diyabet · Astım</b></p>
+                <p><span data-i18n="demo.ice">Acil iletişim</span>: <b>+90 555 000 00 00</b></p>
+              </div>
+              <p class="layer-note" data-i18n="demo.chipNote">Sade ama ilk dakikalar için yeterli. İnternet gerekmez.</p>
+            </div>
+
+            <!-- KATMAN 2: yetkili görevli görünümü -->
+            <div class="layer" id="layerFull" role="tabpanel" aria-labelledby="tabFull" hidden>
+              <div class="layer-bar online"><span>● <span data-i18n="demo.online">çevrimiçi</span></span><span data-i18n="demo.secure">şifreli bağlantı</span></div>
+              <div class="full-view" id="fullView">
+                <div class="fv-head">
+                  <div><small data-i18n="demo.emergencyProfile">ACİL PROFİL</small><h4>Deniz Yılmaz</h4></div>
+                  <span class="badge-verified" title="Örnek">✓ <span data-i18n="demo.authorized">Yetkili erişim</span></span>
+                </div>
+                <div class="fv-stats">
+                  <div><strong>0 Rh−</strong><small data-i18n="demo.blood">Kan grubu</small></div>
+                  <div><strong>25</strong><small data-i18n="demo.age">Yaş</small></div>
+                  <div><strong>E</strong><small data-i18n="demo.sex">Cinsiyet</small></div>
+                </div>
+                <div class="fv-sec crit-box"><small data-i18n="demo.allergies">ALERJİLER</small><p data-i18n="demo.allergyVal">Penisilin (anafilaksi)</p></div>
+                <div class="fv-sec"><small data-i18n="demo.conditions">KRONİK RAHATSIZLIKLAR</small><p data-i18n="demo.condVal">Tip 1 diyabet · Astım</p></div>
+                <div class="fv-sec"><small data-i18n="demo.meds">DÜZENLİ İLAÇLAR</small><p data-i18n="demo.medsVal">İnsülin (bazal + bolus) · Salbutamol inhaler</p></div>
+                <div class="fv-sec"><small data-i18n="demo.contacts">ACİL İLETİŞİM</small><p>Ayşe Yılmaz (<span data-i18n="demo.mother">anne</span>) · +90 555 000 00 00</p></div>
+                <p class="fv-audit" data-i18n="demo.audit">Bu görüntüleme erişim kaydına (audit log) yazılır.</p>
+              </div>
+              <!-- Yetki kilidi: demo butonuyla açılır -->
+              <div class="lock-overlay" id="lockOverlay">
+                <span class="lock-ic" aria-hidden="true">🔒</span>
+                <p data-i18n="demo.locked">Tam profil yalnızca yetkisi doğrulanmış görevliye açılır.</p>
+                <button class="btn btn-primary btn-sm" id="unlockDemo" data-i18n="demo.unlock">Görevli olarak doğrula (demo)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Yan açıklama -->
+          <div class="demo-side">
+            <div class="side-item" data-for="chip">
+              <h3 data-i18n="demo.s1t">Çipten okuma · ağ gerekmez</h3>
+              <p data-i18n="demo.s1p">Kişinin açık rızasıyla seçtiği en temel acil bilgiler çipe yazılır. Telefon etikete dokunduğunda internet olmadan görünür.</p>
+              <span class="status-pill roadmap" data-i18n="status.roadmap">Yol haritası</span>
+            </div>
+            <div class="side-item" data-for="full">
+              <h3 data-i18n="demo.s2t">Sunucudan okuma · yetki gerekir</h3>
+              <p data-i18n="demo.s2p">Tam profil Supabase'de saklanır. Yalnızca <code>responder</code> veya <code>admin</code> rolü olan görevli hesabı görebilir.</p>
+              <span class="status-pill active" data-i18n="status.active">Prototipte aktif</span>
+            </div>
+            <p class="demo-disclaimer" data-i18n="demo.disclaimer">Bu örnekteki kişi ve bilgiler kurgusaldır, gerçek bir kişiye ait değildir.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6) GÜVEN, GİZLİLİK, DOĞRULAMA -->
+  <section class="block wrap reveal" id="trust" aria-labelledby="trustTitle">
+    <div class="block-head">
+      <span class="num">05</span>
+      <p class="kicker" data-i18n="trust.kicker">GÜVEN VE GİZLİLİK</p>
+      <h2 id="trustTitle" data-i18n="trust.title">Doğru bilgi, yalnızca doğru kişiye.</h2>
+      <p class="block-lead" data-i18n="trust.lead">Sağlık verisi en hassas veri türlerinden biridir. HayatNFC hız kadar mahremiyeti de tasarımın merkezine alır.</p>
+    </div>
+
+    <!-- Karşılaştırma -->
+    <div class="compare">
+      <div class="compare-col weak">
+        <p class="compare-label" data-i18n="trust.cmpA">Telefondaki sağlık notu</p>
+        <ul>
+          <li data-i18n="trust.a1">Kilit ekranının arkasında kalabilir</li>
+          <li data-i18n="trust.a2">Şarj biterse erişilemez</li>
+          <li data-i18n="trust.a3">Kimin baktığı bilinmez</li>
+        </ul>
+      </div>
+      <div class="compare-col strong">
+        <p class="compare-label">HayatNFC</p>
+        <ul>
+          <li data-i18n="trust.b1">Bileklik veya kart, her zaman üzerinde</li>
+          <li data-i18n="trust.b2">Pasif çip, pil ve şarj gerektirmez</li>
+          <li data-i18n="trust.b3">Her yetkili görüntüleme kayıt altında</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-3 trust-grid">
+      <article class="card">
+        <span class="card-icon teal" aria-hidden="true">⧉</span>
+        <h3 data-i18n="trust.c1t">İki katmanlı erişim</h3>
+        <p data-i18n="trust.c1p">Temel acil bilgi ile tam sağlık profili birbirinden ayrıdır. Etiketi okutmak tek başına tam profili açmaz.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon teal" aria-hidden="true">♙</span>
+        <h3 data-i18n="trust.c2t">Yetkili doğrulama</h3>
+        <p data-i18n="trust.c2p">Görevli rolleri yalnızca yönetici tarafından atanır. Kullanıcı kendine rol veremez.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon teal" aria-hidden="true">⛨</span>
+        <h3 data-i18n="trust.c3t">Satır düzeyinde güvenlik</h3>
+        <p data-i18n="trust.c3p">Supabase RLS politikaları sayesinde her kullanıcı yalnızca kendi kaydını okuyup güncelleyebilir.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon teal" aria-hidden="true">#</span>
+        <h3 data-i18n="trust.c4t">Etikette veri yok</h3>
+        <p data-i18n="trust.c4p">Etikette sağlık bilgisi değil, rastgele bir anahtar bulunur. Veritabanında bu anahtarın yalnızca özeti (SHA-256) saklanır.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon teal" aria-hidden="true">☰</span>
+        <h3 data-i18n="trust.c5t">Erişim kaydı</h3>
+        <p data-i18n="trust.c5p">Görevli görüntülemeleri <code>access_audit</code> tablosuna yazılacak şekilde tasarlanmıştır.</p>
+      </article>
+      <article class="card">
+        <span class="card-icon teal" aria-hidden="true">✓</span>
+        <h3 data-i18n="trust.c6t">Açık rıza ve KVKK</h3>
+        <p data-i18n="trust.c6p">Veri yalnızca kişinin kendi kaydettiği bilgidir. Gerçek kullanım öncesi veli onayı, KVKK ve güvenlik incelemesi şarttır.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 7) KİMİN İÇİN -->
+  <section class="block wrap reveal" id="who" aria-labelledby="whoTitle">
+    <div class="block-head">
+      <span class="num">06</span>
+      <p class="kicker" data-i18n="who.kicker">KİMİN İÇİN</p>
+      <h2 id="whoTitle" data-i18n="who.title">Durumu, kendisi anlatamadığında konuşmalı olan herkes için.</h2>
+    </div>
+    <ul class="chips">
+      <li data-i18n="who.1">Diyabet</li><li data-i18n="who.2">Ağır alerjiler</li><li data-i18n="who.3">Epilepsi</li>
+      <li data-i18n="who.4">Kalp rahatsızlıkları</li><li data-i18n="who.5">Kan sulandırıcı kullananlar</li>
+      <li data-i18n="who.6">Yaşlılar</li><li data-i18n="who.7">Çocuklar ve öğrenciler</li><li data-i18n="who.8">Afet bölgesindekiler</li>
+    </ul>
+  </section>
+
+  <!-- 8) PAYDAŞ AKIŞLARI -->
+  <section class="block band-block reveal" id="roles" aria-labelledby="rolesTitle">
+    <div class="wrap">
+      <div class="block-head">
+        <span class="num">07</span>
+        <p class="kicker" data-i18n="roles.kicker">KİM NE YAPAR</p>
+        <h2 id="rolesTitle" data-i18n="roles.title">Kullanıcı, görevli ve kurum için ayrı akışlar.</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card role-card">
+          <p class="role-tag" data-i18n="roles.r1tag">KULLANICI</p>
+          <h3 data-i18n="roles.r1t">Kendi profilini yönetir</h3>
+          <ul class="ticks">
+            <li data-i18n="roles.r1a">E-posta ile hesap açar ve doğrular</li>
+            <li data-i18n="roles.r1b">Sağlık bilgilerini kaydeder, günceller</li>
+            <li data-i18n="roles.r1c">Başkasının verisini göremez</li>
+          </ul>
+          <button class="btn btn-ghost btn-sm" data-view="register" data-i18n="roles.r1cta">Hesap / Giriş</button>
+        </article>
+        <article class="card role-card">
+          <p class="role-tag" data-i18n="roles.r2tag">GÖREVLİ</p>
+          <h3 data-i18n="roles.r2t">Acil anda okur</h3>
+          <ul class="ticks">
+            <li data-i18n="roles.r2a">Yönetici tarafından yetkilendirilir</li>
+            <li data-i18n="roles.r2b">Etiketi okutur, profili görür</li>
+            <li data-i18n="roles.r2c">Görüntülemeleri kayıt altına alınır</li>
+          </ul>
+          <button class="btn btn-ghost btn-sm" data-view="responder" data-i18n="roles.r2cta">Görevli Paneli</button>
+        </article>
+        <article class="card role-card">
+          <p class="role-tag" data-i18n="roles.r3tag">KURUM / YÖNETİCİ</p>
+          <h3 data-i18n="roles.r3t">Yetkiyi denetler</h3>
+          <ul class="ticks">
+            <li data-i18n="roles.r3a">Görevli rollerini atar ve kaldırır</li>
+            <li data-i18n="roles.r3b">Erişim kayıtlarını inceler</li>
+            <li data-i18n="roles.r3c">Okul, belediye, AFAD gibi kurumlarla ölçeklenir</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9) SSS -->
+  <section class="block wrap reveal" id="faq" aria-labelledby="faqTitle">
+    <div class="block-head">
+      <span class="num">08</span>
+      <p class="kicker" data-i18n="faq.kicker">SIK SORULANLAR</p>
+      <h2 id="faqTitle" data-i18n="faq.title">Aklına takılanlar.</h2>
+    </div>
+    <div class="faq">
+      <details><summary data-i18n="faq.q1">Etiketi bulan biri sağlık bilgilerimi görebilir mi?</summary><p data-i18n="faq.a1">Hayır. Tam profil yalnızca yetkili görevli hesabıyla açılır. Etiket tek başına sağlık bilgisini göstermez.</p></details>
+      <details><summary data-i18n="faq.q2">iPhone'da çalışır mı?</summary><p data-i18n="faq.a2">Evet. Etikete yazılan bağlantı iPhone'da doğrudan Safari'de açılır. Android'de Web NFC desteği tarayıcıya göre değişir; QR kod her iki sistemde de çalışır.</p></details>
+      <details><summary data-i18n="faq.q3">Bileklik pil veya şarj ister mi?</summary><p data-i18n="faq.a3">Hayır. NFC çipi pasiftir. Enerjisini okuyan telefondan alır.</p></details>
+      <details><summary data-i18n="faq.q4">Bilgilerimi nasıl güncellerim?</summary><p data-i18n="faq.a4">Hesabına giriş yap, Sağlık Profilim ekranında değişikliği yapıp kaydet. Aynı kayıt güncellenir.</p></details>
+      <details><summary data-i18n="faq.q5">Şu an gerçek bilgimi girebilir miyim?</summary><p data-i18n="faq.a5">Hayır. Bu sürüm bir öğrenci prototipidir. Lütfen yalnızca test verisi kullan.</p></details>
+    </div>
+  </section>
+
+  <!-- 10) KAPANIŞ CTA + PROTOTİP UYARISI -->
+  <section class="wrap reveal">
+    <div class="cta-box">
+      <div>
+        <h2 data-i18n="cta.title">Profilini oluştur, prototipi dene.</h2>
+        <p data-i18n="cta.lead">Test verisiyle hesap aç, sağlık profilini kaydet ve akışı uçtan uca incele.</p>
+      </div>
+      <div class="cta-actions">
+        <button class="btn btn-light" data-view="register"><span data-i18n="cta.btn1">Hesap oluştur</span> →</button>
+        <button class="btn btn-outline-light" data-scroll="demo" data-i18n="cta.btn2">Örnek profil</button>
+      </div>
+    </div>
+    <div class="notice">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <div>
+        <b data-i18n="notice.title">Önemli: Bu sürüm prototiptir.</b>
+        <p data-i18n="notice.body">Yalnızca test verileri kullanın. Gerçek sağlık verisi toplamadan önce yetkilendirme, veli onayı, KVKK ve güvenlik değerlendirmeleri tamamlanmalıdır.</p>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- =========================================================
+     HESAP / GİRİŞ  (mevcut ID'ler korunmuştur)
+     ========================================================= -->
+<section id="register" class="view wrap" aria-label="Hesap ve giriş">
+  <div class="section-heading">
+    <p class="kicker">KATILIMCI HESABI</p>
+    <h2>Hesap oluştur veya giriş yap</h2>
+    <p>Önce e-posta hesabını oluştur ve e-postanı doğrula. Sağlık bilgileri ayrı ekranda doldurulup kaydedilir.</p>
+  </div>
+  <div class="form-layout">
+    <div class="form-stack">
+      <form id="signupForm" class="panel form-panel">
+        <div class="panel-heading"><span class="panel-icon" aria-hidden="true">＋</span><div><h3>Yeni hesap oluştur</h3><p>Hesap ve sağlık profili birbirinden ayrıdır</p></div></div>
+        <label>E-posta<input name="email" type="email" required autocomplete="email" placeholder="ornek@eposta.com"></label>
+        <label>Parola<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="En az 8 karakter"></label>
+        <button class="btn btn-primary full" type="submit">Hesap oluştur <span aria-hidden="true">→</span></button>
+        <p id="signupStatus" class="form-hint" aria-live="polite">Kayıt sonrası e-posta doğrulaması istenebilir.</p>
+      </form>
+
+      <div class="panel form-panel">
+        <div class="panel-heading"><span class="panel-icon" aria-hidden="true">↪</span><div><h3>Zaten hesabın var mı? Giriş yap</h3><p>Doğrulanmış e-posta adresinle oturum aç.</p></div></div>
+        <form id="participantLoginForm">
+          <label>E-posta<input name="email" type="email" required autocomplete="username" placeholder="Kayıtlı e-posta adresin"></label>
+          <label>Parola<input name="password" type="password" required autocomplete="current-password" placeholder="Parolan"></label>
+          <button class="btn btn-primary full" type="submit">Giriş yap ve sağlık profilime git →</button>
+          <p id="participantLoginStatus" class="form-hint" aria-live="polite">Giriş sonrası ayrı sağlık profili ekranı açılır.</p>
+        </form>
+      </div>
+    </div>
+    <aside class="side-stack">
+      <div class="panel tip-panel"><span class="tip-icon" aria-hidden="true">✉</span><h3>E-posta doğrulaması</h3><p>Doğrulama bağlantısı geldikten sonra buraya dönüp giriş yap. E-posta gönderim sınırı oluşursa bir süre bekleyip tekrar dene.</p></div>
+      <div class="panel tip-panel"><span class="tip-icon" aria-hidden="true">♙</span><h3>Veri güvenliği</h3><p>Hesap oluşturmak sağlık bilgilerini otomatik kaydetmez. Sağlık profili yalnızca ayrı formda sen kaydettiğinde veritabanına yazılır.</p></div>
+    </aside>
+  </div>
+</section>
+
+<!-- =========================================================
+     SAĞLIK PROFİLİM
+     ========================================================= -->
+<section id="profile" class="view wrap" aria-label="Sağlık profilim">
+  <div class="section-heading">
+    <p class="kicker">KİŞİSEL ALAN</p>
+    <h2>Sağlık profilim</h2>
+    <p>Bu form yalnızca giriş yapmış hesabın profilini kaydeder veya günceller. Başka bir kullanıcının bilgilerine erişim sağlamaz.</p>
+  </div>
+  <div class="form-layout">
+    <form id="profileForm" class="panel form-panel">
+      <div class="panel-heading"><span class="panel-icon" aria-hidden="true">＋</span><div><h3>Sağlık bilgileri</h3><p id="profileSubtitle">Devam etmek için önce giriş yap.</p></div></div>
+      <label>Hesap e-postası<input id="profileEmail" type="email" disabled placeholder="Giriş sonrası görünür"></label>
+      <label>Ad soyad<input name="fullName" required maxlength="100" placeholder="Test Katılımcısı"></label>
+      <div class="two-col">
+        <label>Doğum yılı<input name="birthYear" type="number" min="1900" max="2026" placeholder="2012"></label>
+        <label>Kan grubu<select name="bloodType"><option value="Bilinmiyor">Bilinmiyor</option><option>0 Rh+</option><option>0 Rh−</option><option>A Rh+</option><option>A Rh−</option><option>B Rh+</option><option>B Rh−</option><option>AB Rh+</option><option>AB Rh−</option></select></label>
+      </div>
+      <label>Alerjiler<textarea name="allergies" rows="2" maxlength="500" placeholder="Örnek/test bilgisi"></textarea></label>
+      <label>Düzenli kullanılan ilaçlar<textarea name="medications" rows="2" maxlength="500" placeholder="Örnek/test bilgisi"></textarea></label>
+      <label>Önemli sağlık notları<textarea name="notes" rows="3" maxlength="1000" placeholder="Örnek/test bilgisi"></textarea></label>
+      <label class="consent"><input type="checkbox" required><span>Yalnızca test bilgisi kullandığımı anlıyorum.</span></label>
+      <button id="saveProfileBtn" class="btn btn-primary full" type="submit">Sağlık bilgilerimi kaydet <span aria-hidden="true">→</span></button>
+      <p id="profileStatus" class="form-hint" aria-live="polite">Giriş yaptıktan sonra profilini doldurup kaydedebilirsin.</p>
+      <button id="profileLogoutBtn" class="btn btn-ghost full" type="button">Oturumu kapat</button>
+    </form>
+    <aside class="side-stack">
+      <div class="panel tip-panel"><span class="tip-icon" aria-hidden="true">✓</span><h3>Profilini güncelle</h3><p>Sonraki girişlerinde kayıtlı bilgilerin bu forma yüklenir. Değişiklik yapıp kaydettiğinde aynı veritabanı kaydı güncellenir.</p></div>
+      <div class="panel tip-panel"><span class="tip-icon" aria-hidden="true">⌁</span><h3>NFC notu</h3><p>Etiket eşleştirmesi bu sürümde tamamlanmış değildir. Etiket okutmak tek başına sağlık bilgilerini açmamalıdır.</p></div>
+    </aside>
+  </div>
+</section>
+
+<!-- =========================================================
+     GÖREVLİ PANELİ
+     ========================================================= -->
+<section id="responder" class="view wrap" aria-label="Görevli paneli">
+  <div class="section-heading">
+    <p class="kicker">YETKİLİ ERİŞİM</p>
+    <h2>Görevli paneli</h2>
+    <p>Yalnızca <code>staff_roles</code> tablosunda responder/admin yetkisi olan hesaplar profilleri görebilir.</p>
+  </div>
+  <div id="loginBox" class="panel form-panel login-panel">
+    <div class="panel-heading"><span class="panel-icon" aria-hidden="true">♙</span><div><h3>Yetkili görevli girişi</h3><p>Supabase Auth hesabı gerekir.</p></div></div>
+    <form id="staffLoginForm">
+      <label>E-posta<input name="email" type="email" required autocomplete="username"></label>
+      <label>Parola<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary full" type="submit">Görevli olarak giriş yap →</button>
+      <p id="staffStatus" class="form-hint" aria-live="polite">Sadece yetkili hesaplar kayıtları görebilir.</p>
+    </form>
+  </div>
+  <div id="dashboard" class="hidden">
+    <div class="dashboard-top">
+      <div><h3>Katılımcı kayıtları</h3><p>Yetkili hesabın erişebildiği Supabase profilleri.</p></div>
+      <button id="staffLogoutBtn" class="btn btn-ghost">Oturumu kapat</button>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><small>Profil sayısı</small><strong id="recordCount">0</strong></div>
+      <div class="stat-card"><small>Veri ortamı</small><strong>Supabase</strong></div>
+      <div class="stat-card"><small>Durum</small><strong>Yetkili erişim</strong></div>
+    </div>
+    <div id="records" class="records-list"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     NFC OKUYUCU
+     ========================================================= -->
+<section id="nfc" class="view wrap" aria-label="NFC okuyucu">
+  <div class="section-heading center">
+    <p class="kicker">NFC OKUYUCU</p>
+    <h2>Etiketi okut</h2>
+    <p>iPhone'da etikete URL yazılarak Safari açılır. Android Web NFC desteği cihaz/tarayıcıya bağlıdır.</p>
+  </div>
+  <div class="panel nfc-reader">
+    <div class="reader-icon" aria-hidden="true"><span></span>⌁</div>
+    <h3>NFC etiketini telefonun arkasına yaklaştır</h3>
+    <p>Bu prototipte NFC etiketiyle güvenli profil eşleştirmesi henüz tamamlanmadı.</p>
+    <button id="scanBtn" class="btn btn-primary" type="button">NFC okumayı başlat</button>
+    <div class="or-line"><span>veya</span></div>
+    <form id="manualTagForm" class="manual-tag">
+      <input name="manualTag" required placeholder="Demo etiket kodu" aria-label="Demo etiket kodu">
+      <button class="btn btn-ghost" type="submit">Kodu aç</button>
+    </form>
+    <p id="scanStatus" class="form-hint" aria-live="polite">Henüz tarama başlatılmadı.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="brand small-brand">
+      <span class="brand-mark" aria-hidden="true">✚</span>
+      <span class="brand-text">Hayat<span class="accent">NFC</span><small data-i18n="footer.sub">Öğrenci projesi prototipi</small></span>
+    </div>
+    <p data-i18n="footer.warn">Gerçek acil durumlarda bu prototipe tek başına güvenmeyin. Acil durumda 112'yi arayın.</p>
+  </div>
+</footer>
+
+<!-- Supabase istemcisi (değişmedi) + uygulama kodu -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script src="hayat-yanimda.js"></script>
+</body>
+</html>
