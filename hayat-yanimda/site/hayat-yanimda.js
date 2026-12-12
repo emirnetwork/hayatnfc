@@ -219,7 +219,7 @@
       if (apiVar) {
         try {
           const r = await fetch(API + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mesaj: metin }), signal: AbortSignal.timeout(15000) });
+            body: JSON.stringify({ mesaj: metin }), signal: AbortSignal.timeout(25000) });
           const d = await r.json();
           if (d.bulundu) html = cevapHTML(d.baslik, d.adimlar, modEtiketi(d));
           else {

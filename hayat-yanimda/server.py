@@ -135,7 +135,8 @@ def paketle(k: dict, skor: float, yontem: str) -> dict:
 # ---------- Çevrimiçi mod: Gemini + RAG ----------
 GEMINI_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("HY_GEMINI_MODEL", "").strip()
-RAG_ESIK = float(os.getenv("HY_RAG_ESIK", "0.30"))   # bilgi tabanından kaynak sayılacak en düşük puan
+RAG_ESIK = float(os.getenv("HY_RAG_ESIK", "0.30"))
+GEMINI_ZAMAN = float(os.getenv("HY_GEMINI_ZAMAN", "20"))   # Gemini için en fazla bekleme (sn)   # bilgi tabanından kaynak sayılacak en düşük puan
 _cevrimdisi_kadar = 0.0                                # internet yoksa bir süre Gemini'yi hiç denememek için
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta"
@@ -188,11 +189,20 @@ def gemini_cevap(soru, kaynaklar):
     govde = {
         "systemInstruction": {"parts": [{"text": SISTEM}]},
         "contents": [{"role": "user", "parts": [{"text": f"KAYNAKLAR:\n{metin}\n\nKULLANICININ MESAJI: {soru}"}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 800, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048, "responseMimeType": "application/json",
+                             "thinkingConfig": {"thinkingLevel": "low"}},   # acil durumda hız önemli: kısa düşünme
     }
     try:
-        r = _istek(f"{API_URL}/models/{GEMINI_MODEL}:generateContent", govde, zaman=10)
-        d = json.loads(r["candidates"][0]["content"]["parts"][0]["text"])
+        try:
+            r = _istek(f"{API_URL}/models/{GEMINI_MODEL}:generateContent", govde, zaman=GEMINI_ZAMAN)
+        except urllib.error.HTTPError as e:
+            if e.code != 400 or "thinkingConfig" not in govde["generationConfig"]:
+                raise
+            # Bu model düşünme ayarını desteklemiyorsa ayarsız tekrar dene
+            govde["generationConfig"].pop("thinkingConfig")
+            r = _istek(f"{API_URL}/models/{GEMINI_MODEL}:generateContent", govde, zaman=GEMINI_ZAMAN)
+        parca = [p.get("text", "") for p in r["candidates"][0]["content"]["parts"] if not p.get("thought")]
+        d = json.loads("".join(parca))
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         _cevrimdisi_kadar = time.time() + 30          # internet yok: 30 sn boyunca doğrudan yerel moda geç
         print(f"[Hayat Yanımda] Gemini'ye ulaşılamadı, yerel moda geçiliyor: {e}")

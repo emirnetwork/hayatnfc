@@ -71,7 +71,13 @@
         "anafilaksi",
         "fıstık yedi nefes alamıyor",
         "ilaca alerji",
-        "adrenalin kalemi nasıl kullanılır"
+        "adrenalin kalemi nasıl kullanılır",
+        "fıstık yedim boğazım kaşınıyor",
+        "yemekten sonra boğazım kaşınıyor ve şişiyor",
+        "dilim karıncalanıyor şişiyor",
+        "gözlerim ve yüzüm şişti",
+        "ilaç aldım her yerim kızardı",
+        "boğazımda kaşıntı ve şişlik var"
       ],
       "adimlar": [
         "Nefes darlığı, dil veya dudak şişmesi, yaygın kurdeşen ya da baş dönmesi varsa <b>hemen 112</b>'yi ara.",
@@ -91,7 +97,12 @@
         "fistig",
         "bogazim kapan",
         "adrenalin",
-        "epipen"
+        "epipen",
+        "fistik",
+        "kasin",
+        "kizar",
+        "karincalan",
+        "yuzum sis"
       ]
     },
     {
@@ -287,11 +298,13 @@
       ],
       "anahtar": [
         "bogul",
-        "bogaz",
         "lokma",
         "heimlich",
         "takil",
-        "bogazina kac"
+        "bogazina kac",
+        "bogazina",
+        "bogazinda",
+        "bogazimda kal"
       ]
     },
     {

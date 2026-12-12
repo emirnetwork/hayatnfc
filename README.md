@@ -1,0 +1,76 @@
+# HayatNFC · Hayat Yanımda
+
+**İklim krizi ve afetlere dayanıklı 2053 gençliği için NFC + QR acil sağlık kimliği ve internetsiz çalışan yapay zekâ destekli acil durum asistanı.**
+
+Yapay Zekâ ile Sürdürülebilir Gelecek Hackathonu · Karabük Üniversitesi · Aralık 2026
+Ekip: Emir Yılmaz · Kenan Ünal · Arda Kadir Bayar
+
+---
+
+## Problem
+Deprem, sel ve yangın gibi afetlerde internet ve mobil şebeke kesilebilir. Kişi bilincini kaybettiğinde veya panik hâlindeyken kan grubu, alerji ve kronik hastalık bilgisi müdahale ekibine ulaşamaz.
+
+## Çözüm
+- **HayatNFC:** Bileklik, kart, anahtarlık veya etikete yerleştirilen pilsiz NFC çip ve QR kod. Görevli telefonuyla okutur, uygulama gerekmez.
+- **Hayat Yanımda:** Acil anda adım adım yönlendirme veren yapay zekâ asistanı. İnternet varken de yokken de çalışır.
+
+## Hayat Yanımda nasıl çalışır?
+
+```
+Kullanıcı sorusu
+      │
+      ├─ Hayati durum mu? ("nefes almıyor", "kalbi durdu")
+      │      └─ EVET → Onaylı sabit adımlar (yapay zekâya sorulmaz)
+      │
+      ├─ Yerel model bilgi tabanından en ilgili kayıtları bulur (RAG – getirme)
+      │
+      ├─ İnternet var mı?
+      │      ├─ EVET → Gemini, YALNIZCA bu kayıtlara dayanarak cevap yazar
+      │      └─ HAYIR → Doğrulanmış cevap olduğu gibi gösterilir
+      │
+      └─ Eşleşme yoksa → "Anlayamadım, hayati tehlike varsa 112'yi ara"
+```
+
+| Katman | Teknoloji | Görevi |
+|---|---|---|
+| Hayati durum kuralı | Düzenli ifadeler | Kritik durumları yapay zekâdan önce yakalar |
+| Anlam eşleştirme | `paraphrase-multilingual-MiniLM-L12-v2` | Soruyu anlamca bilgi tabanıyla karşılaştırır (internetsiz) |
+| Yazım eşleştirme | TF-IDF (karakter n-gram) + Türkçe kelime kökleri | Yazım hatalarını ve ekleri tolere eder |
+| Çevrimiçi üretim | Gemini API + RAG | Cevabı kullanıcının durumuna göre sadeleştirir |
+| Bilgi tabanı | `bilgi_tabani.json` | 18 acil durum konusu, doğrulanmış adımlar |
+
+**Halüsinasyon önlemleri:** Gemini yalnızca verilen kaynaklarla cevap verir; kaynak dışı soruları reddeder; model çıktısı HTML olarak çalıştırılmaz; her cevabın altında kaynağı görünür.
+
+## Klasör yapısı
+```
+hayat-yanimda/
+├── server.py            # FastAPI sunucusu: site + /api/chat
+├── bilgi_tabani.json    # Doğrulanmış ilk yardım içerikleri
+├── site/                # HayatNFC web sitesi + hayat-yanimda.js (sohbet arayüzü)
+├── kur.sh / calistir.sh # Tek komutla kurulum / başlatma
+├── test_sorular.py      # Yerel eşleştirme testi
+├── gemini_test.py       # Gemini + RAG testi
+├── .env.ornek           # Ayar şablonu (API anahtarı buraya değil .env'ye yazılır)
+└── KURULUM.md           # Ayrıntılı kurulum (Ubuntu, Raspberry Pi 5, VirtualBox)
+```
+
+## Hızlı başlangıç (Ubuntu / Raspberry Pi OS)
+```bash
+cd hayat-yanimda
+bash kur.sh                  # bir kez, internet gerekir
+cp .env.ornek .env && nano .env   # isteğe bağlı: Gemini anahtarı
+bash calistir.sh             # http://<ip>:8000/?asistan=1
+```
+Ayrıntılar için [`hayat-yanimda/KURULUM.md`](hayat-yanimda/KURULUM.md).
+
+## Test sonuçları
+- Yerel mod: 17/17 test sorusu doğru konuya eşleşti; alakasız sorular reddedildi.
+- Çevrimiçi mod: Gemini cevapları doğru kaynağa dayandı; hayati durum ve kapsam dışı sorular Gemini'ye gönderilmedi.
+
+## Sürdürülebilirlik
+- **Çevresel:** Pilsiz pasif çip (şarj ve pil atığı yok), düşük enerjili yerel sunucu (Raspberry Pi 5).
+- **Sosyal:** Uygulama gerekmez, QR yedeği ile her telefonda çalışır, gençlere özel Türkçe rehber.
+- **BM Sürdürülebilir Kalkınma Amaçları:** SKA 3 (Sağlık), SKA 11.5 (Afet kayıplarını azaltma), SKA 13.1 (İklim kaynaklı afetlere dayanıklılık), SKA 9 ve SKA 17.
+
+## Önemli not
+Bu bir öğrenci prototipidir. İlk yardım içerikleri genel ilkelere göre hazırlanmıştır ve tıbbi tavsiye yerine geçmez. Gerçek kullanımdan önce sağlık profesyonellerince doğrulanmalıdır. **Acil durumda 112'yi arayın.**
