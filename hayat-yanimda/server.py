@@ -258,5 +258,48 @@ def chat(s: Soru):
     r["sure_ms"] = round((time.time() - t0) * 1000)
     return r
 
+
+# ---------- Saha cihazı: çevrimdışı veritabanı modu ----------
+# Ayrıntılar yerel_veri.py içinde. .env'de SUPABASE_URL, SUPABASE_SERVICE_KEY ve HY_SAHA_PIN yoksa kapalı kalır.
+import yerel_veri
+from fastapi import HTTPException
+
+class YerelOkuma(BaseModel):
+    kod: str = Field(..., pattern=r"^[A-Za-z0-9_-]{16,64}$")
+    pin: str = Field(..., min_length=1, max_length=64)
+
+class PinIstek(BaseModel):
+    pin: str = Field(..., min_length=1, max_length=64)
+
+def _pin_kontrol(pin):
+    if not yerel_veri.ayarli_mi():
+        raise HTTPException(503, "Saha cihazı çevrimdışı mod için ayarlı değil.")
+    try:
+        if not yerel_veri.pin_dogru(pin):
+            raise HTTPException(403, "Saha PIN'i yanlış.")
+    except PermissionError as e:
+        raise HTTPException(429, str(e))
+
+@app.get("/api/yerel/durum")
+def yerel_durum():
+    return yerel_veri.durum()
+
+@app.post("/api/yerel/etiket_oku")
+def yerel_etiket_oku(i: YerelOkuma):
+    _pin_kontrol(i.pin)
+    return yerel_veri.etiket_oku(i.kod)
+
+@app.post("/api/yerel/esitle")
+def yerel_esitle(i: PinIstek):
+    _pin_kontrol(i.pin)
+    try:
+        return yerel_veri.esitle()
+    except (urllib.error.URLError, TimeoutError, OSError):
+        raise HTTPException(503, "Buluta ulaşılamadı (internet yok). Yerel kopya kullanılmaya devam ediyor.")
+    except Exception as e:
+        raise HTTPException(500, f"Eşitleme hatası: {e}")
+
+yerel_veri.arka_plani_baslat()
+
 if SITE_DIR.exists():   # site/ klasörü varsa siteyi de buradan yayınla
     app.mount("/", StaticFiles(directory=SITE_DIR, html=True), name="site")

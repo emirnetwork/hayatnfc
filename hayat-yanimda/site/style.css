@@ -404,3 +404,6 @@ textarea{resize:vertical}
 .audit-table{width:100%;border-collapse:collapse;font-size:.9rem}
 .audit-table th,.audit-table td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
 #auditBox{margin-top:22px}
+
+/* ---------- Saha cihazı (çevrimdışı mod) ---------- */
+.yerel-rozet{background:#13202b;color:#fff;margin-bottom:8px;display:inline-block}

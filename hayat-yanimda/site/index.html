@@ -565,6 +565,16 @@
       <button class="btn btn-ghost" type="submit">Kodu aç</button>
     </form>
     <p id="scanStatus" class="form-hint" aria-live="polite">Henüz tarama başlatılmadı.</p>
+    <details id="sahaPanel" class="nfc-writer hidden">
+      <summary>Saha cihazı (çevrimdışı mod)</summary>
+      <p class="form-hint">Bu cihaz internet varken profilleri buluttan kendine kopyalar. İnternet kesilince etiketler bu kopyadan, saha PIN'i ile okunur; okumalar internet gelince erişim kaydına gönderilir.</p>
+      <p id="sahaDurum" class="form-hint"></p>
+      <form id="sahaEsitleForm" class="manual-tag">
+        <input type="password" inputmode="numeric" autocomplete="off" required placeholder="Saha PIN'i" aria-label="Saha PIN'i">
+        <button class="btn btn-ghost" type="submit">Şimdi eşitle</button>
+      </form>
+      <p id="sahaEsitleStatus" class="form-hint" aria-live="polite"></p>
+    </details>
     <details class="nfc-writer">
       <summary>Yeni etiket hazırla (ekip için)</summary>
       <p class="form-hint">Boş bir NFC etiketine rastgele bir etiket kodu ve bu sitenin bağlantısını yazar. Etikette sağlık verisi olmaz. Yalnızca Android + Chrome'da çalışır.</p>

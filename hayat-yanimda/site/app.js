@@ -388,13 +388,13 @@ async function refreshStaff() {
   if (yonetici) erisimKayitlariniYukle();
 }
 
-const ISLEM_ADI = { etiket_okundu: 'Profil görüntülendi', etiket_bulunamadi: 'Etiket bulunamadı', etiket_baglandi: 'Etiket bağlandı', etiket_iptal: 'Etiket iptal edildi' };
+const ISLEM_ADI = { etiket_okundu: 'Profil görüntülendi', etiket_bulunamadi: 'Etiket bulunamadı', etiket_baglandi: 'Etiket bağlandı', etiket_iptal: 'Etiket iptal edildi', cevrimdisi_okundu: 'Profil görüntülendi (çevrimdışı, saha cihazı)', cevrimdisi_bulunamadi: 'Etiket bulunamadı (çevrimdışı)' };
 async function erisimKayitlariniYukle() {
   const tb = $('#auditRows');
   const { data, error } = await supabaseClient.rpc('erisim_kayitlari', { p_limit: 30 });
   if (error) { tb.innerHTML = `<tr><td colspan="4">Kayıtlar alınamadı: ${esc(error.message)}</td></tr>`; return; }
   if (!data.length) { tb.innerHTML = '<tr><td colspan="4">Henüz kayıt yok.</td></tr>'; return; }
-  tb.innerHTML = data.map(r => `<tr><td>${esc(new Date(r.zaman).toLocaleString('tr-TR'))}</td><td>${esc(ISLEM_ADI[r.islem] || r.islem)}</td><td>${esc(r.gorevli)}</td><td>${esc(r.kisi)}</td></tr>`).join('');
+  tb.innerHTML = data.map(r => `<tr><td>${esc(new Date(r.zaman).toLocaleString('tr-TR'))}</td><td>${esc(ISLEM_ADI[r.islem] || r.islem)}</td><td>${esc(r.islem?.startsWith('cevrimdisi') && r.gorevli === '—' ? 'Saha cihazı (PIN)' : r.gorevli)}</td><td>${esc(r.kisi)}</td></tr>`).join('');
 }
 $('#auditRefreshBtn').addEventListener('click', erisimKayitlariniYukle);
 $('#staffScanBtn').addEventListener('click', () => showView('nfc'));
@@ -470,9 +470,21 @@ function etiketiAc(metin, kaynak) {
 
 // Okunan etiketi oturumdaki kişiye göre işler:
 //   görevli → profili gösterir (kayda geçer) · kullanıcı → profiline bağlamayı önerir · oturum yok → giriş ister
+// Ağ (internet) hatası mı? Öyleyse saha cihazının yerel kopyasına geçilir.
+function agHatasi(err) {
+  const t = String(err?.message || err || '');
+  return /failed to fetch|networkerror|network request failed|load failed|fetch/i.test(t);
+}
 async function etiketiEslestir(kod) {
+  try { await cevrimiciEslestir(kod); }
+  catch (err) {
+    if (agHatasi(err)) return yerelModaGec(kod);
+    status($('#tagMatch'), 'Profil alınamadı: ' + err.message, true);
+  }
+}
+async function cevrimiciEslestir(kod) {
   const m = $('#tagMatch'), box = $('#tagProfile'), act = $('#tagActions');
-  if (!supabaseClient) { status(m, 'Veritabanına bağlanılamadı (internet yok olabilir). Elle kod girişi ve Hayat Yanımda asistanı yine çalışır.', true); return; }
+  if (!supabaseClient) return yerelModaGec(kod);
   const user = await currentUser().catch(() => null);
   act.innerHTML = '';
   if (!user) {
@@ -483,22 +495,13 @@ async function etiketiEslestir(kod) {
     sessionStorage.setItem('bekleyenEtiket', kod);
     return;
   }
-  const { data: gorevli } = await supabaseClient.rpc('gorevli_mi');
+  const { data: gorevli, error: gErr } = await supabaseClient.rpc('gorevli_mi');
+  if (gErr) throw gErr;
   if (gorevli) {
     const { data, error } = await supabaseClient.rpc('etiket_oku', { p_token: kod });
-    if (error) { status(m, 'Profil alınamadı: ' + error.message, true); return; }
+    if (error) throw error;
     if (!data.bulundu) { status(m, 'Bu etiket hiçbir aktif profile bağlı değil (yeni, iptal edilmiş veya hiç bağlanmamış).', true); return; }
-    const p = data.profil;
-    box.innerHTML = `
-      <h4>${esc(p.full_name)}<span class="blood">${esc(p.blood_type || 'Bilinmiyor')}</span></h4>
-      <div class="record-details">
-        <div class="detail"><small>Doğum yılı</small><span>${esc(p.birth_year ?? 'Belirtilmedi')}</span></div>
-        <div class="detail"><small>Alerjiler</small><span>${esc(p.allergies || 'Belirtilmedi')}</span></div>
-        <div class="detail"><small>Düzenli ilaçlar</small><span>${esc(p.medications || 'Belirtilmedi')}</span></div>
-        <div class="detail"><small>Sağlık notları</small><span>${esc(p.health_notes || 'Belirtilmedi')}</span></div>
-      </div>
-      <p class="audit-note">Bu görüntüleme ${esc(user.email)} adına erişim kaydına yazıldı · ${esc(new Date().toLocaleString('tr-TR'))}</p>`;
-    box.classList.remove('hidden');
+    profilKartiCiz(data.profil, `Bu görüntüleme ${esc(user.email)} adına erişim kaydına yazıldı · ${esc(new Date().toLocaleString('tr-TR'))}`);
     status(m, 'Profil bulundu.');
     return;
   }
@@ -507,6 +510,97 @@ async function etiketiEslestir(kod) {
   act.innerHTML = '<button class="btn btn-primary" type="button" data-bagla="1">Bu etiketi profilime bağla</button>';
   act.classList.remove('hidden');
 }
+
+function profilKartiCiz(p, notHtml, rozet) {
+  const box = $('#tagProfile');
+  box.innerHTML = `
+    ${rozet ? `<span class="tag yerel-rozet">${rozet}</span>` : ''}
+    <h4>${esc(p.full_name)}<span class="blood">${esc(p.blood_type || 'Bilinmiyor')}</span></h4>
+    <div class="record-details">
+      <div class="detail"><small>Doğum yılı</small><span>${esc(p.birth_year ?? 'Belirtilmedi')}</span></div>
+      <div class="detail"><small>Alerjiler</small><span>${esc(p.allergies || 'Belirtilmedi')}</span></div>
+      <div class="detail"><small>Düzenli ilaçlar</small><span>${esc(p.medications || 'Belirtilmedi')}</span></div>
+      <div class="detail"><small>Sağlık notları</small><span>${esc(p.health_notes || 'Belirtilmedi')}</span></div>
+    </div>
+    <p class="audit-note">${notHtml}</p>`;
+  box.classList.remove('hidden');
+}
+
+/* ---------- Saha cihazı: çevrimdışı veritabanı modu ----------
+   Site Raspberry Pi / sanal makineden açıldıysa ve internet yoksa,
+   profil cihazdaki yerel kopyadan (son eşitleme) saha PIN'i ile okunur. */
+let sahaPin = null;   // yalnızca bu sayfa açıkken bellekte tutulur
+const tarihTR = t => t ? new Date(t).toLocaleString('tr-TR') : 'hiç';
+
+async function yerelDurum() {
+  try {
+    const r = await fetch('/api/yerel/durum', { signal: AbortSignal.timeout(3000) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
+async function yerelModaGec(kod) {
+  const m = $('#tagMatch'), act = $('#tagActions');
+  const d = await yerelDurum();
+  if (!d || !d.ayarli) {
+    status(m, 'Veritabanına bağlanılamadı (internet yok olabilir). Elle kod girişi ve Hayat Yanımda asistanı yine çalışır.', true);
+    return;
+  }
+  if (!d.son_esitleme) { status(m, 'İnternet yok ve saha cihazı henüz hiç eşitlenmemiş; yerel kopya boş.', true); return; }
+  if (sahaPin) return yerelOku(kod);
+  status(m, `İnternet yok. Saha cihazındaki yerel kopya kullanılacak (son eşitleme: ${tarihTR(d.son_esitleme)}, ${d.profil_sayisi} profil).`);
+  act.innerHTML = `<form class="manual-tag" id="sahaPinForm">
+      <input type="password" inputmode="numeric" autocomplete="off" required placeholder="Saha PIN'i" aria-label="Saha PIN'i">
+      <button class="btn btn-primary" type="submit">Yerel kopyadan aç</button></form>`;
+  act.classList.remove('hidden');
+  $('#sahaPinForm').addEventListener('submit', e => {
+    e.preventDefault(); sahaPin = e.target.querySelector('input').value; yerelOku(kod);
+  });
+}
+
+async function yerelOku(kod) {
+  const m = $('#tagMatch'), act = $('#tagActions');
+  try {
+    const r = await fetch('/api/yerel/etiket_oku', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kod, pin: sahaPin }), signal: AbortSignal.timeout(8000) });
+    const d = await r.json();
+    if (!r.ok) { if (r.status === 403) sahaPin = null; status(m, d.detail || 'Yerel okuma yapılamadı.', true); return; }
+    act.classList.add('hidden');
+    if (!d.bulundu) { status(m, `Bu etiket yerel kopyada yok (son eşitleme: ${tarihTR(d.son_esitleme)}). Etiket bu tarihten sonra bağlanmış olabilir.`, true); return; }
+    profilKartiCiz(d.profil,
+      `📴 Saha cihazındaki yerel kopyadan okundu · son eşitleme ${esc(tarihTR(d.son_esitleme))}. Bu okuma cihazda kayda alındı; internet gelince erişim kaydına gönderilecek.`,
+      'ÇEVRİMDIŞI');
+    status(m, 'Profil bulundu (çevrimdışı).');
+    sahaPaneliniGuncelle();
+  } catch (err) { status(m, 'Saha cihazına ulaşılamadı: ' + err.message, true); }
+}
+
+// Etiket Oku sayfasındaki "Saha cihazı" paneli (yalnızca site cihazdan açıldıysa görünür)
+async function sahaPaneliniGuncelle() {
+  const panel = $('#sahaPanel'); if (!panel) return;
+  const d = await yerelDurum();
+  if (!d) { panel.classList.add('hidden'); return; }
+  panel.classList.remove('hidden');
+  $('#sahaDurum').textContent = d.ayarli
+    ? `Yerel kopya: ${d.profil_sayisi} profil, ${d.etiket_sayisi} etiket · son eşitleme: ${tarihTR(d.son_esitleme)} · buluta gönderilmeyi bekleyen kayıt: ${d.bekleyen_kayit}`
+    : 'Çevrimdışı veritabanı modu ayarlı değil (.env içinde SUPABASE_URL, SUPABASE_SERVICE_KEY ve HY_SAHA_PIN gerekli).';
+  $('#sahaEsitleForm').classList.toggle('hidden', !d.ayarli);
+}
+$('#sahaEsitleForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const el = $('#sahaEsitleStatus'), pin = e.target.querySelector('input').value;
+  status(el, 'Eşitleniyor…');
+  try {
+    const r = await fetch('/api/yerel/esitle', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin }), signal: AbortSignal.timeout(30000) });
+    const d = await r.json();
+    if (!r.ok) { status(el, d.detail || 'Eşitlenemedi.', true); return; }
+    sahaPin = pin; e.target.reset();
+    status(el, `Eşitlendi: ${d.profil} profil, ${d.etiket} etiket; ${d.gonderilen_kayit} çevrimdışı kayıt buluta gönderildi.` + (d.kayit_hatasi ? ' ⚠️ ' + d.kayit_hatasi : ''), !!d.kayit_hatasi);
+    sahaPaneliniGuncelle();
+  } catch (err) { status(el, 'Eşitlenemedi: ' + err.message, true); }
+});
+sahaPaneliniGuncelle();
 
 $('#tagActions').addEventListener('click', async e => {
   const git = e.target.closest('[data-git]');

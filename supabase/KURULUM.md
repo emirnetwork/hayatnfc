@@ -36,3 +36,16 @@ Site artık `https://poaqua.github.io/hayatnfc-hackathon/` adresinde yayınlanı
 3. Her okuma, bağlama ve iptal `access_audit` tablosuna yazılır; kayıtları yalnızca **yönetici** görür.
 4. Veritabanında etiket kodunun kendisi değil, SHA-256 hash'i saklanır.
 5. Etiket kaybolursa kullanıcı **Etiketimi iptal et** ile onu geçersiz kılar.
+
+## 4) Çevrimdışı (internetsiz) saha modu
+
+1. SQL Editor'da `03_cevrimdisi_kayit_turleri.sql` dosyasını çalıştırın. Bu dosya çevrimdışı okuma kayıtlarına izin verir ve eski `access_audit_action_check` hatasını da düzeltir.
+2. Sanal makinede (veya Pi'de) `hayat-yanimda/.env` dosyasına şunları ekleyin (örnek için `.env.ornek` dosyasına bakın):
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_KEY`: service_role / secret anahtar. **Yalnızca bu cihazda durmalı. GitHub'a, app.js'e veya sohbete asla koymayın.**
+   - `HY_SAHA_PIN`: en az 6 karakter.
+3. `sudo systemctl restart hayat-yanimda`
+4. Siteyi cihazın adresinden açın (`http://<cihaz-ip>:8000`). NFC sayfasında "Saha cihazı" bölümünden PIN girip **Şimdi eşitle** deyin.
+5. İnternet kesilince etiket kodu girildiğinde site PIN ister ve profili yerel kopyadan gösterir. İnternet gelince kayıtlar kendiliğinden buluta gönderilir (her 5 dakikada bir).
+
+Not: Cihaz sitesi `http` ile açıldığı için Web NFC orada çalışmaz. Çevrimdışı modda etiket kodunu elle girin.
