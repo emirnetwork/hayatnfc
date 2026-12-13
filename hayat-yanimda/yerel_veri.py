@@ -44,6 +44,8 @@ def _baglanti():
       create table if not exists erisim (no integer primary key autoincrement, zaman text not null, islem text not null,
                                          participant_id text, gonderildi int not null default 0);
       create table if not exists meta (anahtar text primary key, deger text);
+      create table if not exists ogeler (owner_id text not null, kategori text, baslik text, deger text,
+                                         gorunurluk text, sira int);
     """)
     return db
 
@@ -71,6 +73,10 @@ def esitle() -> dict:
         raise RuntimeError("Saha cihazı ayarlı değil: .env içinde SUPABASE_URL, SUPABASE_SERVICE_KEY ve HY_SAHA_PIN gerekli.")
     profiller = _istek("participant_profiles?select=" + ",".join(PROFIL_ALANLARI))
     etiketler = _istek("nfc_tags?select=token_hash,participant_id&is_active=eq.true&participant_id=not.is.null")
+    try:   # 04 SQL çalıştırılmadıysa tablo yoktur; o zaman bilgi listesi boş kalır
+        ogeler = _istek("profile_items?select=owner_id,kategori,baslik,deger,gorunurluk,sira&order=owner_id,sira")
+    except urllib.error.HTTPError:
+        ogeler = []
     with _kilit:
         db = _baglanti()
         try:
@@ -81,14 +87,16 @@ def esitle() -> dict:
             if bekleyen:
                 try:
                     _istek("access_audit", [{"staff_user_id": None, "participant_id": r["participant_id"],
-                                             "action": r["islem"], "accessed_at": r["zaman"]} for r in bekleyen], yontem="POST")
+                                             "action": r["islem"], "accessed_at": r["zaman"], "kaynak": "saha"} for r in bekleyen], yontem="POST")
                     db.executemany("update erisim set gonderildi = 1 where no = ?", [(r["no"],) for r in bekleyen])
                     gonderilen = len(bekleyen)
                 except urllib.error.HTTPError as e:
-                    kayit_hatasi = f"Erişim kayıtları gönderilemedi (HTTP {e.code}). supabase/03 SQL dosyası çalıştırıldı mı?"
+                    kayit_hatasi = f"Erişim kayıtları gönderilemedi (HTTP {e.code}). supabase/03 ve 04 SQL dosyaları çalıştırıldı mı?"
                     print("[Saha cihazı]", kayit_hatasi, e.read().decode(errors="ignore")[:300])
             # 2) Yerel kopyayı tamamen yenile
-            db.execute("delete from profiller"); db.execute("delete from etiketler")
+            db.execute("delete from profiller"); db.execute("delete from etiketler"); db.execute("delete from ogeler")
+            db.executemany("insert into ogeler values (?, ?, ?, ?, ?, ?)",
+                           [(o["owner_id"], o["kategori"], o.get("baslik"), o["deger"], o["gorunurluk"], o.get("sira", 0)) for o in ogeler])
             db.executemany(f"insert into profiller ({','.join(PROFIL_ALANLARI)}) values ({','.join('?' * len(PROFIL_ALANLARI))})",
                            [tuple(p.get(a) for a in PROFIL_ALANLARI) for p in profiller])
             db.executemany("insert or replace into etiketler (token_hash, participant_id) values (?, ?)",
@@ -138,14 +146,20 @@ def etiket_oku(kod: str) -> dict:
             p = db.execute("select * from profiller where id = ?", (e["participant_id"],)).fetchone() if e else None
             db.execute("insert into erisim (zaman, islem, participant_id) values (?, ?, ?)",
                        (_simdi(), "cevrimdisi_okundu" if p else "cevrimdisi_bulunamadi", p["id"] if p else None))
+            og = [dict(r) for r in db.execute("select kategori, baslik, deger, gorunurluk from ogeler where owner_id = ? order by sira",
+                                               (p["id"],)).fetchall()] if p else []
             son = db.execute("select deger from meta where anahtar = 'son_esitleme'").fetchone()
             db.commit()
         finally:
             db.close()
     if not p:
         return {"bulundu": False, "son_esitleme": son["deger"] if son else None}
-    profil = {k: p[k] for k in PROFIL_ALANLARI if k != "id"}
-    return {"bulundu": True, "profil": profil, "son_esitleme": son["deger"] if son else None}
+    profil = {k: p[k] for k in ("full_name", "birth_year", "blood_type", "updated_at")}
+    # 04 SQL öncesi veriler için: liste boşsa eski metin alanlarını göster
+    if not og:
+        og = [{"kategori": k, "baslik": None, "deger": p[a], "gorunurluk": "gorevli"}
+              for k, a in (("alerji", "allergies"), ("ilac", "medications"), ("not", "health_notes")) if p[a]]
+    return {"bulundu": True, "profil": profil, "ogeler": og, "son_esitleme": son["deger"] if son else None}
 
 
 def _arka_plan_esitleme():

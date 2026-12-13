@@ -98,6 +98,22 @@
     }
   ];
 
+  /* ---------- Arayüz dili (site TR/EN düğmesine bağlı) ---------- */
+  const DIL = () => (document.documentElement.lang === 'en' ? 'en' : 'tr');
+  const ARAYUZ = {
+    tr: { fabSub: 'Acil Yönlendirme', sub: 'Acil Yönlendirme & Gençlik Rehberi', ph: 'Durumunu yaz (örn. alerji, deprem)', send: 'Gönder',
+          open: 'Hayat Yanımda asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…',
+          note: 'Genel ilk yardım yönlendirmesidir, tıbbi tavsiye yerine geçmez.', maybe: 'Bunlardan biri olabilir mi?',
+          gemini: 'Gemini + yerel yapay zekâ', local: 'Yerel yapay zekâ · internetsiz çalışır', server: 'Yerel sunucu · internetsiz çalışır',
+          modGemini: '✨ Gemini · kaynak: ', modKritik: '⚠️ Hayati durum · onaylı adımlar', modYerel: '📴 Yerel yapay zekâ · internetsiz' },
+    en: { fabSub: 'Emergency guidance', sub: 'Emergency guidance & youth guide', ph: 'Describe the situation (in Turkish for now)', send: 'Send',
+          open: 'Open the Hayat Yanımda assistant', close: 'Close', msg: 'Message', typing: 'typing…',
+          note: 'General first-aid guidance; not medical advice.', maybe: 'Could it be one of these?',
+          gemini: 'Gemini + local AI', local: 'Local AI · works offline', server: 'Local server · works offline',
+          modGemini: '✨ Gemini · source: ', modKritik: '⚠️ Life-threatening · approved steps', modYerel: '📴 Local AI · offline' }
+  };
+  const A = k => ARAYUZ[DIL()][k];
+  const KARSILAMA_EN = 'Hi, I am <b>Hayat Yanımda</b>. Describe your emergency or pick a topic below and I will guide you step by step. <i>Guidance is currently given in Turkish.</i><br><i>If life is in danger, call 112 first.</i>';
   const KARSILAMA = 'Merhaba, ben <b>Hayat Yanımda</b>. Acil durumunu bir kelimeyle yaz veya aşağıdan seç; sana adım adım yol göstereyim.<br><i>Hayati tehlike varsa önce 112\'yi ara.</i>';
   const ANLAMADIM = 'Bunu tam anlayamadım. Şu kelimelerden birini dener misin: <b>deprem, alerji, bayılma, kanama, yangın, internet yok</b>. Hayati tehlike varsa hemen <b>112</b>\'yi ara.';
 
@@ -128,13 +144,15 @@
   const css = `
   .hy-fab{position:fixed;right:22px;bottom:22px;z-index:9998;display:flex;align-items:center;gap:12px;border:0;cursor:pointer;
     background:#c42b2b;color:#fff;border-radius:999px;padding:9px 22px 9px 9px;box-shadow:0 12px 30px rgba(196,43,43,.35);font:inherit}
-  .hy-fab .hy-plus{width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid #c42b2b;box-shadow:0 0 0 2px #fff;display:grid;place-items:center;color:#c42b2b;font-size:24px;font-weight:700;line-height:1}
+  .hy-fab .hy-plus{width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid #c42b2b;box-shadow:0 0 0 2px #fff;display:grid;place-items:center;color:#c42b2b;flex:none;box-sizing:border-box}
+  .hy-fab .hy-plus svg{width:20px;height:20px;display:block}
   .hy-fab b{display:block;font-size:15px;text-align:left}.hy-fab small{display:block;font-size:11.5px;opacity:.85;text-align:left}
   .hy-panel{position:fixed;right:22px;bottom:92px;z-index:9999;width:min(370px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));
     background:#fff;border-radius:22px;box-shadow:0 30px 70px rgba(19,32,43,.25);display:none;flex-direction:column;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif;color:#13202b}
   .hy-panel.open{display:flex}
   .hy-head{background:#13202b;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:3px solid #c42b2b}
-  .hy-head .hy-ic{width:38px;height:38px;border-radius:10px;background:#c42b2b;display:grid;place-items:center;font-size:22px;font-weight:700}
+  .hy-head .hy-ic{width:38px;height:38px;border-radius:10px;background:#c42b2b;display:grid;place-items:center;color:#fff;flex:none}
+  .hy-head .hy-ic svg{width:20px;height:20px;display:block}
   .hy-head b{font-family:'Manrope',system-ui,sans-serif;font-size:16px;display:block}
   .hy-head small{font-size:12px;opacity:.85}.hy-head small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#33c46b;margin-right:6px}
   .hy-close{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
@@ -160,19 +178,19 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     const fab = document.createElement('button');
-    fab.className = 'hy-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Hayat Yanımda asistanını aç');
-    fab.innerHTML = '<span class="hy-plus">+</span><span><b>Hayat Yanımda</b><small>Acil Yönlendirme</small></span>';
+    fab.className = 'hy-fab'; fab.type = 'button';
+    fab.innerHTML = '<span class="hy-plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></span><span><b>Hayat Yanımda</b><small class="hy-fab-sub"></small></span>';
 
     const panel = document.createElement('section');
     panel.className = 'hy-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Hayat Yanımda');
     panel.innerHTML = `
-      <div class="hy-head"><div class="hy-ic">+</div>
-        <div><b>Hayat Yanımda</b><small>Acil Yönlendirme &amp; Gençlik Rehberi</small></div>
+      <div class="hy-head"><div class="hy-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></div>
+        <div><b>Hayat Yanımda</b><small class="hy-sub"></small></div>
         <button class="hy-close" type="button" aria-label="Kapat">×</button></div>
       <div class="hy-msgs" aria-live="polite"></div>
       <div class="hy-chips"></div>
-      <form class="hy-form"><input type="text" placeholder="Anahtar kelime yazın (örn. alerji, deprem)" aria-label="Mesaj" maxlength="200">
-        <button type="submit">Gönder</button></form>`;
+      <form class="hy-form"><input type="text" maxlength="200">
+        <button type="submit"></button></form>`;
 
     document.body.appendChild(panel); document.body.appendChild(fab);
 
@@ -191,30 +209,30 @@
     // Site Raspberry Pi'den açıldıysa (/api/saglik cevap veriyorsa) yerel yapay zekâ kullanılır.
     // Başka bir adres için: <script>window.HY_API='http://192.168.4.1:8000'</script>
     const API = (window.HY_API || '').replace(/\/$/, '');
-    let apiVar = false;
+    let apiVar = false, apiTuru = null;
     const altBaslik = panel.querySelector('.hy-head small');
     fetch(API + '/api/saglik', { signal: AbortSignal.timeout(2000) })
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then(d => { apiVar = true; altBaslik.textContent = d.gemini ? 'Gemini + yerel yapay zekâ' : (d.embedding ? 'Yerel yapay zekâ · internetsiz çalışır' : 'Yerel sunucu · internetsiz çalışır'); })
+      .then(d => { apiVar = true; apiTuru = d.gemini ? 'gemini' : (d.embedding ? 'local' : 'server'); dilUygula(); })
       .catch(() => { apiVar = false; });
 
     function cevapHTML(baslik, adimlar, etiket) {
       return `<span class="hy-t">${baslik}:</span><ol>${adimlar.map(a => `<li>${a}</li>`).join('')}</ol>
         ${etiket ? `<span class="hy-mod">${etiket}</span>` : ''}
-        <span class="hy-note">Genel ilk yardım yönlendirmesidir, tıbbi tavsiye yerine geçmez.</span>`;
+        <span class="hy-note">${A('note')}</span>`;
     }
     function modEtiketi(d) {
       const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      if (d.mod === 'cevrimici') return '✨ Gemini · kaynak: ' + (d.kaynaklar || []).map(esc).join(', ');
-      if (d.yontem === 'kritik_kural') return '⚠️ Hayati durum · onaylı adımlar';
-      return '📴 Yerel yapay zekâ · internetsiz';
+      if (d.mod === 'cevrimici') return A('modGemini') + (d.kaynaklar || []).map(esc).join(', ');
+      if (d.yontem === 'kritik_kural') return A('modKritik');
+      return A('modYerel');
     }
     function yerelCevap(metin) {           // yedek: tarayıcı içi anahtar kelime sistemi
       const k = konuBul(metin);
       return k ? cevapHTML(k.baslik, k.adimlar) : ANLAMADIM;
     }
     async function cevapla(metin) {
-      const yaz = mesaj('<span class="hy-typing">yazıyor…</span>', 'bot');
+      const yaz = mesaj('<span class="hy-typing">' + A('typing') + '</span>', 'bot');
       let html = null;
       if (apiVar) {
         try {
@@ -223,7 +241,7 @@
           const d = await r.json();
           if (d.bulundu) html = cevapHTML(d.baslik, d.adimlar, modEtiketi(d));
           else {
-            html = d.mesaj + (d.oneriler && d.oneriler.length ? '<br><span class="hy-note">Bunlardan biri olabilir mi?</span>' : '');
+            html = d.mesaj + (d.oneriler && d.oneriler.length ? '<br><span class="hy-note">' + A('maybe') + '</span>' : '');
             setTimeout(() => (d.oneriler || []).forEach(o => {
               const c = document.createElement('button'); c.type = 'button'; c.className = 'hy-chip'; c.style.margin = '4px 4px 0 0';
               c.textContent = o; c.addEventListener('click', () => sor(o)); yaz.appendChild(c);
@@ -242,8 +260,19 @@
       c.addEventListener('click', () => sor(k.etiket)); chips.appendChild(c);
     });
 
+    function dilUygula() {
+      fab.setAttribute('aria-label', A('open'));
+      fab.querySelector('.hy-fab-sub').textContent = A('fabSub');
+      altBaslik.textContent = apiTuru ? A(apiTuru) : A('sub');
+      input.placeholder = A('ph'); input.setAttribute('aria-label', A('msg'));
+      form.querySelector('button').textContent = A('send');
+      panel.querySelector('.hy-close').setAttribute('aria-label', A('close'));
+    }
+    dilUygula();
+    document.addEventListener('hayatnfc:lang', dilUygula);
+
     let ilk = true;
-    function ac() { panel.classList.add('open'); if (ilk) { mesaj(KARSILAMA, 'bot'); ilk = false; } input.focus(); }
+    function ac() { panel.classList.add('open'); if (ilk) { mesaj(DIL() === 'en' ? KARSILAMA_EN : KARSILAMA, 'bot'); ilk = false; } input.focus(); }
     function kapat() { panel.classList.remove('open'); fab.focus(); }
     fab.addEventListener('click', () => panel.classList.contains('open') ? kapat() : ac());
     panel.querySelector('.hy-close').addEventListener('click', kapat);

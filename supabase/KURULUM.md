@@ -49,3 +49,13 @@ Site artık `https://poaqua.github.io/hayatnfc-hackathon/` adresinde yayınlanı
 5. İnternet kesilince etiket kodu girildiğinde site PIN ister ve profili yerel kopyadan gösterir. İnternet gelince kayıtlar kendiliğinden buluta gönderilir (her 5 dakikada bir).
 
 Not: Cihaz sitesi `http` ile açıldığı için Web NFC orada çalışmaz. Çevrimdışı modda etiket kodunu elle girin.
+
+## 5) Kategorili bilgiler, görünürlük ve erişim yöntemi
+
+SQL Editor'da `04_profil_ogeleri.sql` dosyasını çalıştırın (03'ten sonra). Bu dosya:
+- `profile_items` tablosunu kurar: kişi istediği kadar bilgi ekler, her bilgiye kategori ve görünürlük (herkes / görevli) seçer.
+- Eski alerji / ilaç / not alanlarını bu listeye taşır (tekrar çalıştırınca çoğalmaz).
+- Etiketi okutan herkesin, giriş yapmadan yalnızca "herkes" bilgilerini görmesini sağlar (ad ve kan grubu gösterilmez).
+- Erişim kayıtlarına okumanın nasıl yapıldığını ekler (NFC, etiket bağlantısı, elle kod, saha cihazı).
+
+Site ikonu için `hayat-yanimda/site/src/icon.png` dosyasını ekleyin.
