@@ -382,3 +382,25 @@ textarea{resize:vertical}
   .footer-inner{flex-direction:column;align-items:flex-start}
   .site-footer p{text-align:left}
 }
+
+
+/* ---------- NFC okuyucu: sonuç kartı ve etiket yazıcı ---------- */
+.nfc-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tag-result{margin:18px auto 0;max-width:560px;text-align:left;border:1px solid var(--line,#e2dccf);border-radius:16px;padding:16px 18px;background:#fff}
+.tag-result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tag-result .detail span{word-break:break-all}
+.nfc-writer{margin:22px auto 0;max-width:560px;text-align:left;border-top:1px dashed var(--line,#e2dccf);padding-top:14px}
+.nfc-writer summary{cursor:pointer;font-weight:600}
+.nfc-writer code{word-break:break-all;font-size:.85em}
+
+/* ---------- Etiket eşleştirme: profil kartı, Etiketim paneli, erişim kayıtları ---------- */
+.tag-profile{margin-top:14px;border-top:1px solid var(--line,#e2dccf);padding-top:14px}
+.tag-profile h4{margin:0 0 8px;font-size:1.15rem}
+.tag-profile .blood{display:inline-block;background:#c42b2b;color:#fff;border-radius:999px;padding:3px 12px;font-weight:700;margin-left:8px;font-size:.9rem}
+.tag-profile .audit-note{font-size:.8rem;color:#6b7682;margin-top:8px}
+.my-tag .my-tag-actions{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.my-tag .manual-tag{margin:0}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line,#e2dccf);border-radius:14px}
+.audit-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.audit-table th,.audit-table td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+#auditBox{margin-top:22px}

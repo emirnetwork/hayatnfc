@@ -44,7 +44,7 @@ function showView(id, opts = {}) {
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === id));
   closeMenu();
   if (opts.scroll !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (id === 'profile')   loadProfile();
+  if (id === 'profile')   { loadProfile(); etiketDurumunuYukle(); }
   if (id === 'responder') refreshStaff();
   if (id === 'home')      observeReveals();
 }
@@ -309,7 +309,9 @@ loginForm.addEventListener('submit', async e => {
     if (error) throw error;
     if (!data.user?.email_confirmed_at) { await client.auth.signOut(); throw new Error('Önce e-postanı doğrula, sonra yeniden giriş yap.'); }
     status(loginStatus, 'Giriş başarılı. Sağlık profilin açılıyor.');
-    showView('profile');
+    const bekleyen = sessionStorage.getItem('bekleyenEtiket');
+    if (bekleyen) { sessionStorage.removeItem('bekleyenEtiket'); showView('nfc'); etiketiAc(bekleyen, 'BAĞLANTI'); }
+    else showView('profile');
   } catch (err) { status(loginStatus, 'Giriş yapılamadı: ' + err.message, true); }
   finally { btn.disabled = false; }
 });
@@ -369,36 +371,33 @@ function showStaffLogin() { $('#dashboard').classList.add('hidden'); $('#loginBo
 async function refreshStaff() {
   const user = await currentUser().catch(() => null);
   if (!user) { showStaffLogin(); return; }
-  const { data: role, error: roleErr } = await supabaseClient.from('staff_roles').select('role').eq('user_id', user.id).maybeSingle();
-  if (roleErr || !role || !['responder', 'admin'].includes(role.role)) {
+  const { data: gorevli } = await supabaseClient.rpc('gorevli_mi');
+  if (!gorevli) {
     showStaffLogin();
     status($('#staffStatus'), 'Bu hesapta görevli yetkisi yok. Katılımcı hesabı görevli paneli için yeterli değildir.', true);
     return;
   }
   $('#loginBox').classList.add('hidden');
   $('#dashboard').classList.remove('hidden');
-  const { data, error } = await supabaseClient.from('participant_profiles')
-    .select('id,full_name,birth_year,blood_type,allergies,medications,health_notes,created_at')
-    .order('created_at', { ascending: false });
-  const list = $('#records');
-  if (error) { list.textContent = 'Kayıtlar alınamadı. RLS SELECT politikasını kontrol edin.'; return; }
-  $('#recordCount').textContent = data.length;
-  if (!data.length) { list.innerHTML = '<div class="empty-state">Henüz profil yok.</div>'; return; }
-  // Tüm kullanıcı verisi esc() ile kaçırılır (XSS koruması)
-  list.innerHTML = data.map(p => `
-    <article class="record">
-      <div class="record-head">
-        <div><h4>${esc(p.full_name)}</h4><div class="meta">Kayıt: ${esc(p.created_at ? new Date(p.created_at).toLocaleString('tr-TR') : 'Tarih yok')}</div></div>
-        <span class="tag">SUPABASE</span>
-      </div>
-      <div class="record-details">
-        <div class="detail"><small>Doğum yılı / Kan grubu</small><span>${esc(p.birth_year ?? 'Belirtilmedi')} · ${esc(p.blood_type || 'Bilinmiyor')}</span></div>
-        <div class="detail"><small>Alerjiler</small><span>${esc(p.allergies || 'Belirtilmedi')}</span></div>
-        <div class="detail"><small>Düzenli ilaçlar</small><span>${esc(p.medications || 'Belirtilmedi')}</span></div>
-        <div class="detail"><small>Sağlık notları</small><span>${esc(p.health_notes || 'Belirtilmedi')}</span></div>
-      </div>
-    </article>`).join('');
+  $('#staffWho').textContent = user.email + ' olarak giriş yapıldı. Etiketi okutarak yalnızca o kişinin acil profilini görürsün; her görüntüleme kayda geçer.';
+  // Etiket okutulup giriş için buraya gelindiyse, etikete geri dön
+  const bekleyen = sessionStorage.getItem('bekleyenEtiket');
+  if (bekleyen) { sessionStorage.removeItem('bekleyenEtiket'); showView('nfc'); etiketiAc(bekleyen, 'BAĞLANTI'); return; }
+  const { data: yonetici } = await supabaseClient.rpc('yonetici_mi');
+  $('#auditBox').classList.toggle('hidden', !yonetici);
+  if (yonetici) erisimKayitlariniYukle();
 }
+
+const ISLEM_ADI = { etiket_okundu: 'Profil görüntülendi', etiket_bulunamadi: 'Etiket bulunamadı', etiket_baglandi: 'Etiket bağlandı', etiket_iptal: 'Etiket iptal edildi' };
+async function erisimKayitlariniYukle() {
+  const tb = $('#auditRows');
+  const { data, error } = await supabaseClient.rpc('erisim_kayitlari', { p_limit: 30 });
+  if (error) { tb.innerHTML = `<tr><td colspan="4">Kayıtlar alınamadı: ${esc(error.message)}</td></tr>`; return; }
+  if (!data.length) { tb.innerHTML = '<tr><td colspan="4">Henüz kayıt yok.</td></tr>'; return; }
+  tb.innerHTML = data.map(r => `<tr><td>${esc(new Date(r.zaman).toLocaleString('tr-TR'))}</td><td>${esc(ISLEM_ADI[r.islem] || r.islem)}</td><td>${esc(r.gorevli)}</td><td>${esc(r.kisi)}</td></tr>`).join('');
+}
+$('#auditRefreshBtn').addEventListener('click', erisimKayitlariniYukle);
+$('#staffScanBtn').addEventListener('click', () => showView('nfc'));
 
 $('#staffLogoutBtn').addEventListener('click', async () => {
   if (supabaseClient) await supabaseClient.auth.signOut();
@@ -414,36 +413,249 @@ if (supabaseClient) {
 }
 
 /* -------------------------------------------------------------
-   5) NFC OKUYUCU
+   5) NFC OKUYUCU VE ETİKET YAZICI
+   Etiket formatı: bir URL kaydı →  <ETIKET_ADRESI>?tag=<etiket kodu>
+   Etiket kodu 22 karakterlik rastgele bir anahtardır; sağlık verisi içermez.
+   iPhone bu bağlantıyı kendisi açar; Android'de Web NFC ile de okunur.
    ------------------------------------------------------------- */
+// Etikete yazılacak KALICI site adresi (GitHub Pages). Etiket hangi adresten
+// yazılırsa yazılsın her zaman buraya yönlenir. Site adresi değişirse burayı güncelleyin.
+const ETIKET_ADRESI = 'https://poaqua.github.io/hayatnfc-hackathon/';
+const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+let nfcAbort = null;      // tarama durdurma kontrolü
+let yaziliyor = false;    // yazma sırasında okumaları yok say
+
+function yeniEtiketKodu() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// Etiketten veya elle girilen metinden etiket kodunu çıkarır
+function etiketKodunuCikar(metin) {
+  const t = String(metin || '').trim();
+  if (!t) return null;
+  try {
+    const u = new URL(t);
+    const k = u.searchParams.get('tag');
+    if (k && TOKEN_RE.test(k)) return k;
+  } catch {}
+  return TOKEN_RE.test(t) ? t : null;
+}
+
+function kayitMetni(r) {
+  try {
+    if (r.recordType === 'url' || r.recordType === 'absolute-url') return new TextDecoder().decode(r.data);
+    if (r.recordType === 'text') return new TextDecoder(r.encoding || 'utf-8').decode(r.data);
+  } catch {}
+  return null;
+}
+
+// Okunan etiketi ekranda gösterir. 2. adımda veritabanı eşleştirmesi buraya bağlanacak.
+function etiketGoster({ kod, seri, icerik, kaynak }) {
+  $('#tagResult').classList.remove('hidden');
+  $('#tagSource').textContent = kaynak;
+  $('#tagToken').textContent = kod || 'Bulunamadı';
+  $('#tagSerial').textContent = seri || 'Okunamadı (iPhone veya elle giriş)';
+  $('#tagContent').textContent = icerik || '–';
+  const m = $('#tagMatch');
+  $('#tagProfile').classList.add('hidden'); $('#tagActions').classList.add('hidden');
+  window.sonEtiket = { kod, seri, icerik, kaynak };
+  if (kod) { status(m, 'Etiket kodu geçerli. Veritabanında aranıyor…'); etiketiEslestir(kod); }
+  else status(m, 'Bu etiket HayatNFC biçiminde değil. "Yeni etiket hazırla" ile etiketi yeniden yazabilirsin.', true);
+}
+function etiketiAc(metin, kaynak) {
+  const kod = etiketKodunuCikar(metin);
+  etiketGoster({ kod, seri: null, icerik: metin, kaynak });
+}
+
+// Okunan etiketi oturumdaki kişiye göre işler:
+//   görevli → profili gösterir (kayda geçer) · kullanıcı → profiline bağlamayı önerir · oturum yok → giriş ister
+async function etiketiEslestir(kod) {
+  const m = $('#tagMatch'), box = $('#tagProfile'), act = $('#tagActions');
+  if (!supabaseClient) { status(m, 'Veritabanına bağlanılamadı (internet yok olabilir). Elle kod girişi ve Hayat Yanımda asistanı yine çalışır.', true); return; }
+  const user = await currentUser().catch(() => null);
+  act.innerHTML = '';
+  if (!user) {
+    status(m, 'Sağlık profilini görmek için yetkili görevli girişi gerekir. Etiketi bulan biri profili göremez.');
+    act.innerHTML = '<button class="btn btn-primary" type="button" data-git="responder">Görevli girişi</button>' +
+                    '<button class="btn btn-ghost" type="button" data-git="register">Bu benim etiketim, giriş yap</button>';
+    act.classList.remove('hidden');
+    sessionStorage.setItem('bekleyenEtiket', kod);
+    return;
+  }
+  const { data: gorevli } = await supabaseClient.rpc('gorevli_mi');
+  if (gorevli) {
+    const { data, error } = await supabaseClient.rpc('etiket_oku', { p_token: kod });
+    if (error) { status(m, 'Profil alınamadı: ' + error.message, true); return; }
+    if (!data.bulundu) { status(m, 'Bu etiket hiçbir aktif profile bağlı değil (yeni, iptal edilmiş veya hiç bağlanmamış).', true); return; }
+    const p = data.profil;
+    box.innerHTML = `
+      <h4>${esc(p.full_name)}<span class="blood">${esc(p.blood_type || 'Bilinmiyor')}</span></h4>
+      <div class="record-details">
+        <div class="detail"><small>Doğum yılı</small><span>${esc(p.birth_year ?? 'Belirtilmedi')}</span></div>
+        <div class="detail"><small>Alerjiler</small><span>${esc(p.allergies || 'Belirtilmedi')}</span></div>
+        <div class="detail"><small>Düzenli ilaçlar</small><span>${esc(p.medications || 'Belirtilmedi')}</span></div>
+        <div class="detail"><small>Sağlık notları</small><span>${esc(p.health_notes || 'Belirtilmedi')}</span></div>
+      </div>
+      <p class="audit-note">Bu görüntüleme ${esc(user.email)} adına erişim kaydına yazıldı · ${esc(new Date().toLocaleString('tr-TR'))}</p>`;
+    box.classList.remove('hidden');
+    status(m, 'Profil bulundu.');
+    return;
+  }
+  // Normal kullanıcı: etiketi kendi profiline bağlayabilir
+  status(m, 'Görevli değilsin; başkalarının profilini göremezsin. Bu senin etiketinse profiline bağlayabilirsin.');
+  act.innerHTML = '<button class="btn btn-primary" type="button" data-bagla="1">Bu etiketi profilime bağla</button>';
+  act.classList.remove('hidden');
+}
+
+$('#tagActions').addEventListener('click', async e => {
+  const git = e.target.closest('[data-git]');
+  if (git) { showView(git.dataset.git); return; }
+  if (e.target.closest('[data-bagla]')) {
+    const kod = window.sonEtiket?.kod; if (!kod) return;
+    await etiketBagla(kod, $('#tagMatch'));
+  }
+});
+
+async function etiketBagla(kod, el) {
+  try {
+    const { error } = await requireClient().rpc('etiket_bagla', { p_token: kod });
+    if (error) throw error;
+    status(el, 'Etiket profiline bağlandı. Artık görevli bu etiketi okutunca acil bilgilerin görünecek.');
+    $('#tagActions').classList.add('hidden');
+    etiketDurumunuYukle();
+  } catch (err) { status(el, 'Bağlanamadı: ' + err.message, true); }
+}
+
+// ---- Profil sayfası: "Etiketim" paneli ----
+async function etiketDurumunuYukle() {
+  const st = $('#myTagState'), iptal = $('#myTagCancelBtn');
+  const user = await currentUser().catch(() => null);
+  if (!user || !supabaseClient) { st.textContent = 'Etiket durumunu görmek için giriş yap.'; iptal.classList.add('hidden'); return; }
+  const { data, error } = await supabaseClient.rpc('etiket_durumum');
+  if (error) { st.textContent = 'Etiket durumu alınamadı: ' + error.message; return; }
+  if (data.bagli && data.aktif) {
+    st.textContent = 'Profiline bağlı aktif bir etiketin var (' + new Date(data.tarih).toLocaleDateString('tr-TR') + '). Yeni etiket bağlarsan eskisi geçersiz olur.';
+    iptal.classList.remove('hidden');
+  } else {
+    st.textContent = data.bagli ? 'Etiketin iptal edilmiş. Yeni bir etiket bağlayabilirsin.' : 'Henüz bağlı bir etiketin yok. Etiketini okutarak veya kodunu yazarak bağla.';
+    iptal.classList.add('hidden');
+  }
+}
+$('#myTagForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const kod = etiketKodunuCikar(new FormData(e.target).get('kod'));
+  if (!kod) { status($('#myTagStatus'), 'Bu bir HayatNFC etiket kodu veya bağlantısı değil.', true); return; }
+  etiketBagla(kod, $('#myTagStatus')); e.target.reset();
+});
+$('#myTagCancelBtn').addEventListener('click', async () => {
+  if (!confirmIptal()) return;
+  const { error } = await requireClient().rpc('etiket_iptal');
+  status($('#myTagStatus'), error ? 'İptal edilemedi: ' + error.message : 'Etiketin iptal edildi; artık okutulsa da profilin görünmez.', !!error);
+  etiketDurumunuYukle();
+});
+function confirmIptal() { const b = $('#myTagCancelBtn'); if (b.dataset.onay) { delete b.dataset.onay; b.textContent = 'Etiketimi iptal et (kayboldu)'; return true; } b.dataset.onay = '1'; b.textContent = 'Emin misin? İptal için tekrar bas'; setTimeout(() => { delete b.dataset.onay; b.textContent = 'Etiketimi iptal et (kayboldu)'; }, 5000); return false; }
+$('#myTagScanBtn').addEventListener('click', async () => {
+  const el = $('#myTagStatus');
+  if (!('NDEFReader' in window) || !window.isSecureContext) { status(el, 'Bu cihazda NFC ile okuma yok. Etiket kodunu veya bağlantısını yazarak bağlayabilirsin.', true); return; }
+  try {
+    const ac = new AbortController(); const r = new NDEFReader();
+    setTimeout(() => ac.abort(), 30000);
+    r.onreading = ev => {
+      ac.abort();
+      let kod = null;
+      for (const rec of ev.message.records) { const t = kayitMetni(rec); if (t) kod = kod || etiketKodunuCikar(t); }
+      if (kod) etiketBagla(kod, el); else status(el, 'Bu etiket HayatNFC biçiminde değil.', true);
+    };
+    await r.scan({ signal: ac.signal });
+    status(el, 'Etiketini telefonun arkasına yaklaştır…');
+  } catch (err) { status(el, 'NFC başlatılamadı: ' + err.message, true); }
+});
+
+function nfcDestekDurumu() {
+  const el = $('#nfcSupport');
+  const btn = $('#scanBtn'), wbtn = $('#writeTagBtn');
+  $('#tagBaseUrl').textContent = ETIKET_ADRESI + '?tag=…';
+  if (!window.isSecureContext) {
+    status(el, 'NFC yalnızca güvenli (https) bağlantıda çalışır. Siteyi https adresinden aç. Elle kod girişi yine kullanılabilir.', true);
+    btn.disabled = wbtn.disabled = true; return;
+  }
+  if (!('NDEFReader' in window)) {
+    status(el, 'Bu tarayıcı Web NFC desteklemiyor (iPhone, bilgisayar veya Chrome dışı tarayıcı). iPhone\'da etiketi telefonun üst kısmına yaklaştırman yeterli; elle kod da girebilirsin.');
+    btn.disabled = wbtn.disabled = true; return;
+  }
+  status(el, 'Bu cihaz NFC okumayı destekliyor. Telefonunun NFC ayarının açık olduğundan emin ol.');
+}
+
+function taramayiDurdur(mesaj) {
+  if (nfcAbort) { nfcAbort.abort(); nfcAbort = null; }
+  $('#scanBtn').classList.remove('hidden'); $('#stopScanBtn').classList.add('hidden');
+  if (mesaj) status($('#scanStatus'), mesaj);
+}
+
 $('#scanBtn').addEventListener('click', async () => {
   const el = $('#scanStatus');
-  if (!('NDEFReader' in window)) { status(el, 'Bu tarayıcı Web NFC desteklemiyor. iPhone’da etikete GitHub Pages URL’si yazılmalıdır.'); return; }
   try {
     const reader = new NDEFReader();
-    await reader.scan();
-    status(el, 'NFC taraması başladı.');
+    nfcAbort = new AbortController();
+    reader.onreadingerror = () => status(el, 'Etiket algılandı ama okunamadı. Etiketi biraz daha uzun süre sabit tut veya boşsa önce etikete yaz.', true);
     reader.onreading = event => {
-      let textValue = '';
+      if (yaziliyor) return;
+      let icerik = '', kod = null;
       for (const r of event.message.records) {
-        try {
-          if (r.recordType === 'url') textValue = new TextDecoder().decode(r.data);
-          else if (r.recordType === 'text') textValue = new TextDecoder(r.encoding || 'utf-8').decode(r.data);
-        } catch {}
+        const m = kayitMetni(r);
+        if (m) { icerik = m; kod = kod || etiketKodunuCikar(m); }
+        else icerik = icerik || `(${r.recordType} türünde kayıt)`;
       }
-      if (textValue) status(el, 'Etiket okundu. Güvenli profil eşleştirmesi bu sürümde henüz etkin değil.');
+      if (!event.message.records.length) icerik = '(Boş etiket)';
+      etiketGoster({ kod, seri: event.serialNumber, icerik, kaynak: 'NFC' });
+      status(el, 'Etiket okundu. Yeni etiket için telefonu tekrar yaklaştırabilirsin.');
     };
-  } catch (err) { status(el, 'NFC başlatılamadı: ' + err.message, true); }
+    await reader.scan({ signal: nfcAbort.signal });
+    $('#scanBtn').classList.add('hidden'); $('#stopScanBtn').classList.remove('hidden');
+    status(el, 'Tarama açık. Etiketi telefonun arka yüzüne yaklaştır.');
+  } catch (err) {
+    taramayiDurdur();
+    if (err.name === 'NotAllowedError') status(el, 'NFC izni verilmedi. Tarayıcı ayarlarından bu siteye NFC izni ver.', true);
+    else if (err.name === 'NotSupportedError') status(el, 'Cihazın NFC donanımı yok ya da NFC kapalı. Ayarlardan NFC\'yi aç.', true);
+    else status(el, 'NFC başlatılamadı: ' + err.message, true);
+  }
+});
+$('#stopScanBtn').addEventListener('click', () => taramayiDurdur('Tarama durduruldu.'));
+
+$('#writeTagBtn').addEventListener('click', async () => {
+  const el = $('#writeStatus'), btn = $('#writeTagBtn');
+  const kod = yeniEtiketKodu();
+  const url = ETIKET_ADRESI + '?tag=' + kod;
+  btn.disabled = true; yaziliyor = true;
+  status(el, 'Boş etiketi telefonun arkasına yaklaştır ve yazma bitene kadar sabit tut…');
+  try {
+    const ac = new AbortController();
+    const zaman = setTimeout(() => ac.abort(), 30000);
+    await new NDEFReader().write({ records: [{ recordType: 'url', data: url }] }, { signal: ac.signal, overwrite: true });
+    clearTimeout(zaman);
+    status(el, 'Etikete yazıldı. Etiket kodu: ' + kod + ' — bu kodu ekip olarak not edin; 2. adımda profille eşleştireceğiz.');
+    etiketGoster({ kod, seri: null, icerik: url, kaynak: 'YAZILDI' });
+  } catch (err) {
+    if (err.name === 'AbortError') status(el, 'Süre doldu: 30 saniye içinde etiket algılanmadı. Tekrar dene.', true);
+    else if (err.name === 'NotAllowedError') status(el, 'Yazma izni verilmedi veya etiket kilitli (salt okunur) olabilir.', true);
+    else status(el, 'Etikete yazılamadı: ' + err.message, true);
+  } finally { btn.disabled = false; yaziliyor = false; }
 });
 
 $('#manualTagForm').addEventListener('submit', e => {
   e.preventDefault();
-  status($('#scanStatus'), 'Kod alındı. Kişi-profili eşleştirmesi için ayrıca güvenli sunucu işlemi gerekir.');
+  const girdi = new FormData(e.target).get('manualTag');
+  const kod = etiketKodunuCikar(girdi);
+  etiketGoster({ kod, seri: null, icerik: String(girdi).trim(), kaynak: 'ELLE' });
+  status($('#scanStatus'), kod ? 'Kod alındı.' : 'Bu bir HayatNFC etiket kodu veya bağlantısı değil.', !kod);
 });
+
+nfcDestekDurumu();
 
 /* -------------------------------------------------------------
    AÇILIŞ YÖNLENDİRMESİ
-   ?tag=...  → NFC'den gelindi, hesap ekranı açılır (önceki davranış)
+   ?tag=...  → Etiket okutuldu (iPhone veya NFC bağlantısı): okuyucu ekranı açılır
    ?demo=1   → doğrudan örnek profile kaydırır (jüri için QR'a yazılabilir)
    #register, #profile, #responder, #nfc → ilgili ekran
    #how, #trust, #demo ... → ana sayfadaki bölüm
@@ -452,8 +664,9 @@ $('#manualTagForm').addEventListener('submit', e => {
   const params = new URLSearchParams(location.search);
   const hash = location.hash.replace('#', '');
   if (params.get('tag')) {
-    showView('register', { scroll: false });
-    status(signupStatus, 'NFC bağlantısı algılandı. Önce hesabına giriş yap veya hesap oluştur; sağlık profilini ayrı bölümde düzenle.');
+    showView('nfc', { scroll: false });
+    etiketiAc(params.get('tag'), 'BAĞLANTI');
+    status($('#scanStatus'), 'Etiket bağlantısı ile açıldı.');
   } else if (params.get('demo')) {
     scrollToSection('demo');
   } else if (['register', 'profile', 'responder', 'nfc'].includes(hash)) {

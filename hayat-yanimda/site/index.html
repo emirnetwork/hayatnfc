@@ -478,7 +478,19 @@
     </form>
     <aside class="side-stack">
       <div class="panel tip-panel"><span class="tip-icon" aria-hidden="true">✓</span><h3>Profilini güncelle</h3><p>Sonraki girişlerinde kayıtlı bilgilerin bu forma yüklenir. Değişiklik yapıp kaydettiğinde aynı veritabanı kaydı güncellenir.</p></div>
-      <div class="panel tip-panel"><span class="tip-icon" aria-hidden="true">⌁</span><h3>NFC notu</h3><p>Etiket eşleştirmesi bu sürümde tamamlanmış değildir. Etiket okutmak tek başına sağlık bilgilerini açmamalıdır.</p></div>
+      <div id="myTagPanel" class="panel tip-panel my-tag">
+        <span class="tip-icon" aria-hidden="true">⌁</span><h3>Etiketim</h3>
+        <p id="myTagState">Etiket durumunu görmek için giriş yap.</p>
+        <div class="my-tag-actions">
+          <button id="myTagScanBtn" class="btn btn-primary" type="button">Etiketimi okut ve bağla</button>
+          <form id="myTagForm" class="manual-tag">
+            <input name="kod" required placeholder="Etiket kodu veya bağlantısı" aria-label="Etiket kodu veya bağlantısı" autocomplete="off">
+            <button class="btn btn-ghost" type="submit">Bağla</button>
+          </form>
+          <button id="myTagCancelBtn" class="btn btn-ghost hidden" type="button">Etiketimi iptal et (kayboldu)</button>
+        </div>
+        <p id="myTagStatus" class="form-hint" aria-live="polite"></p>
+      </div>
     </aside>
   </div>
 </section>
@@ -490,7 +502,7 @@
   <div class="section-heading">
     <p class="kicker">YETKİLİ ERİŞİM</p>
     <h2>Görevli paneli</h2>
-    <p>Yalnızca <code>staff_roles</code> tablosunda responder/admin yetkisi olan hesaplar profilleri görebilir.</p>
+    <p>Yalnızca <code>staff_roles</code> tablosunda responder/admin yetkisi olan hesaplar, okuttukları etiketin sahibinin profilini görebilir.</p>
   </div>
   <div id="loginBox" class="panel form-panel login-panel">
     <div class="panel-heading"><span class="panel-icon" aria-hidden="true">♙</span><div><h3>Yetkili görevli girişi</h3><p>Supabase Auth hesabı gerekir.</p></div></div>
@@ -503,15 +515,19 @@
   </div>
   <div id="dashboard" class="hidden">
     <div class="dashboard-top">
-      <div><h3>Katılımcı kayıtları</h3><p>Yetkili hesabın erişebildiği Supabase profilleri.</p></div>
+      <div><h3>Görevli ekranı</h3><p id="staffWho">Etiketi okutarak yalnızca o kişinin acil profilini görürsün. Her görüntüleme erişim kaydına yazılır.</p></div>
       <button id="staffLogoutBtn" class="btn btn-ghost">Oturumu kapat</button>
     </div>
-    <div class="stats">
-      <div class="stat-card"><small>Profil sayısı</small><strong id="recordCount">0</strong></div>
-      <div class="stat-card"><small>Veri ortamı</small><strong>Supabase</strong></div>
-      <div class="stat-card"><small>Durum</small><strong>Yetkili erişim</strong></div>
+    <div class="panel nfc-reader">
+      <h3>Etiket okut</h3>
+      <p>Toplu profil listesi yoktur; profil yalnızca etiket okutularak açılır.</p>
+      <button id="staffScanBtn" class="btn btn-primary" type="button">Etiket okuma ekranına git</button>
     </div>
-    <div id="records" class="records-list"></div>
+    <div id="auditBox" class="hidden">
+      <div class="dashboard-top"><div><h3>Erişim kayıtları</h3><p>Yalnızca yöneticiler görür. Son 30 işlem.</p></div>
+        <button id="auditRefreshBtn" class="btn btn-ghost" type="button">Yenile</button></div>
+      <div class="table-wrap"><table class="audit-table"><thead><tr><th>Zaman</th><th>İşlem</th><th>Görevli</th><th>Kişi</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+    </div>
   </div>
 </section>
 
@@ -522,19 +538,40 @@
   <div class="section-heading center">
     <p class="kicker">NFC OKUYUCU</p>
     <h2>Etiketi okut</h2>
-    <p>iPhone'da etikete URL yazılarak Safari açılır. Android Web NFC desteği cihaz/tarayıcıya bağlıdır.</p>
+    <p>Android'de Chrome ile "NFC okumayı başlat"a bas. iPhone'da kamerayı ya da kilit ekranını etikete yaklaştırman yeterli; etiketteki bağlantı Safari'de bu sayfayı açar.</p>
   </div>
   <div class="panel nfc-reader">
     <div class="reader-icon" aria-hidden="true"><span></span>⌁</div>
     <h3>NFC etiketini telefonun arkasına yaklaştır</h3>
-    <p>Bu prototipte NFC etiketiyle güvenli profil eşleştirmesi henüz tamamlanmadı.</p>
-    <button id="scanBtn" class="btn btn-primary" type="button">NFC okumayı başlat</button>
+    <p id="nfcSupport" class="form-hint">Cihaz uyumluluğu kontrol ediliyor…</p>
+    <div class="nfc-actions">
+      <button id="scanBtn" class="btn btn-primary" type="button">NFC okumayı başlat</button>
+      <button id="stopScanBtn" class="btn btn-ghost hidden" type="button">Taramayı durdur</button>
+    </div>
+    <div id="tagResult" class="tag-result hidden" aria-live="polite">
+      <div class="tag-result-head"><strong>Etiket okundu</strong><span id="tagSource" class="tag">NFC</span></div>
+      <div class="record-details">
+        <div class="detail"><small>Etiket kodu</small><span id="tagToken">–</span></div>
+        <div class="detail"><small>Çip seri numarası</small><span id="tagSerial">–</span></div>
+        <div class="detail"><small>Etiketteki içerik</small><span id="tagContent">–</span></div>
+      </div>
+      <p id="tagMatch" class="form-hint"></p>
+      <div id="tagProfile" class="tag-profile hidden"></div>
+      <div id="tagActions" class="nfc-actions hidden"></div>
+    </div>
     <div class="or-line"><span>veya</span></div>
     <form id="manualTagForm" class="manual-tag">
-      <input name="manualTag" required placeholder="Demo etiket kodu" aria-label="Demo etiket kodu">
+      <input name="manualTag" required placeholder="Etiket kodu veya bağlantısı" aria-label="Etiket kodu veya bağlantısı" autocomplete="off">
       <button class="btn btn-ghost" type="submit">Kodu aç</button>
     </form>
     <p id="scanStatus" class="form-hint" aria-live="polite">Henüz tarama başlatılmadı.</p>
+    <details class="nfc-writer">
+      <summary>Yeni etiket hazırla (ekip için)</summary>
+      <p class="form-hint">Boş bir NFC etiketine rastgele bir etiket kodu ve bu sitenin bağlantısını yazar. Etikette sağlık verisi olmaz. Yalnızca Android + Chrome'da çalışır.</p>
+      <p class="form-hint">Yazılacak adres: <code id="tagBaseUrl"></code></p>
+      <button id="writeTagBtn" class="btn btn-ghost" type="button">Boş etikete yaz</button>
+      <p id="writeStatus" class="form-hint" aria-live="polite"></p>
+    </details>
   </div>
 </section>
 
