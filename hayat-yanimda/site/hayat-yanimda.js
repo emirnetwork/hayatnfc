@@ -105,12 +105,12 @@
           open: 'Hayat Yanımda asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…',
           note: 'Genel ilk yardım yönlendirmesidir, tıbbi tavsiye yerine geçmez.', maybe: 'Bunlardan biri olabilir mi?',
           gemini: 'Gemini + yerel yapay zekâ', local: 'Yerel yapay zekâ · internetsiz çalışır', server: 'Yerel sunucu · internetsiz çalışır',
-          modGemini: '✨ Gemini · kaynak: ', modKritik: '⚠️ Hayati durum · onaylı adımlar', modYerel: '📴 Yerel yapay zekâ · internetsiz' },
+          modGemini: '✨ Gemini · kaynak: ', modGenel: '✨ Gemini · genel öneri (bilgi tabanı dışı)', modKritik: '⚠️ Hayati durum · onaylı adımlar', modYerel: '📴 Yerel yapay zekâ · internetsiz' },
     en: { fabSub: 'Emergency guidance', sub: 'Emergency guidance & youth guide', ph: 'Describe the situation (in Turkish for now)', send: 'Send',
           open: 'Open the Hayat Yanımda assistant', close: 'Close', msg: 'Message', typing: 'typing…',
           note: 'General first-aid guidance; not medical advice.', maybe: 'Could it be one of these?',
           gemini: 'Gemini + local AI', local: 'Local AI · works offline', server: 'Local server · works offline',
-          modGemini: '✨ Gemini · source: ', modKritik: '⚠️ Life-threatening · approved steps', modYerel: '📴 Local AI · offline' }
+          modGemini: '✨ Gemini · source: ', modGenel: '✨ Gemini · general advice (outside the knowledge base)', modKritik: '⚠️ Life-threatening · approved steps', modYerel: '📴 Local AI · offline' }
   };
   const A = k => ARAYUZ[DIL()][k];
   const KARSILAMA_EN = 'Hi, I am <b>Hayat Yanımda</b>. Describe your emergency or pick a topic below and I will guide you step by step. <i>Guidance is currently given in Turkish.</i><br><i>If life is in danger, call 112 first.</i>';
@@ -223,6 +223,7 @@
     }
     function modEtiketi(d) {
       const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      if (d.yontem === 'gemini_genel') return A('modGenel');
       if (d.mod === 'cevrimici') return A('modGemini') + (d.kaynaklar || []).map(esc).join(', ');
       if (d.yontem === 'kritik_kural') return A('modKritik');
       return A('modYerel');
@@ -231,14 +232,22 @@
       const k = konuBul(metin);
       return k ? cevapHTML(k.baslik, k.adimlar) : ANLAMADIM;
     }
+    // Konuşma hafızası: son 8 mesaj sunucuya gönderilir (takip sorularını anlamak için)
+    const gecmis = [];
+    function hafizayaEkle(rol, metin) {
+      gecmis.push({ rol, metin: String(metin).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1500) });
+      if (gecmis.length > 8) gecmis.splice(0, gecmis.length - 8);
+    }
     async function cevapla(metin) {
       const yaz = mesaj('<span class="hy-typing">' + A('typing') + '</span>', 'bot');
       let html = null;
       if (apiVar) {
         try {
           const r = await fetch(API + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mesaj: metin }), signal: AbortSignal.timeout(25000) });
+            body: JSON.stringify({ mesaj: metin, gecmis: gecmis.slice() }), signal: AbortSignal.timeout(25000) });
           const d = await r.json();
+          hafizayaEkle('kullanici', metin);
+          hafizayaEkle('asistan', d.bulundu ? d.baslik + ': ' + (d.adimlar || []).join(' ') : (d.mesaj || ''));
           if (d.bulundu) html = cevapHTML(d.baslik, d.adimlar, modEtiketi(d));
           else {
             html = d.mesaj + (d.oneriler && d.oneriler.length ? '<br><span class="hy-note">' + A('maybe') + '</span>' : '');

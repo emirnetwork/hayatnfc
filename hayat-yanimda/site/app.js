@@ -202,7 +202,7 @@ const EN = {
   'roles.r2tag':'RESPONDER','roles.r2t':'Reads in an emergency','roles.r2a':'Is authorised by an administrator','roles.r2b':'Scans the tag and sees the profile','roles.r2c':'Views are logged','roles.r2cta':'Responder panel',
   'roles.r3tag':'INSTITUTION / ADMIN','roles.r3t':'Controls authorisation','roles.r3a':'Assigns and removes responder roles','roles.r3b':'Reviews access logs','roles.r3c':'Scales with schools, municipalities and AFAD',
   'faq.kicker':'FAQ','faq.title':'Common questions.',
-  'faq.q1':'Can someone who finds my tag see my health data?','faq.a1':'No. The full profile opens only with an authorised responder account. The tag alone shows no health data.',
+  'faq.q1':'Can someone who finds my tag see my health data?','faq.a1':'They can see only your first name, the first letter of your surname, your date of birth, your blood type and the items you marked as “everyone”. The full profile opens only with an authorised responder account.',
   'faq.q2':'Does it work on iPhone?','faq.a2':'Yes. The link written to the tag opens directly in Safari on iPhone. Web NFC support on Android depends on the browser; the QR code works on both.',
   'faq.q3':'Does the wristband need a battery or charging?','faq.a3':'No. The NFC chip is passive and takes its power from the reading phone.',
   'faq.q4':'How do I update my information?','faq.a4':'Sign in, make the change on the My health profile screen and save. The same record is updated.',
@@ -216,7 +216,7 @@ const EN = {
 // Uygulama ekranlarının (kayıt, hesap, düzenleme, NFC) İngilizce karşılıkları
 Object.assign(EN, {
   'f.email':'Email','f.password':'Password','f.passwordNewPh':'At least 8 characters','f.emailPh':'Your registered email','f.passwordPh':'Your password',
-  'f.fullName':'Full name','f.fullNamePh':'Test Participant','f.birthYear':'Birth year','f.blood':'Blood type','f.bloodUnknown':'Unknown',
+  'f.fullName':'Full name','f.fullNamePh':'Test Participant','f.birthYear':'Birth year','f.birthDate':'Date of birth','f.birthDatePh':'dd.mm.yyyy','f.emailNewPh':'example@email.com','f.blood':'Blood type','f.bloodUnknown':'Unknown',
   'auth.signupTitle':'Create an account','auth.signupSub':'Open your account first, then fill in your health profile.',
   'auth.signupBtn':'Create account','auth.signupHint':'Email verification may be required after sign-up.',
   'auth.haveAccount':'Already have an account?','auth.toLogin':'Sign in',
@@ -232,7 +232,7 @@ Object.assign(EN, {
   'audit.time':'Time','audit.action':'Action','audit.method':'Method','audit.staff':'Read by','audit.person':'Person',
   'tag.mineTitle':'My tag','tag.mineScan':'Scan and link my tag','tag.codePh':'Tag code or link','tag.bind':'Link','tag.cancel':'Cancel my tag (lost)',
   'edit.kicker':'PERSONAL AREA','edit.title':'Edit profile','edit.lead':'Add as much information as you like. For each item, choose a category and who can see it.',
-  'edit.basic':'Basic information (responders only)','edit.items':'My health information',
+  'edit.basic':'Basic information','edit.basicHint':'👁 Your first name, the first letter of your surname (e.g. Ayşe Y****), your date of birth and blood type are visible to anyone who scans the tag. Only responders see your full surname.','edit.items':'My health information',
   'edit.itemsHint':'👁 Everyone: anyone who scans the tag sees it (no sign-in). 🔒 Responder: only authorised responders see it.',
   'edit.add':'Add information','edit.consent':'I understand that I am using test data only.','edit.save':'Save','edit.cancel':'Cancel',
   'nfc.kicker':'NFC READER','nfc.title':'Scan the tag',
@@ -261,10 +261,12 @@ const MSG = {
   'acc.noProfile':['Henüz sağlık profilin yok. Düzenle sayfasından oluşturabilirsin.','You have no health profile yet. Create one on the edit page.'],
   'acc.create':['Profilimi oluştur','Create my profile'],
   'acc.staffNote':['Görevli etiketini okuttuğunda bunları görür. 👁 işaretliler herkese açıktır.','A responder who scans your tag sees all of this. Items marked 👁 are public.'],
-  'acc.publicNote':['Etiketini bulan ve giriş yapmamış biri yalnızca bunları görür. Ad ve kan grubu gösterilmez.','Someone who finds your tag without signing in sees only this. Name and blood type are not shown.'],
+  'acc.publicNote':['Etiketini bulan ve giriş yapmamış biri yalnızca bunları görür. Soyadının yalnızca ilk harfi gösterilir.','Someone who finds your tag without signing in sees only this. Only the first letter of your surname is shown.'],
   'acc.loadFail':['Profil yüklenemedi: {e}','Could not load profile: {e}'],
   'acc.oldSchema':['Bilgi listesi tablosu henüz kurulmamış (supabase/04 SQL). Eski alanlar gösteriliyor.','The information list table is not set up yet (supabase/04 SQL). Showing the old fields.'],
-  'card.birth':['Doğum yılı','Birth year'], 'card.none':['Belirtilmedi','Not given'], 'card.bloodUnknown':['Kan grubu ?','Blood type ?'],
+  'card.birth':['Doğum yılı','Birth year'], 'card.birthDate':['Doğum tarihi','Date of birth'], 'rozet.public':['HERKESE AÇIK','PUBLIC'],
+  'edit.badDate':['Doğum tarihini gg.aa.yyyy biçiminde ve geçerli bir tarih olarak yaz (ör. 08.06.2005).','Enter a valid date of birth as dd.mm.yyyy (e.g. 08.06.2005).'],
+  'edit.needSql05':['Doğum tarihi kaydedilemedi: veritabanında 05 SQL dosyası çalıştırılmamış.','Could not save the date of birth: the 05 SQL file has not been run in the database.'], 'card.none':['Belirtilmedi','Not given'], 'card.bloodUnknown':['Kan grubu ?','Blood type ?'],
   'card.publicTitle':['Herkese açık acil bilgiler','Public emergency information'],
   'card.noItems':['Eklenmiş sağlık bilgisi yok.','No health information added.'],
   'card.noPublic':['Herkese açık bilgi yok. Tüm bilgiler yalnızca görevliye görünür.','No public information. Everything is visible to responders only.'],
@@ -493,16 +495,38 @@ const katAdi = o => (o.kategori === 'diger' && o.baslik) ? o.baslik : t('kat.' +
 const eskiAlanlar = p => [['alerji', p.allergies], ['ilac', p.medications], ['not', p.health_notes]]
   .filter(([, v]) => v).map(([kategori, deger]) => ({ kategori, deger, gorunurluk: 'gorevli' }));
 
+/** "Ayşe Nur Yılmaz" → "Ayşe Nur Y****" (veritabanındaki hayatnfc_maskeli_ad ile aynı) */
+function maskeliAd(ad) {
+  const k = String(ad || '').trim().split(/\s+/).filter(Boolean);
+  if (k.length < 2) return k[0] || '';
+  const son = [...k.pop()];
+  return k.join(' ') + ' ' + son[0] + '*'.repeat(son.length - 1);
+}
+/** '2005-06-08' → '08.06.2005' */
+const tarihGoster = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+/** '8.6.2005' → '2005-06-08' (geçersizse null) */
+function tarihOku(metin) {
+  const m = /^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/.exec(String(metin || '').trim());
+  if (!m) return null;
+  const [g, a, y] = [+m[1], +m[2], +m[3]];
+  const d = new Date(Date.UTC(y, a - 1, g));
+  if (d.getUTCFullYear() !== y || d.getUTCMonth() !== a - 1 || d.getUTCDate() !== g) return null;
+  if (y < 1900 || d > new Date()) return null;
+  return `${y}-${String(a).padStart(2, '0')}-${String(g).padStart(2, '0')}`;
+}
+
 /** Profil kartı HTML'i. profil yoksa (herkese açık görünüm) ad/kan grubu gösterilmez. */
-function profilKartiHTML({ profil, ogeler = [] }, { not = '', rozet = '', gorunurlukRozeti = false } = {}) {
+function profilKartiHTML({ profil, ogeler = [] }, { not = '', rozet = '', gorunurlukRozeti = false, herkes = false } = {}) {
   const bas = profil
     ? `<h4>${esc(profil.full_name)}<span class="blood">${esc(profil.blood_type && profil.blood_type !== 'Bilinmiyor' ? profil.blood_type : t('card.bloodUnknown'))}</span></h4>
-       <p class="card-meta">${esc(t('card.birth'))}: ${esc(profil.birth_year ?? t('card.none'))}</p>`
+       <p class="card-meta">${profil.birth_date
+          ? `${esc(t('card.birthDate'))}: ${esc(tarihGoster(profil.birth_date))}`
+          : `${esc(t('card.birth'))}: ${esc(profil.birth_year ?? t('card.none'))}`}</p>`
     : `<h4>${esc(t('card.publicTitle'))}</h4>`;
   const liste = ogeler.length
     ? `<ul class="item-view">${ogeler.map(o => `<li class="kat-${esc(o.kategori)}"><small>${esc(katAdi(o))}${gorunurlukRozeti
         ? ` <span class="vis vis-${o.gorunurluk === 'herkes' ? 'herkes' : 'gorevli'}">${o.gorunurluk === 'herkes' ? '👁 ' + esc(t('vis.public')) : '🔒 ' + esc(t('vis.staff'))}</span>` : ''}</small><span>${esc(o.deger)}</span></li>`).join('')}</ul>`
-    : `<p class="form-hint">${esc(t(profil ? 'card.noItems' : 'card.noPublic'))}</p>`;
+    : `<p class="form-hint">${esc(t(profil && !herkes ? 'card.noItems' : 'card.noPublic'))}</p>`;
   return `${rozet ? `<span class="tag yerel-rozet">${esc(rozet)}</span>` : ''}${bas}${liste}${not ? `<p class="audit-note">${esc(not)}</p>` : ''}`;
 }
 
@@ -512,8 +536,11 @@ let GORUNUM = 'gorevli';      // Hesabım'daki önizleme: gorevli | herkes
 const profileStatus = $('#profileStatus');
 
 async function profilimiGetir() {
-  const { data: p, error } = await requireClient().from('participant_profiles')
-    .select('full_name,birth_year,blood_type,allergies,medications,health_notes').eq('id', OTURUM.id).maybeSingle();
+  const alanlar = 'full_name,birth_year,blood_type,allergies,medications,health_notes';
+  let { data: p, error } = await requireClient().from('participant_profiles')
+    .select(alanlar + ',birth_date').eq('id', OTURUM.id).maybeSingle();
+  if (error && /birth_date/.test(error.message))
+    ({ data: p, error } = await supabaseClient.from('participant_profiles').select(alanlar).eq('id', OTURUM.id).maybeSingle());
   if (error) throw error;
   let ogeler = [], eski = false;
   const r = await supabaseClient.from('profile_items').select('kategori,baslik,deger,gorunurluk,sira').eq('owner_id', OTURUM.id).order('sira');
@@ -542,9 +569,11 @@ function profilimiCiz() {
     return;
   }
   const herkes = GORUNUM === 'herkes';
+  const p = PROFILIM.profil;
   box.innerHTML = profilKartiHTML(
-    { profil: herkes ? null : PROFILIM.profil, ogeler: herkes ? PROFILIM.ogeler.filter(o => o.gorunurluk === 'herkes') : PROFILIM.ogeler },
-    { gorunurlukRozeti: !herkes, not: t(herkes ? 'acc.publicNote' : 'acc.staffNote') });
+    { profil: herkes ? { ...p, full_name: maskeliAd(p.full_name) } : p,
+      ogeler: herkes ? PROFILIM.ogeler.filter(o => o.gorunurluk === 'herkes') : PROFILIM.ogeler },
+    { gorunurlukRozeti: !herkes, herkes, rozet: herkes ? t('rozet.public') : '', not: t(herkes ? 'acc.publicNote' : 'acc.staffNote') });
   if (PROFILIM.eski) say(profileStatus, 'acc.oldSchema', {}, true); else status(profileStatus, '');
 }
 $$('.view-tab').forEach(b => b.addEventListener('click', () => {
@@ -616,6 +645,13 @@ function listeyiCiz(ogeler) {
 }
 $('#addItemBtn').addEventListener('click', () => { const r = ogeSatiri(); $('#itemList').appendChild(r); r.querySelector('.it-deger').focus(); });
 
+field('birthDate').addEventListener('input', e => {
+  const el = e.target;
+  if (e.inputType && e.inputType.startsWith('delete')) return;
+  const r = el.value.replace(/[^\d]/g, '').slice(0, 8);
+  el.value = r.length > 4 ? `${r.slice(0, 2)}.${r.slice(2, 4)}.${r.slice(4)}` : r.length > 2 ? `${r.slice(0, 2)}.${r.slice(2)}` : r;
+});
+
 async function duzenlemeyiYukle() {
   if (!OTURUM) return;
   status(editStatus, '');
@@ -623,7 +659,7 @@ async function duzenlemeyiYukle() {
   catch (err) { say(editStatus, 'acc.loadFail', { e: err.message }, true); return; }
   const p = PROFILIM.profil;
   field('fullName').value  = p?.full_name || '';
-  field('birthYear').value = p?.birth_year ?? '';
+  field('birthDate').value = p?.birth_date ? tarihGoster(p.birth_date) : '';
   field('bloodType').value = p?.blood_type || 'Bilinmiyor';
   listeyiCiz(PROFILIM.ogeler);
 }
@@ -636,16 +672,18 @@ profileForm.addEventListener('submit', async e => {
     if (!profileForm.querySelector('.consent input').checked) throw new Error(t('edit.needConsent'));
     const fullName = String(field('fullName').value || '').trim();
     if (!fullName) throw new Error(t('edit.needName'));
+    const tarihMetni = String(field('birthDate').value || '').trim();
+    const dogum = tarihMetni ? tarihOku(tarihMetni) : null;
+    if (tarihMetni && !dogum) throw new Error(t('edit.badDate'));
     say(editStatus, 'edit.saving');
-    const birthRaw = String(field('birthYear').value || '').trim();
     const client = requireClient();
     // 1) Temel bilgiler
     const { error } = await client.from('participant_profiles').upsert({
       id: OTURUM.id, full_name: fullName,
-      birth_year: birthRaw ? Number(birthRaw) : null,
+      birth_date: dogum, birth_year: dogum ? Number(dogum.slice(0, 4)) : null,
       blood_type: String(field('bloodType').value || 'Bilinmiyor')
     }, { onConflict: 'id' });
-    if (error) throw error;
+    if (error) throw (/birth_date/.test(error.message) ? new Error(t('edit.needSql05')) : error);
     // 2) Bilgi listesi (tek işlemde)
     const ogeler = ogeleriTopla().filter(o => o.deger);
     const r = await client.rpc('profil_ogelerini_kaydet', { p_ogeler: ogeler });
@@ -747,11 +785,13 @@ async function cevrimiciEslestir(kod, kaynak) {
   const r = await supabaseClient.rpc('etiket_herkese_acik', { p_token: kod, p_kaynak: kaynak });
   if (r.error && agHatasi(r.error)) throw r.error;
   const ogeler = (!r.error && r.data?.bulundu) ? r.data.ogeler : [];
+  const acikProfil = (!r.error && r.data?.bulundu) ? r.data.profil : null;   // 05 SQL: maskeli ad, doğum tarihi, kan grubu
   if (!r.error && r.data && !r.data.bulundu) { say(m, 'm.notFound', {}, true); }
-  if (ogeler.length) kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML({ ogeler }); });
+  const gosterilecek = acikProfil || ogeler.length;
+  if (gosterilecek) kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML({ profil: acikProfil, ogeler }, { rozet: t('rozet.public'), herkes: true }); });
 
   if (!OTURUM) {
-    if (r.error || r.data?.bulundu) say(m, ogeler.length ? 'm.publicFound' : 'm.needStaff');
+    if (r.error || r.data?.bulundu) say(m, gosterilecek ? 'm.publicFound' : 'm.needStaff');
     aksiyonlar(`<button class="btn btn-primary" type="button" data-git="login">${esc(t('btn.staffLogin'))}</button>
                 <button class="btn btn-ghost" type="button" data-git="login">${esc(t('btn.mine'))}</button>`);
     sessionStorage.setItem('bekleyenEtiket', kod);

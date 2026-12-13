@@ -525,6 +525,38 @@
         "Güvenliyse elektriği kapat, ıslak elle elektrikli cihazlara dokunma.",
         "Mahsur kaldıysan <b>112</b>'yi ara ve yerini görünür bir şeyle belli et."
       ]
+    },
+    {
+      "id": "hareketsizlik",
+      "kritik": false,
+      "baslik": "Uzun Süre Oturmaya Bağlı Bacak / Kas Ağrısı",
+      "ornek_sorular": [
+        "saatlerdir oturuyorum bacaklarım ağrıyor",
+        "çok oturmaktan bacağım ağrıyor",
+        "uzun süre oturunca belim ve bacaklarım ağrıyor",
+        "bilgisayar başında oturmaktan her yerim tutuldu",
+        "bacaklarım uyuştu oturmaktan",
+        "kaslarım tutuldu"
+      ],
+      "adimlar": [
+        "Bu çoğu zaman acil bir durum değildir; ayağa kalk ve birkaç dakika yürü.",
+        "Her 30–60 dakikada bir mola ver; ayak bileklerini çevir, baldırlarını ve belini nazikçe esnet.",
+        "Su iç ve oturuşunu düzelt: ayakların yere bassın, bacak bacak üstüne uzun süre oturma.",
+        "Tek bacakta şişlik, kızarıklık, sıcaklık veya baldırda geçmeyen ağrı varsa pıhtı belirtisi olabilir; aynı gün doktora başvur.",
+        "Bunlara ani nefes darlığı veya göğüs ağrısı eşlik ederse <b>hemen 112</b>'yi ara."
+      ],
+      "anahtar": [
+        "oturmak",
+        "oturmaktan",
+        "oturunca",
+        "oturuyorum",
+        "hareketsiz",
+        "tutuldu",
+        "uyustu",
+        "bacagim agri",
+        "bacaklarim agri",
+        "bacaklarim cok agri"
+      ]
     }
   ]
 }

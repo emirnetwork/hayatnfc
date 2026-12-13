@@ -47,7 +47,7 @@ code{font-size:.88em;background:var(--teal-soft);color:var(--teal-2);padding:2px
 /* Görünümler (SPA ekranları) */
 .view{display:none}
 .view.active{display:block}
-#register,#profile,#responder,#nfc{padding-top:56px;padding-bottom:80px}
+#register,#profile,#edit,#responder,#nfc{padding-top:56px;padding-bottom:80px}
 
 /* 3) ÜST MENÜ --------------------------------------------------- */
 .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;
@@ -284,7 +284,6 @@ textarea{resize:vertical}
 .consent input{width:18px;height:18px;margin:2px 0 0;flex-shrink:0;accent-color:var(--teal)}
 .form-hint{font-size:14px;color:var(--muted);margin:12px 0 0}
 .form-hint.error{color:var(--red);font-weight:600}
-#profileLogoutBtn{margin-top:12px}
 .side-stack{display:grid;gap:16px}
 .tip-panel{padding:24px}
 .tip-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal);font-size:20px;margin-bottom:14px}
@@ -459,3 +458,4 @@ textarea{resize:vertical}
 .add-item{width:100%;border-style:dashed}
 .edit-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 @media (max-width:640px){.item-top{grid-template-columns:1fr auto}.item-top .it-gor{grid-column:1/2}.account-top{align-items:flex-start}}
+.account-actions{align-items:center}

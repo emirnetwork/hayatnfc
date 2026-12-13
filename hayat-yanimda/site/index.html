@@ -387,7 +387,7 @@
       <h2 id="faqTitle" data-i18n="faq.title">Aklına takılanlar.</h2>
     </div>
     <div class="faq">
-      <details><summary data-i18n="faq.q1">Etiketi bulan biri sağlık bilgilerimi görebilir mi?</summary><p data-i18n="faq.a1">Hayır. Tam profil yalnızca yetkili görevli hesabıyla açılır. Etiket tek başına sağlık bilgisini göstermez.</p></details>
+      <details><summary data-i18n="faq.q1">Etiketi bulan biri sağlık bilgilerimi görebilir mi?</summary><p data-i18n="faq.a1">Yalnızca adını, soyadının ilk harfini, doğum tarihini, kan grubunu ve kendi "herkes" olarak işaretlediğin bilgileri görebilir. Tam profil yalnızca yetkili görevli hesabıyla açılır.</p></details>
       <details><summary data-i18n="faq.q2">iPhone'da çalışır mı?</summary><p data-i18n="faq.a2">Evet. Etikete yazılan bağlantı iPhone'da doğrudan Safari'de açılır. Android'de Web NFC desteği tarayıcıya göre değişir; QR kod her iki sistemde de çalışır.</p></details>
       <details><summary data-i18n="faq.q3">Bileklik pil veya şarj ister mi?</summary><p data-i18n="faq.a3">Hayır. NFC çipi pasiftir. Enerjisini okuyan telefondan alır.</p></details>
       <details><summary data-i18n="faq.q4">Bilgilerimi nasıl güncellerim?</summary><p data-i18n="faq.a4">Hesabına giriş yap, Sağlık Profilim ekranında değişikliği yapıp kaydet. Aynı kayıt güncellenir.</p></details>
@@ -426,7 +426,7 @@
     <div id="signupPane" class="panel form-panel auth-card">
       <div class="panel-heading"><span class="panel-icon" aria-hidden="true">＋</span><div><h3 data-i18n="auth.signupTitle">Hesap oluştur</h3><p data-i18n="auth.signupSub">Önce hesabını aç, sonra sağlık profilini doldur.</p></div></div>
       <form id="signupForm">
-        <label><span data-i18n="f.email">E-posta</span><input name="email" type="email" required autocomplete="email" placeholder="ornek@eposta.com"></label>
+        <label><span data-i18n="f.email">E-posta</span><input name="email" type="email" required autocomplete="email" data-i18n-ph="f.emailNewPh" placeholder="ornek@eposta.com"></label>
         <label><span data-i18n="f.password">Parola</span><input name="password" type="password" required minlength="8" autocomplete="new-password" data-i18n-ph="f.passwordNewPh" placeholder="En az 8 karakter"></label>
         <button class="btn btn-primary full" type="submit"><span data-i18n="auth.signupBtn">Hesap oluştur</span> <span aria-hidden="true">→</span></button>
         <p id="signupStatus" class="form-hint" aria-live="polite" data-i18n="auth.signupHint">Kayıt sonrası e-posta doğrulaması istenebilir.</p>
@@ -518,10 +518,11 @@
     <p data-i18n="edit.lead">İstediğin kadar bilgi ekleyebilirsin. Her bilgi için bir kategori ve kimlerin görebileceğini seç.</p>
   </div>
   <form id="profileForm" class="panel form-panel edit-form">
-    <h3 class="edit-sub" data-i18n="edit.basic">Temel bilgiler <small>(yalnızca görevli görür)</small></h3>
+    <h3 class="edit-sub" data-i18n="edit.basic">Temel bilgiler</h3>
+    <p class="form-hint" data-i18n="edit.basicHint">👁 Adın, soyadının yalnızca ilk harfi (ör. Ayşe Y****), doğum tarihin ve kan grubun etiketi okutan herkese görünür. Tam soyadını yalnızca görevli görür.</p>
     <label><span data-i18n="f.fullName">Ad soyad</span><input name="fullName" required maxlength="100" data-i18n-ph="f.fullNamePh" placeholder="Test Katılımcısı"></label>
     <div class="two-col">
-      <label><span data-i18n="f.birthYear">Doğum yılı</span><input name="birthYear" type="number" min="1900" max="2026" placeholder="2005"></label>
+      <label><span data-i18n="f.birthDate">Doğum tarihi</span><input name="birthDate" inputmode="numeric" maxlength="10" autocomplete="bday" data-i18n-ph="f.birthDatePh" placeholder="gg.aa.yyyy"></label>
       <label><span data-i18n="f.blood">Kan grubu</span><select name="bloodType"><option value="Bilinmiyor" data-i18n="f.bloodUnknown">Bilinmiyor</option><option>0 Rh+</option><option>0 Rh−</option><option>A Rh+</option><option>A Rh−</option><option>B Rh+</option><option>B Rh−</option><option>AB Rh+</option><option>AB Rh−</option></select></label>
     </div>
 
@@ -612,6 +613,12 @@
 <!-- Supabase istemcisi (değişmedi) + uygulama kodu -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+<script>
+  // Asistan sunucusunun kalıcı https adresi (ör. https://1-2-3-4.sslip.io). GitHub Pages'te kullanılır.
+  // Boş bırakılırsa asistan tarayıcıdaki anahtar kelime moduyla çalışır.
+  const HY_API_ADRESI = '';
+  if (location.hostname.endsWith('github.io') && HY_API_ADRESI) window.HY_API = HY_API_ADRESI;
+</script>
 <script src="hayat-yanimda.js"></script>
 </body>
 </html>

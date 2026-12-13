@@ -109,12 +109,22 @@ def kayit_skorlari(soru: str) -> np.ndarray:
     return puan
 
 
-def cevapla(soru: str) -> dict:
+DUZELTME = re.compile(r"[^,.;!?]*\b(demedim|dememistim|degil ki|degildi)\b")
+
+def cevapla(soru: str, onceki: str = "") -> dict:
+    """Yerel cevap. onceki: kullanıcının bir önceki mesajı (takip sorularını anlamak için)."""
     q = sade(soru)
     for kural, kid in KRITIK_KURALLAR:
         if kural.search(q):
             return paketle(BY_ID[kid], 1.0, "kritik_kural")
-    puan = kayit_skorlari(soru)
+    # "göğsüm ağrıyor demedim, bacağım ağrıyor" → düzeltilen kısmı çıkar
+    temiz = DUZELTME.sub(" ", q).strip() or q
+    puan = kayit_skorlari(temiz)
+    # Kısa / belirsiz takip mesajı ("ama oturmaktan ağrıyor") → önceki mesajla birlikte değerlendir
+    if onceki:
+        birlikte = kayit_skorlari(DUZELTME.sub(" ", sade(onceki)) + " " + temiz)
+        if birlikte.max() > puan.max() or puan.max() < ESIK:
+            puan = np.maximum(puan * 0.9, birlikte)
     sira = np.argsort(-puan)
     en = int(sira[0])
     if puan[en] < ESIK:
@@ -171,26 +181,52 @@ def gemini_model_sec():
 
 SISTEM = """Sen HayatNFC'nin "Hayat Yanımda" acil durum asistanısın. Gençlere Türkçe, sade ve sakin bir dille yardım edersin.
 KURALLAR:
-1. YALNIZCA aşağıda verilen KAYNAKLAR'daki bilgileri kullan. Kaynakta olmayan bilgi, ilaç adı veya doz ASLA ekleme.
-2. Kullanıcının durumuna en uygun kaynağı seç ve adımları onun cümlesine göre sadeleştirip sırala (en fazla 6 adım).
-3. Kaynaklar soruyu karşılamıyorsa "kapsam_disi": true döndür.
-4. Hayati tehlike olabilecek her durumda 112'yi aramayı ilk adımlarda belirt.
-5. Türkçe karakterleri (ç,ğ,ı,ö,ş,ü) her zaman doğru kullan.
-6. Kaynaktaki güvenlik adımlarını atlama; sadece sırasını ve dilini kişiye göre uyarla.
+1. Önce KAYNAKLAR'a bak. Durum bir kaynağa gerçekten uyuyorsa YALNIZCA o kaynaktaki bilgileri kullan; kaynakta olmayan ilaç adı veya doz ASLA ekleme.
+2. Kaynak seçerken ortak bir kelimeye ("ağrı", "kan" gibi) değil, durumun tamamına bak. Örneğin uzun süre oturmaktan bacak ağrısı göğüs ağrısı DEĞİLDİR.
+3. Konuşma geçmişini dikkate al. Kullanıcı seni düzeltirse ("bunu demedim", "ama ...") önceki yanlış yorumu bırak ve düzeltilmiş duruma göre cevap ver.
+4. Durum sağlık veya güvenlikle ilgili ama hiçbir kaynak uymuyorsa "kaynak_disi": true yap ve kısa, güvenli, genel öneriler ver:
+   ilaç adı, doz veya teşhis verme; hangi belirtilerde doktora, hangilerinde 112'ye başvurulacağını mutlaka yaz.
+5. Mesaj sağlık/acil durum/güvenlik ile hiç ilgili değilse "kapsam_disi": true yap, adımları boş bırak.
+6. Hayati tehlike olabilecek her durumda 112'yi aramayı ilk adımlarda belirt. Acil olmayan durumu da gereksiz yere acil gibi gösterme.
+7. Kaynaktaki güvenlik adımlarını atlama; sadece sırasını ve dilini kişiye göre uyarla. En fazla 6 adım.
+8. Türkçe karakterleri (ç,ğ,ı,ö,ş,ü) her zaman doğru kullan.
 Yanıtı yalnızca şu JSON biçiminde ver:
-{"baslik": "kısa başlık", "adimlar": ["adım 1", "adım 2"], "kullanilan_kaynaklar": ["kaynak_id"], "kapsam_disi": false}"""
+{"baslik": "kısa başlık", "adimlar": ["adım 1", "adım 2"], "kullanilan_kaynaklar": ["kaynak_id"], "kaynak_disi": false, "kapsam_disi": false}"""
+
+KAPSAM_DISI_MESAJ = ("Ben acil durum ve sağlık yönlendirme asistanıyım; bu konuda yardımcı olamıyorum. "
+                     "Bir acil durum ya da sağlık sorunu varsa birkaç kelimeyle yazabilirsin. Hayati tehlike varsa hemen <b>112</b>'yi ara.")
 
 def _temiz(t):  # bilgi tabanındaki <b> etiketlerini modele göndermeden önce kaldır
     return re.sub(r"<[^>]+>", "", t)
 
-def gemini_cevap(soru, kaynaklar):
+def _gecmis_icerik(gecmis):
+    """Konuşma geçmişini Gemini'nin sırayla user/model biçimine çevirir."""
+    icerik = []
+    for m in gecmis[-8:]:
+        rol = "user" if m.rol == "kullanici" else "model"
+        metin = m.metin.strip()[:600]
+        if not metin:
+            continue
+        if icerik and icerik[-1]["role"] == rol:
+            icerik[-1]["parts"][0]["text"] += "\n" + metin
+        else:
+            icerik.append({"role": rol, "parts": [{"text": metin}]})
+    while icerik and icerik[0]["role"] != "user":      # sohbet kullanıcıyla başlamalı
+        icerik.pop(0)
+    if icerik and icerik[-1]["role"] == "user":        # son mesaj aşağıda ayrıca eklenecek
+        icerik.append({"role": "model", "parts": [{"text": "(önceki cevap yok)"}]})
+    return icerik
+
+def gemini_cevap(soru, kaynaklar, gecmis=()):
+    """Döner: cevap sözlüğü · None (Gemini'ye ulaşılamadı → yerel moda geçilir)"""
     global _cevrimdisi_kadar
     if not GEMINI_KEY or time.time() < _cevrimdisi_kadar or not gemini_model_sec():
         return None
     metin = "\n\n".join(f"[{k['id']}] {k['baslik']}\n" + "\n".join(f"- {_temiz(a)}" for a in k["adimlar"]) for k in kaynaklar)
     govde = {
         "systemInstruction": {"parts": [{"text": SISTEM}]},
-        "contents": [{"role": "user", "parts": [{"text": f"KAYNAKLAR:\n{metin}\n\nKULLANICININ MESAJI: {soru}"}]}],
+        "contents": _gecmis_icerik(gecmis) +
+                    [{"role": "user", "parts": [{"text": f"KAYNAKLAR:\n{metin}\n\nKULLANICININ SON MESAJI: {soru}"}]}],
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048, "responseMimeType": "application/json",
                              "thinkingConfig": {"thinkingLevel": "low"}},   # acil durumda hız önemli: kısa düşünme
     }
@@ -212,39 +248,51 @@ def gemini_cevap(soru, kaynaklar):
     except Exception as e:
         print(f"[Hayat Yanımda] Gemini yanıtı okunamadı, yerel moda geçiliyor: {e}")
         return None
-    if d.get("kapsam_disi") or not d.get("adimlar"):
+    if d.get("kapsam_disi"):
+        return {"bulundu": False, "mod": "cevrimici", "yontem": "kapsam_disi", "mesaj": KAPSAM_DISI_MESAJ, "oneriler": []}
+    if not d.get("adimlar"):
         return None
     gecerli = {k["id"] for k in kaynaklar}
-    kul = [i for i in d.get("kullanilan_kaynaklar", []) if i in gecerli] or [kaynaklar[0]["id"]]
+    kul = [i for i in d.get("kullanilan_kaynaklar", []) if i in gecerli]
+    genel = bool(d.get("kaynak_disi")) or not kul
     return {
-        "bulundu": True, "mod": "cevrimici", "yontem": "gemini_rag", "model": GEMINI_MODEL,
-        "id": kul[0], "baslik": html.escape(str(d.get("baslik") or BY_ID[kul[0]]["baslik"])),
+        "bulundu": True, "mod": "cevrimici", "yontem": "gemini_genel" if genel else "gemini_rag", "model": GEMINI_MODEL,
+        "id": None if genel else kul[0],
+        "baslik": html.escape(str(d.get("baslik") or (BY_ID[kul[0]]["baslik"] if kul else "Genel öneri"))),
         "adimlar": [html.escape(str(a)) for a in d["adimlar"][:6]],     # model çıktısı HTML olarak çalıştırılmaz
-        "kritik": False, "kaynaklar": [BY_ID[i]["baslik"] for i in kul],
+        "kritik": False, "kaynaklar": [] if genel else [BY_ID[i]["baslik"] for i in kul],
     }
 
-def hibrit_cevap(soru):
-    """1) Hayati kural  2) İnternet varsa Gemini + RAG  3) Yoksa yerel doğrulanmış cevap"""
+def hibrit_cevap(soru, gecmis=()):
+    """1) Hayati kural  2) İnternet varsa her zaman Gemini (+ RAG, + geçmiş)  3) Gemini'ye ulaşılamazsa yerel cevap"""
     q = sade(soru)
     for kural, kid in KRITIK_KURALLAR:
         if kural.search(q):
             return paketle(BY_ID[kid], 1.0, "kritik_kural")
+    onceki = next((m.metin for m in reversed(list(gecmis)) if m.rol == "kullanici"), "")
     if GEMINI_KEY:
+        # Kaynaklar: hem son mesaja hem önceki mesajla birlikte en uygun olanlar
         puan = kayit_skorlari(soru)
-        sira = [int(i) for i in np.argsort(-puan)[:3] if puan[int(i)] >= RAG_ESIK]
-        if sira:
-            g = gemini_cevap(soru, [KB[i] for i in sira])
-            if g:
-                return g
-    return cevapla(soru)
+        if onceki:
+            puan = np.maximum(puan, kayit_skorlari(onceki + " " + soru) * 0.9)
+        sira = [int(i) for i in np.argsort(-puan)[:4] if puan[int(i)] >= RAG_ESIK * 0.5]
+        g = gemini_cevap(soru, [KB[i] for i in sira], gecmis)
+        if g:
+            return g
+    return cevapla(soru, onceki)
 
 
 # ---------- Web sunucusu ----------
 app = FastAPI(title="Hayat Yanımda (offline)")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
+class GecmisMesaj(BaseModel):
+    rol: str = Field(..., pattern=r"^(kullanici|asistan)$")
+    metin: str = Field(..., max_length=1500)
+
 class Soru(BaseModel):
     mesaj: str = Field(..., min_length=1, max_length=300)
+    gecmis: list[GecmisMesaj] = Field(default_factory=list, max_length=12)   # son mesajlar (hafıza)
 
 @app.get("/api/saglik")
 def saglik():
@@ -254,7 +302,7 @@ def saglik():
 @app.post("/api/chat")
 def chat(s: Soru):
     t0 = time.time()
-    r = hibrit_cevap(s.mesaj)
+    r = hibrit_cevap(s.mesaj, s.gecmis)
     r["sure_ms"] = round((time.time() - t0) * 1000)
     return r
 

@@ -21,7 +21,7 @@ SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SERVIS_ANAHTARI = os.getenv("SUPABASE_SERVICE_KEY", "").strip()
 SAHA_PIN = os.getenv("HY_SAHA_PIN", "").strip()
 ESITLE_DK = float(os.getenv("HY_ESITLE_DK", "5"))
-PROFIL_ALANLARI = ["id", "full_name", "birth_year", "blood_type", "allergies", "medications", "health_notes", "updated_at"]
+PROFIL_ALANLARI = ["id", "full_name", "birth_year", "birth_date", "blood_type", "allergies", "medications", "health_notes", "updated_at"]
 
 _kilit = threading.Lock()
 _yanlis_pin = {"sayi": 0, "kilit_bitis": 0.0}
@@ -47,6 +47,8 @@ def _baglanti():
       create table if not exists ogeler (owner_id text not null, kategori text, baslik text, deger text,
                                          gorunurluk text, sira int);
     """)
+    if "birth_date" not in [r[1] for r in db.execute("pragma table_info(profiller)")]:
+        db.execute("alter table profiller add column birth_date text")
     return db
 
 
@@ -71,7 +73,10 @@ def esitle() -> dict:
     """Buluttan yerel kopyayı yeniler, bekleyen yerel erişim kayıtlarını buluta gönderir."""
     if not ayarli_mi():
         raise RuntimeError("Saha cihazı ayarlı değil: .env içinde SUPABASE_URL, SUPABASE_SERVICE_KEY ve HY_SAHA_PIN gerekli.")
-    profiller = _istek("participant_profiles?select=" + ",".join(PROFIL_ALANLARI))
+    try:
+        profiller = _istek("participant_profiles?select=" + ",".join(PROFIL_ALANLARI))
+    except urllib.error.HTTPError:   # 05 SQL öncesi: birth_date sütunu yok
+        profiller = _istek("participant_profiles?select=" + ",".join(a for a in PROFIL_ALANLARI if a != "birth_date"))
     etiketler = _istek("nfc_tags?select=token_hash,participant_id&is_active=eq.true&participant_id=not.is.null")
     try:   # 04 SQL çalıştırılmadıysa tablo yoktur; o zaman bilgi listesi boş kalır
         ogeler = _istek("profile_items?select=owner_id,kategori,baslik,deger,gorunurluk,sira&order=owner_id,sira")
@@ -154,7 +159,7 @@ def etiket_oku(kod: str) -> dict:
             db.close()
     if not p:
         return {"bulundu": False, "son_esitleme": son["deger"] if son else None}
-    profil = {k: p[k] for k in ("full_name", "birth_year", "blood_type", "updated_at")}
+    profil = {k: p[k] for k in ("full_name", "birth_year", "birth_date", "blood_type", "updated_at")}
     # 04 SQL öncesi veriler için: liste boşsa eski metin alanlarını göster
     if not og:
         og = [{"kategori": k, "baslik": None, "deger": p[a], "gorunurluk": "gorevli"}

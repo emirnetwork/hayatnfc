@@ -59,3 +59,9 @@ SQL Editor'da `04_profil_ogeleri.sql` dosyasını çalıştırın (03'ten sonra)
 - Erişim kayıtlarına okumanın nasıl yapıldığını ekler (NFC, etiket bağlantısı, elle kod, saha cihazı).
 
 Site ikonu için `hayat-yanimda/site/src/icon.png` dosyasını ekleyin.
+
+## 6) Doğum tarihi ve herkese açık kimlik
+
+SQL Editor'da `05_dogum_tarihi_ve_acik_kimlik.sql` dosyasını çalıştırın (04'ten sonra). Etiketi okutan herkes artık
+ad + soyadın ilk harfi (ör. "Ayşe Y****"), doğum tarihi ve kan grubunu görür. Tam soyad yalnızca görevliye gider;
+maskeleme veritabanında yapılır.
