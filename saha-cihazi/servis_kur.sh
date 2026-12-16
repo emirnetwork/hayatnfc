@@ -67,7 +67,7 @@ EOF
   echo ""
   echo "Kalıcı adres: https://$ALAN"
   echo "Sertifika ilk açılışta birkaç saniyede alınır. Test:  curl https://$ALAN/api/saglik"
-  echo "İsterseniz site/index.html içinde window.HY_API = 'https://$ALAN' yazarak siteyi bu sunucuya bağlayın"
+  echo "İsterseniz ../site/index.html içinde window.HY_API = 'https://$ALAN' yazarak siteyi bu sunucuya bağlayın"
   echo "(varsayılan: canlı site Supabase Edge Function'ı kullanır)."
 else
   echo ""

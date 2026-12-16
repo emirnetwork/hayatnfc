@@ -38,5 +38,5 @@ iPhone'da Web NFC olmadığı için yazma yapılamaz; Android bir telefon gereki
 ## 2) Bir daha yaşanmaması için
 Etiketlere GitHub kullanıcı adına bağlı bir adres yerine **kendi alan adınızı** yazın
 (ör. `https://hayatnfc.com.tr/?tag=...`). Alan adı GitHub Pages'e bağlanır; hesap adı ya da barındırma
-yeri değişse bile etiketler aynı kalır. Bunu yaptıktan sonra `hayat-yanimda/site/app.js` içindeki
+yeri değişse bile etiketler aynı kalır. Bunu yaptıktan sonra `site/app.js` içindeki
 `ETIKET_ADRESI` değerini güncelleyin.

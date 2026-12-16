@@ -50,7 +50,7 @@ Site artık `https://emirnetwork.github.io/hayatnfc-hackathon/` adresinde yayın
 ## 4) Çevrimdışı (internetsiz) saha modu
 
 1. SQL Editor'da `03_cevrimdisi_kayit_turleri.sql` dosyasını çalıştırın. Bu dosya çevrimdışı okuma kayıtlarına izin verir ve eski `access_audit_action_check` hatasını da düzeltir.
-2. Sanal makinede (veya Pi'de) `hayat-yanimda/.env` dosyasına şunları ekleyin (örnek için `.env.ornek` dosyasına bakın):
+2. Sanal makinede (veya Pi'de) `saha-cihazi/.env` dosyasına şunları ekleyin (örnek için `.env.ornek` dosyasına bakın):
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_KEY`: service_role / secret anahtar. **Yalnızca bu cihazda durmalı. GitHub'a, app.js'e veya sohbete asla koymayın.**
    - `HY_SAHA_PIN`: en az 6 karakter.
@@ -68,7 +68,7 @@ SQL Editor'da `04_profil_ogeleri.sql` dosyasını çalıştırın (03'ten sonra)
 - Etiketi okutan herkesin, giriş yapmadan yalnızca "herkes" bilgilerini görmesini sağlar (ad ve kan grubu gösterilmez).
 - Erişim kayıtlarına okumanın nasıl yapıldığını ekler (NFC, etiket bağlantısı, elle kod, saha cihazı).
 
-Site ikonu için `hayat-yanimda/site/src/icon.png` dosyasını ekleyin.
+Site ikonu için `site/src/icon.png` dosyasını ekleyin.
 
 ## 6) Doğum tarihi ve herkese açık kimlik
 

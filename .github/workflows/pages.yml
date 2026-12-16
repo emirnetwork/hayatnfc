@@ -1,4 +1,4 @@
-# hayat-yanimda/site klasörünü GitHub Pages'te yayınlar.
+# site klasörünü GitHub Pages'te yayınlar.
 # Her push'ta otomatik çalışır. Adres: https://emirnetwork.github.io/hayatnfc-hackathon/
 name: Siteyi GitHub Pages'e yayınla
 
@@ -27,6 +27,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: hayat-yanimda/site
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4

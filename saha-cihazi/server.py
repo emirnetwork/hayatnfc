@@ -2,7 +2,7 @@
 Hayat Yanımda — Raspberry Pi offline sunucusu
 ------------------------------------------------
 Ne yapar?
-  * HayatNFC sitesini yerel ağda yayınlar (site/ klasörü).
+  * HayatNFC sitesini yerel ağda yayınlar (repodaki ../site klasörü).
   * /api/chat: kullanıcının sorusunu bilgi tabanındaki doğrulanmış cevaplarla
     karşılaştırır, en yakın cevabı OLDUĞU GİBİ döndürür. Model metin üretmez,
     bu yüzden uydurma (halüsinasyon) riski yoktur.
@@ -36,7 +36,8 @@ if _env.exists():
         if "=" in _l and not _l.strip().startswith("#"):
             _k, _v = _l.split("=", 1)
             os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
-SITE_DIR = BASE / "site"
+# Site klasörü repoda bu klasörün yanında durur (../site). Eski düzende (site/ bu klasörün içindeyse) onu kullan.
+SITE_DIR = BASE / "site" if (BASE / "site").is_dir() else BASE.parent / "site"
 KB_FILE = SITE_DIR / "bilgi_tabani.json"   # tek bilgi tabanı: site, Pi ve Edge Function aynı dosyayı kullanır
 MODEL_NAME = os.getenv("HY_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
 USE_EMBED = os.getenv("HY_EMBED", "1") == "1"
