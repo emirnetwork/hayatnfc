@@ -36,8 +36,8 @@ if _env.exists():
         if "=" in _l and not _l.strip().startswith("#"):
             _k, _v = _l.split("=", 1)
             os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
-KB_FILE = BASE / "bilgi_tabani.json"
 SITE_DIR = BASE / "site"
+KB_FILE = SITE_DIR / "bilgi_tabani.json"   # tek bilgi tabanı: site, Pi ve Edge Function aynı dosyayı kullanır
 MODEL_NAME = os.getenv("HY_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
 USE_EMBED = os.getenv("HY_EMBED", "1") == "1"
 ESIK = float(os.getenv("HY_ESIK", "0.42"))   # bunun altındaki eşleşmeler "anlayamadım" sayılır

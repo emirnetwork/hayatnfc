@@ -37,7 +37,7 @@ Kullanıcı sorusu
 | Anlam eşleştirme | `paraphrase-multilingual-MiniLM-L12-v2` | Soruyu anlamca bilgi tabanıyla karşılaştırır (internetsiz) |
 | Yazım eşleştirme | TF-IDF (karakter n-gram) + Türkçe kelime kökleri | Yazım hatalarını ve ekleri tolere eder |
 | Çevrimiçi üretim | Gemini API + RAG | Cevabı kullanıcının durumuna göre sadeleştirir |
-| Bilgi tabanı | `bilgi_tabani.json` | 18 acil durum konusu, doğrulanmış adımlar |
+| Bilgi tabanı | `site/bilgi_tabani.json` | 18 acil durum konusu, doğrulanmış adımlar. Pi, site ve Edge Function aynı dosyayı kullanır |
 
 **Halüsinasyon önlemleri:** Gemini yalnızca verilen kaynaklarla cevap verir; kaynak dışı soruları reddeder; model çıktısı HTML olarak çalıştırılmaz; her cevabın altında kaynağı görünür.
 
@@ -45,14 +45,25 @@ Kullanıcı sorusu
 ```
 hayat-yanimda/
 ├── server.py            # FastAPI sunucusu: site + /api/chat
-├── bilgi_tabani.json    # Doğrulanmış ilk yardım içerikleri
-├── site/                # HayatNFC web sitesi + hayat-yanimda.js (sohbet arayüzü)
+├── site/                # HayatNFC web sitesi (GitHub Pages'te yayınlanan klasör)
+│   ├── bilgi_tabani.json  # TEK bilgi tabanı: doğrulanmış ilk yardım içerikleri
+│   ├── hayat-yanimda.js   # sohbet arayüzü
+│   └── hy-motor.js        # tarayıcı içi arama (sunucusuz yedek)
 ├── kur.sh / calistir.sh # Tek komutla kurulum / başlatma
 ├── test_sorular.py      # Yerel eşleştirme testi
 ├── gemini_test.py       # Gemini + RAG testi
 ├── .env.ornek           # Ayar şablonu (API anahtarı buraya değil .env'ye yazılır)
 └── KURULUM.md           # Ayrıntılı kurulum (Ubuntu, Raspberry Pi 5, VirtualBox)
 ```
+
+## Canlı sitede (GitHub Pages) asistan nasıl çalışır?
+GitHub Pages yalnızca statik dosya yayınlar, Python çalıştıramaz. Bu yüzden asistan cevap kaynağını sırayla dener:
+
+1. **Raspberry Pi sunucusu**: Site Pi'den açıldıysa (`/api/saglik` cevap veriyorsa) her şey yerel ağda, internetsiz çalışır.
+2. **Supabase Edge Function `hayat-yanimda`**: Canlı sitede Gemini buradan çağrılır. Gemini anahtarı yalnızca Supabase sırlarında durur.
+   Kod: [`supabase/functions/hayat-yanimda/index.ts`](supabase/functions/hayat-yanimda/index.ts), kurulum: [`supabase/KURULUM.md`](supabase/KURULUM.md).
+3. **Tarayıcı içi arama** (`hy-motor.js`): İkisine de ulaşılamazsa, Pi'deki TF-IDF + anahtar kelime eşleştirmesinin
+   JavaScript karşılığı tarayıcıda çalışır. Sunucu ve internet gerektirmez (embedding modeli yalnızca Pi'de).
 
 ## Hızlı başlangıç (Ubuntu / Raspberry Pi OS)
 ```bash

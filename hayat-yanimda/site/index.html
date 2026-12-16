@@ -622,11 +622,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 <script>
-  // Asistan sunucusunun kalıcı https adresi (ör. https://1-2-3-4.sslip.io). GitHub Pages'te kullanılır.
-  // Boş bırakılırsa asistan tarayıcıdaki anahtar kelime moduyla çalışır.
-  const HY_API_ADRESI = '';
-  if (location.hostname.endsWith('github.io') && HY_API_ADRESI) window.HY_API = HY_API_ADRESI;
+  // Hayat Yanımda'nın çevrimiçi (Gemini) modu: Supabase Edge Function "hayat-yanimda".
+  // Site Raspberry Pi'den açıldığında Pi sunucusu önceliklidir; ikisine de ulaşılamazsa
+  // asistan tarayıcı içi aramayla (hy-motor.js) sunucusuz çalışır.
+  if (typeof SUPABASE_URL !== 'undefined') window.HY_EDGE = SUPABASE_URL + '/functions/v1/hayat-yanimda';
 </script>
+<script src="hy-motor.js"></script>
 <script src="hayat-yanimda.js"></script>
 </body>
 </html>
