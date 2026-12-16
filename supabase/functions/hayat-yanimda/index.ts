@@ -21,7 +21,7 @@
 
 const GEMINI_KEY = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
 let GEMINI_MODEL = (Deno.env.get("HY_GEMINI_MODEL") ?? "").trim();
-const KB_URL = Deno.env.get("HY_KB_URL") ?? "https://emirnetwork.github.io/hayatnfc-hackathon/bilgi_tabani.json";
+const KB_URL = Deno.env.get("HY_KB_URL") ?? "https://emirnetwork.github.io/hayatnfc/bilgi_tabani.json";
 const IZINLI = (Deno.env.get("HY_IZINLI_KOKENLER") ??
   "https://emirnetwork.github.io,http://localhost,http://127.0.0.1").split(",").map((s) => s.trim()).filter(Boolean);
 const API = Deno.env.get("HY_GEMINI_API") ?? "https://generativelanguage.googleapis.com/v1beta";   // yalnızca test için değiştirilir

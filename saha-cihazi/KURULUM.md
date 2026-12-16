@@ -14,14 +14,14 @@ Hayat Yanımda asistanını internet olmadan kullanır.
 Sunucu siteyi yandaki `site/` klasöründen yayınlar; bu yüzden repoyu bütün olarak alın:
 ```bash
 sudo apt install -y git
-git clone https://github.com/emirnetwork/hayatnfc-hackathon.git
+git clone https://github.com/emirnetwork/hayatnfc.git
 ```
 İnternet yoksa repoyu GitHub'dan zip olarak indirip `scp` ile kopyalayın
 (NAT kullanıyorsanız `scp -P 2222 dosya.zip kullanici@127.0.0.1:~`), sonra `unzip` ile açın.
 
 ### c) Ubuntu'da kurulum ve çalıştırma
 ```bash
-cd hayatnfc-hackathon/saha-cihazi
+cd hayatnfc/saha-cihazi
 bash kur.sh          # bir kez, internet gerekir (~10-20 dk)
 bash calistir.sh     # sunucuyu başlatır, internet gerekmez
 ```
@@ -54,8 +54,8 @@ Raspberry Pi OS **64-bit** önerilir.
 
 ```bash
 cd ~
-git clone https://github.com/emirnetwork/hayatnfc-hackathon.git   # veya repoyu USB ile kopyalayın
-cd hayatnfc-hackathon/saha-cihazi
+git clone https://github.com/emirnetwork/hayatnfc.git   # veya repoyu USB ile kopyalayın
+cd hayatnfc/saha-cihazi
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt        # torch dahil ~10-20 dk sürebilir
@@ -92,9 +92,9 @@ After=network.target
 
 [Service]
 User=pi
-WorkingDirectory=/home/pi/hayatnfc-hackathon/saha-cihazi
+WorkingDirectory=/home/pi/hayatnfc/saha-cihazi
 Environment=HF_HUB_OFFLINE=1
-ExecStart=/home/pi/hayatnfc-hackathon/saha-cihazi/venv/bin/uvicorn server:app --host 0.0.0.0 --port 8000
+ExecStart=/home/pi/hayatnfc/saha-cihazi/venv/bin/uvicorn server:app --host 0.0.0.0 --port 8000
 Restart=always
 
 [Install]

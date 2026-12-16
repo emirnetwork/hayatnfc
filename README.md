@@ -79,8 +79,8 @@ GitHub Pages yalnızca statik dosya yayınlar, Python çalıştıramaz. Bu yüzd
 
 ## Hızlı başlangıç (Ubuntu / Raspberry Pi OS)
 ```bash
-git clone https://github.com/emirnetwork/hayatnfc-hackathon.git
-cd hayatnfc-hackathon/saha-cihazi
+git clone https://github.com/emirnetwork/hayatnfc.git
+cd hayatnfc/saha-cihazi
 bash kur.sh                  # bir kez, internet gerekir
 cp .env.ornek .env && nano .env   # isteğe bağlı: Gemini anahtarı
 bash calistir.sh             # http://<ip>:8000/?asistan=1

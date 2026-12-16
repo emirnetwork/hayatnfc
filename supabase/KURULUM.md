@@ -19,7 +19,7 @@ Hepsi tekrar çalıştırılabilir. Sonuç ekranında:
 - 6. dosyanın sonunda 10 sentetik kişi listelenmeli.
 
 Ekipte herkes kendi ücretsiz Supabase projesini açıp 00–06'yı sırayla çalıştırarak aynı test ortamını kurabilir.
-Sentetik bir etiketi denemek için: `https://emirnetwork.github.io/hayatnfc-hackathon/?tag=sentetik_etiket_04`
+Sentetik bir etiketi denemek için: `https://emirnetwork.github.io/hayatnfc/?tag=sentetik_etiket_04`
 
 ## Görevli ve yönetici atama
 Görevli olacak kişi önce sitede normal hesap açıp e-postasını doğrulamalı. Sonra SQL Editor'de:
@@ -37,8 +37,8 @@ on conflict (user_id) do update set role = excluded.role;
 ```
 
 ## Site adresi
-Site artık `https://emirnetwork.github.io/hayatnfc-hackathon/` adresinde yayınlanıyor. E-posta doğrulama bağlantısının bu adrese dönmesi için:
-**Authentication → URL Configuration → Redirect URLs** bölümüne bu adresi ekleyin.
+Site `https://emirnetwork.github.io/hayatnfc/` adresinde yayınlanıyor. E-posta doğrulama bağlantısının bu adrese dönmesi için
+**Authentication → URL Configuration** bölümünde **Site URL**'yi bu adres yapın ve **Redirect URLs**'e `https://emirnetwork.github.io/hayatnfc/**` ekleyin.
 
 ## Nasıl çalışır?
 1. **Kullanıcı** profilini kaydeder, sonra **Sağlık Profilim → Etiketim** bölümünden etiketini okutup ya da kodunu yazıp bağlar.
