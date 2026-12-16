@@ -242,7 +242,9 @@ Object.assign(EN, {
   'saha.title':'Field device (offline mode)','saha.lead':'While online, this device copies the profiles from the cloud. When the internet is down, tags are read from this copy with the field PIN; the reads are sent to the access log when the internet returns.',
   'saha.pin':'Field PIN','saha.sync':'Sync now',
   'writer.title':'Prepare a new tag (admin)','writer.lead':'Writes a random tag code and this site’s link to a blank NFC tag. The tag holds no health data. Android + Chrome only.',
-  'writer.addr':'Address to write:','writer.btn':'Write to blank tag'
+  'writer.addr':'Address to write:','writer.btn':'Write to blank tag',
+  'migrate.title':'Move an old tag to the new address','migrate.lead':'The code on the tag stays the same; only the link is updated to the new site address. The tag stays linked to its owner. Android + Chrome only.',
+  'migrate.btn':'Scan and update tag'
 });
 
 /* JS mesajları: [Türkçe, İngilizce]. {ad} yer tutucudur. */
@@ -353,7 +355,11 @@ const MSG = {
   'w.done':['Etikete yazıldı. Etiket kodu: {k}. Sahibi "Hesabım > Etiketim" bölümünden kendi profiline bağlayabilir.','Tag written. Code: {k}. The owner can link it under “My account > My tag”.'],
   'w.timeout':['Süre doldu: 30 saniye içinde etiket algılanmadı. Tekrar dene.','Timed out: no tag detected in 30 seconds. Try again.'],
   'w.denied':['Yazma izni verilmedi veya etiket kilitli (salt okunur) olabilir.','Write permission denied, or the tag may be locked (read-only).'],
-  'w.fail':['Etikete yazılamadı: {e}','Could not write the tag: {e}']
+  'w.fail':['Etikete yazılamadı: {e}','Could not write the tag: {e}'],
+  'mg.hold':['Etiketi telefonun arkasına yaklaştır ve güncelleme bitene kadar sabit tut…','Hold the tag to the back of the phone until the update finishes…'],
+  'mg.done':['Etiket yeni adrese taşındı. Kod aynı kaldı ({k}), kişiye bağlantısı korunuyor.','Tag moved to the new address. The code is unchanged ({k}) and stays linked to its owner.'],
+  'mg.already':['Bu etiket zaten yeni adreste. Bir şey yapmaya gerek yok.','This tag already points to the new address. Nothing to do.'],
+  'mg.notOurs':['Bu etikette HayatNFC kodu bulunamadı.','No HayatNFC code found on this tag.']
 };
 
 function t(k, v = {}) {
@@ -706,7 +712,9 @@ profileForm.addEventListener('submit', async e => {
    Etiket kodu 22 karakterlik rastgele bir anahtardır; sağlık verisi içermez.
    ------------------------------------------------------------- */
 // Etikete yazılacak KALICI site adresi (GitHub Pages). Site adresi değişirse burayı güncelleyin.
-const ETIKET_ADRESI = 'https://poaqua.github.io/hayatnfc-hackathon/';
+const ETIKET_ADRESI = 'https://emirnetwork.github.io/hayatnfc-hackathon/';
+// Önceki adres https://poaqua.github.io/hayatnfc-hackathon/ idi. O adrese yazılmış etiketler
+// NFC ekranındaki "Eski etiketi yeni adrese taşı" ile güncellenir (bkz. docs/ETIKET_TASIMA.md).
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const KAYNAK_KODU = { 'NFC': 'nfc', 'BAĞLANTI': 'baglanti', 'ELLE': 'elle' };  // erişim kaydındaki "yöntem"
 let nfcAbort = null;      // tarama durdurma kontrolü
@@ -942,8 +950,8 @@ $('#myTagScanBtn').addEventListener('click', async () => {
 function nfcDestekDurumu() {
   const el = $('#nfcSupport'), btn = $('#scanBtn'), wbtn = $('#writeTagBtn');
   $('#tagBaseUrl').textContent = ETIKET_ADRESI + '?tag=…';
-  if (!window.isSecureContext) { say(el, 'nfc.needHttps', {}, true); btn.disabled = wbtn.disabled = true; return; }
-  if (!('NDEFReader' in window)) { say(el, 'nfc.noSupport'); btn.disabled = wbtn.disabled = true; return; }
+  if (!window.isSecureContext) { say(el, 'nfc.needHttps', {}, true); btn.disabled = wbtn.disabled = $('#migrateTagBtn').disabled = true; return; }
+  if (!('NDEFReader' in window)) { say(el, 'nfc.noSupport'); btn.disabled = wbtn.disabled = $('#migrateTagBtn').disabled = true; return; }
   say(el, 'nfc.ok');
 }
 
@@ -1001,6 +1009,43 @@ $('#writeTagBtn').addEventListener('click', async () => {
     else if (err.name === 'NotAllowedError') say(el, 'w.denied', {}, true);
     else say(el, 'w.fail', { e: err.message }, true);
   } finally { btn.disabled = false; yaziliyor = false; }
+});
+
+// Eski adrese yazılmış etiketi taşı: kodu okur, aynı kodla yeni adresi yazar.
+// Kod değişmediği için veritabanındaki etiket–profil eşleşmesi aynen kalır.
+$('#migrateTagBtn').addEventListener('click', async () => {
+  const el = $('#migrateStatus'), btn = $('#migrateTagBtn');
+  btn.disabled = true; yaziliyor = true;
+  say(el, 'mg.hold');
+  const ac = new AbortController();
+  const zaman = setTimeout(() => ac.abort(), 30000);
+  try {
+    const ndef = new NDEFReader();
+    const sonuc = await new Promise((coz, red) => {
+      ac.signal.addEventListener('abort', () => red(new DOMException('timeout', 'AbortError')));
+      ndef.onreadingerror = () => red(new Error(t('nfc.readErr')));
+      ndef.onreading = async event => {
+        try {
+          let kod = null, eski = null;
+          for (const r of event.message.records) {
+            const m = kayitMetni(r), k = m && etiketKodunuCikar(m);
+            if (k) { kod = k; eski = m; break; }
+          }
+          if (!kod) return red(new Error(t('mg.notOurs')));
+          const yeni = ETIKET_ADRESI + '?tag=' + kod;
+          if (eski === yeni) return coz({ kod, zaten: true });
+          await ndef.write({ records: [{ recordType: 'url', data: yeni }] }, { overwrite: true });
+          coz({ kod, zaten: false });
+        } catch (err) { red(err); }
+      };
+      ndef.scan({ signal: ac.signal }).catch(red);
+    });
+    say(el, sonuc.zaten ? 'mg.already' : 'mg.done', { k: sonuc.kod });
+  } catch (err) {
+    if (err.name === 'AbortError') say(el, 'w.timeout', {}, true);
+    else if (err.name === 'NotAllowedError') say(el, 'w.denied', {}, true);
+    else say(el, 'w.fail', { e: err.message }, true);
+  } finally { clearTimeout(zaman); ac.abort(); btn.disabled = false; yaziliyor = false; }
 });
 
 $('#manualTagForm').addEventListener('submit', e => {

@@ -4,12 +4,22 @@ Supabase panelinde **SQL Editor → New query** açın. Dosyaları sırayla yap�
 
 | Sıra | Dosya | Ne yapar |
 |---|---|---|
+| 0 | `00_tablolar.sql` | Temel tabloları kurar (profil, etiket, rol, erişim kaydı). Tablolar zaten varsa dokunmaz; yeni bir Supabase projesi için gerekli |
 | 1 | `01_etiket_eslestirme.sql` | Etiket bağlama, okuma, iptal ve erişim kaydı fonksiyonlarını kurar; tablolara doğrudan erişimi kapatır |
 | 2 | `02_gorevli_tum_profilleri_gormesin.sql` | Görevlinin herkesin profilini listelemesini sağlayan eski politikaları kaldırır |
+| 3 | `03_cevrimdisi_kayit_turleri.sql` | Saha cihazının çevrimdışı okuma kayıtlarına izin verir (bkz. bölüm 4) |
+| 4 | `04_profil_ogeleri.sql` | Kategorili bilgiler, görünürlük ve erişim yöntemi (bkz. bölüm 5) |
+| 5 | `05_dogum_tarihi_ve_acik_kimlik.sql` | Doğum tarihi ve maskeli herkese açık kimlik (bkz. bölüm 6) |
+| 6 | `06_sentetik_veri.sql` | **Yalnızca test projesinde:** 10 kişilik uydurma veri ve `sentetik_etiket_01` … `10` etiketleri |
 
-İkisi de tekrar çalıştırılabilir. Sonuç ekranında:
+Hepsi tekrar çalıştırılabilir. Sonuç ekranında:
+- 0. dosyanın sonunda 4 tablo adı listelenmeli.
 - 1. dosyanın sonunda 7 fonksiyon adı listelenmeli.
 - 2. dosyanın sonunda yalnızca `hayatnfc_kendi_profilini_...` politikaları kalmalı.
+- 6. dosyanın sonunda 10 sentetik kişi listelenmeli.
+
+Ekipte herkes kendi ücretsiz Supabase projesini açıp 00–06'yı sırayla çalıştırarak aynı test ortamını kurabilir.
+Sentetik bir etiketi denemek için: `https://emirnetwork.github.io/hayatnfc-hackathon/?tag=sentetik_etiket_04`
 
 ## Görevli ve yönetici atama
 Görevli olacak kişi önce sitede normal hesap açıp e-postasını doğrulamalı. Sonra SQL Editor'de:
@@ -27,7 +37,7 @@ on conflict (user_id) do update set role = excluded.role;
 ```
 
 ## Site adresi
-Site artık `https://poaqua.github.io/hayatnfc-hackathon/` adresinde yayınlanıyor. E-posta doğrulama bağlantısının bu adrese dönmesi için:
+Site artık `https://emirnetwork.github.io/hayatnfc-hackathon/` adresinde yayınlanıyor. E-posta doğrulama bağlantısının bu adrese dönmesi için:
 **Authentication → URL Configuration → Redirect URLs** bölümüne bu adresi ekleyin.
 
 ## Nasıl çalışır?
