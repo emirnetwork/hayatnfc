@@ -75,3 +75,23 @@ Site ikonu için `hayat-yanimda/site/src/icon.png` dosyasını ekleyin.
 SQL Editor'da `05_dogum_tarihi_ve_acik_kimlik.sql` dosyasını çalıştırın (04'ten sonra). Etiketi okutan herkes artık
 ad + soyadın ilk harfi (ör. "Ayşe Y****"), doğum tarihi ve kan grubunu görür. Tam soyad yalnızca görevliye gider;
 maskeleme veritabanında yapılır.
+
+## 7) Hayat Yanımda asistanı için Edge Function (Gemini)
+
+Canlı site (GitHub Pages) Python çalıştıramadığı için asistanın Gemini modu Supabase Edge Function ile çalışır.
+Kod: `supabase/functions/hayat-yanimda/index.ts`. Bilgi tabanını sitedeki `bilgi_tabani.json` dosyasından okur
+(10 dk önbellek), yani konu eklemek için fonksiyonu yeniden yüklemek gerekmez.
+
+1. Gemini anahtarını sır olarak ekleyin (Dashboard → Edge Functions → Secrets veya CLI):
+   ```bash
+   supabase secrets set GEMINI_API_KEY=... --project-ref gcvzucqqdwdqlqaooaqy
+   ```
+   İsteğe bağlı: `HY_GEMINI_MODEL` (boşsa en yeni "flash" modeli seçilir), `HY_KB_URL`, `HY_IZINLI_KOKENLER`.
+2. Fonksiyonu JWT doğrulaması kapalı yükleyin (site giriş yapmamış kullanıcılar için de çalışmalı;
+   kötüye kullanıma karşı fonksiyon IP başına dakikada 20 soru sınırı ve köken kontrolü uygular):
+   ```bash
+   supabase functions deploy hayat-yanimda --no-verify-jwt --project-ref gcvzucqqdwdqlqaooaqy
+   ```
+3. Test: `curl https://gcvzucqqdwdqlqaooaqy.supabase.co/functions/v1/hayat-yanimda` → `{"durum":"calisiyor","gemini":true,...}`
+
+Fonksiyon yüklü değilse veya Gemini'ye ulaşılamazsa site kendiliğinden tarayıcı içi aramaya geçer.

@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Hayat Yanımda offline bilgi tabanı. Her kayıt: id, baslik, ornek_sorular (kullanıcının yazabileceği farklı cümleler), adimlar, kritik (true ise hayati durum). Yeni konu eklemek için aynı yapıda bir kayıt ekleyin. Gerçek kullanımdan önce bir sağlık profesyoneline kontrol ettirin.",
+  "_aciklama": "Hayat Yanımda'nın TEK bilgi tabanı. Raspberry Pi sunucusu (server.py), tarayıcıdaki asistan (hayat-yanimda.js) ve Supabase Edge Function (Gemini) aynı dosyayı kullanır. Her kayıt: id, baslik, ornek_sorular (kullanıcının yazabileceği farklı cümleler), anahtar (Türkçe karaktersiz kelime kökleri), adimlar, kritik (true ise hayati durum, yalnızca kesin kuralla açılır), etiket (varsa asistanın altında hızlı düğme olarak görünür). Gerçek kullanımdan önce bir sağlık profesyoneline kontrol ettirin.",
   "kayitlar": [
     {
       "id": "nefes_yok",
@@ -55,7 +55,9 @@
         "gocuk",
         "yikil",
         "cokt"
-      ]
+      ],
+      "etiket": "Deprem",
+      "etiket_en": "Earthquake"
     },
     {
       "id": "alerji",
@@ -103,7 +105,9 @@
         "kizar",
         "karincalan",
         "yuzum sis"
-      ]
+      ],
+      "etiket": "Alerji",
+      "etiket_en": "Allergy"
     },
     {
       "id": "bayilma",
@@ -131,7 +135,9 @@
         "kendine gel",
         "yigil",
         "kendinde"
-      ]
+      ],
+      "etiket": "Bayılma",
+      "etiket_en": "Fainting"
     },
     {
       "id": "kanama",
@@ -163,7 +169,9 @@
         "fiskir",
         "yarasi",
         "yaradan"
-      ]
+      ],
+      "etiket": "Kanama",
+      "etiket_en": "Bleeding"
     },
     {
       "id": "yangin",
@@ -194,7 +202,9 @@
         "yandi",
         "tutus",
         "kaynar"
-      ]
+      ],
+      "etiket": "Yangın",
+      "etiket_en": "Fire"
     },
     {
       "id": "nobet",
@@ -413,7 +423,9 @@
         "baglanti",
         "sinyal",
         "arama yapam"
-      ]
+      ],
+      "etiket": "İnternet Yok",
+      "etiket_en": "No internet"
     },
     {
       "id": "hayatnfc",
@@ -445,7 +457,9 @@
         "profil",
         "kayit ol",
         "verilerim"
-      ]
+      ],
+      "etiket": "Nasıl çalışır?",
+      "etiket_en": "How it works"
     },
     {
       "id": "suda_bogulma",

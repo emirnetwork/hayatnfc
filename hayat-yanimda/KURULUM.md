@@ -37,8 +37,8 @@ Telefonla bağlanacaksanız telefon ve bilgisayar aynı Wi-Fi'de olmalı. Hackat
 | Dosya | Görevi |
 |---|---|
 | `server.py` | Yerel sunucu: siteyi yayınlar ve `/api/chat` ile soruları cevaplar |
-| `bilgi_tabani.json` | Doğrulanmış ilk yardım cevapları (18 konu). Yeni konu buraya eklenir |
-| `site/` | HayatNFC sitesi + `hayat-yanimda.js` (chatbot) |
+| `site/bilgi_tabani.json` | Doğrulanmış ilk yardım cevapları (18 konu). Pi, canlı site ve Edge Function aynı dosyayı kullanır; yeni konu buraya eklenir |
+| `site/` | HayatNFC sitesi + `hayat-yanimda.js` (chatbot) + `hy-motor.js` (tarayıcı içi arama) |
 | `test_sorular.py` | Eşleştirme kalitesini test eder |
 | `requirements.txt` | Gerekli Python paketleri |
 | `kur.sh` / `calistir.sh` | Tek komutla kurulum / sunucuyu başlatma |
@@ -112,7 +112,7 @@ sudo systemctl enable --now hayat-yanimda
 | `HY_MODEL` | `paraphrase-multilingual-MiniLM-L12-v2` | Embedding modeli |
 
 ## Bilgi tabanına konu ekleme
-`bilgi_tabani.json` içine aynı yapıda bir kayıt ekleyin:
+`site/bilgi_tabani.json` içine aynı yapıda bir kayıt ekleyin (`etiket` alanı verirseniz konu asistanın altında hızlı düğme olarak da görünür):
 - `ornek_sorular`: İnsanların yazabileceği farklı cümleler. Ne kadar çeşitli olursa o kadar iyi.
 - `anahtar`: Türkçe karaktersiz kelime kökleri (ör. `bayil`, `deprem`).
 - `adimlar`: Cevap adımları.

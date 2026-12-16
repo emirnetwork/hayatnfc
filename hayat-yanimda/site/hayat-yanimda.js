@@ -1,102 +1,25 @@
 /* =============================================================
    Hayat Yanımda — HayatNFC acil durum yönlendirme asistanı
-   Tek dosya: kendi stilini ve penceresini kendisi ekler.
-   Sunucu / API / internet gerektirmez; tamamen tarayıcıda çalışır.
+   Kendi stilini ve penceresini kendisi ekler. Bilgi tabanı: bilgi_tabani.json
+   (Pi sunucusu ve Supabase Edge Function ile AYNI dosya).
+   Cevap kaynağı, sırayla:
+     1) Raspberry Pi sunucusu (/api/saglik cevap veriyorsa; yerel ağ, internetsiz)
+     2) Supabase Edge Function (window.HY_EDGE; Gemini, anahtar sunucuda gizli)
+     3) Tarayıcı içi arama (hy-motor.js; sunucusuz, internetsiz)
    Kullanım: index.html içinde </body> etiketinden hemen önce
+     <script src="hy-motor.js"></script>
      <script src="hayat-yanimda.js"></script>
    Not: Tıbbi tavsiye yerine geçmez; acil durumda 112 aranmalıdır.
    ============================================================= */
 (function () {
   'use strict';
 
-  /* ---------- 1) BİLGİ TABANI ----------
-     Her konu: anahtar kelimeler + başlık + adımlar.
-     Yeni konu eklemek için bu listeye bir nesne eklemen yeterli. */
-  const KONULAR = [
-    {
-      id: 'deprem', etiket: 'Deprem',
-      kelimeler: ['deprem', 'sarsinti', 'sallaniyor', 'enkaz', 'gocuk', 'afet', 'yikildi'],
-      baslik: 'Deprem / Afet Kişiselleştirilmiş Yönlendirme',
-      adimlar: [
-        'Sarsıntı sırasında <b>Çök-Kapan-Tutun</b> pozisyonu al; cam, dolap ve ağır eşyalardan uzaklaş.',
-        'Sarsıntı bitene kadar yerinde kal. Asansör ve merdiven kullanma.',
-        'HayatNFC bilekliğini, anahtarlığını veya çanta etiketini görünür tut; ilk müdahale ekibi kritik sağlık bilgine saniyeler içinde ulaşabilir.',
-        'Enkaz altındaysan: ağzını bir bezle kapat, gereksiz hareket etme, boruya/duvara vurarak veya düdükle ses ver. Sürekli bağırma, enerjini koru.',
-        'Mümkünse <b>112</b>\'yi ara veya ses/düdük ile yerini bildir. Sonra afet toplanma alanına git.'
-      ]
-    },
-    {
-      id: 'alerji', etiket: 'Alerji',
-      kelimeler: ['alerji', 'alerjik', 'anafilaksi', 'kasinti', 'kurdesen', 'sisme', 'arı', 'ari', 'polen', 'penisilin', 'adrenalin', 'epipen'],
-      baslik: 'Ciddi Alerjik Reaksiyon Yönlendirmesi',
-      adimlar: [
-        'Nefes darlığı, dil/dudak şişmesi, yaygın kurdeşen veya baş dönmesi varsa <b>hemen 112</b>\'yi ara.',
-        'Kişinin adrenalin oto-enjektörü varsa kullanmasına yardım et (uyluğun dış yan yüzüne).',
-        'Alerjiye yol açan şeyden (yiyecek, arı, ilaç) uzaklaştır.',
-        'Nefes almakta zorlanıyorsa oturt; baygınlık hissi varsa sırtüstü yatırıp bacaklarını kaldır.',
-        'Belirtiler geçse bile kişinin sağlık ekibince değerlendirilmesi gerekir. HayatNFC etiketi alerji bilgisini ekibe gösterir.'
-      ]
-    },
-    {
-      id: 'bayilma', etiket: 'Bayılma',
-      kelimeler: ['bayildi', 'bayilma', 'bayiliyor', 'bilinc', 'bilincsiz', 'kendinde degil', 'yere dustu', 'tepki vermiyor'],
-      baslik: 'Bayılma / Bilinç Kaybı Yönlendirmesi',
-      adimlar: [
-        'Kişiyi güvenli bir yere sırtüstü yatır; ortam tehlikeliyse önce kendini koru.',
-        'Nefes alıp almadığını kontrol et. <b>Nefes almıyorsa hemen 112</b>\'yi ara; görevli seni adım adım yönlendirir.',
-        'Nefes alıyorsa bacaklarını 20–30 cm kaldır, sıkı giysilerini gevşet.',
-        '1 dakika içinde kendine gelmezse <b>112</b>\'yi ara ve kişiyi yan yatır (derlenme pozisyonu).',
-        'Tam kendine gelene kadar yiyecek veya içecek verme. HayatNFC etiketi kronik hastalık bilgisini gösterebilir.'
-      ]
-    },
-    {
-      id: 'kanama', etiket: 'Kanama',
-      kelimeler: ['kanama', 'kaniyor', 'kan', 'yara', 'kesik', 'yaralandi'],
-      baslik: 'Kanama Kontrolü Yönlendirmesi',
-      adimlar: [
-        'Varsa eldiven tak veya araya temiz bir bez koy.',
-        'Yaranın üzerine temiz bezle <b>doğrudan ve sıkıca bastır</b>.',
-        'Bez ıslanırsa kaldırma; üstüne yenisini ekleyip bastırmaya devam et.',
-        'Kanama yoğunsa veya durmuyorsa <b>112</b>\'yi ara.',
-        'Kişiyi sıcak tut ve yanında kal. Kan grubu bilgisi HayatNFC profilinde yer alır.'
-      ]
-    },
-    {
-      id: 'yangin', etiket: 'Yangın',
-      kelimeler: ['yangin', 'duman', 'ates', 'yaniyor', 'yanik'],
-      baslik: 'Yangın Yönlendirmesi',
-      adimlar: [
-        'Binayı terk et ve <b>112</b>\'yi ara. Asansör kullanma.',
-        'Duman varsa eğilerek veya emekleyerek ilerle; ağzını ıslak bir bezle kapat.',
-        'Kapıyı açmadan önce elinin tersiyle kontrol et; sıcaksa açma, başka çıkış ara.',
-        'Giysin tutuşursa: <b>dur, yere yat, yuvarlan</b>.',
-        'Yanıkları 10–20 dakika ılık akan suyla soğut; buz veya diş macunu sürme.'
-      ]
-    },
-    {
-      id: 'internet', etiket: 'İnternet Yok',
-      kelimeler: ['internet', 'sebeke', 'baglanti', 'cekmiyor', 'kesinti', 'wifi', 'hat yok', 'offline'],
-      baslik: 'İnternet / Şebeke Kesintisi Yönlendirmesi',
-      adimlar: [
-        'Acil çağrı için <b>112</b>\'yi yine de dene; acil aramalar başka operatörün şebekesi üzerinden de bağlanabilir.',
-        'Arama geçmiyorsa kısa SMS gönder; SMS kesintide daha kolay iletilebilir.',
-        'Şarjı koru: ekran parlaklığını azalt, gereksiz uygulamaları kapat.',
-        'HayatNFC etiketin üzerindeki QR kod ve NFC çip, görevliye kimlik ve acil bilgine ulaşmanın yoludur; etiketi görünür tut.',
-        'Önceden belirlenen afet toplanma alanına git.'
-      ]
-    },
-    {
-      id: 'nasil', etiket: 'Nasıl çalışır?',
-      kelimeler: ['nasil', 'hayatnfc', 'nfc', 'qr', 'etiket', 'bileklik', 'kart', 'profil', 'kayit'],
-      baslik: 'HayatNFC Nasıl Çalışır?',
-      adimlar: [
-        '<b>Hesap / Giriş</b> bölümünden hesap aç ve <b>Sağlık Profilim</b> ekranında bilgilerini kaydet.',
-        'Bileklik, kart, anahtarlık veya çanta etiketini her gün yanında taşı.',
-        'Acil durumda görevli telefonunu etikete dokundurur veya QR kodu tarar.',
-        'Tam profil yalnızca yetkili görevli hesabına açılır; etiketin kendisi sağlık verisi taşımaz.'
-      ]
-    }
-  ];
+  /* ---------- 1) BİLGİ TABANI (bilgi_tabani.json) ---------- */
+  let motor = null;                       // HYMotor.olustur(...) sonucu
+  const KB_HAZIR = fetch(window.HY_KB_URL || 'bilgi_tabani.json')
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+    .then(d => { motor = window.HYMotor.olustur(d); return motor; })
+    .catch(e => { console.warn('[Hayat Yanımda] Bilgi tabanı yüklenemedi:', e); return null; });
 
   /* ---------- Arayüz dili (site TR/EN düğmesine bağlı) ---------- */
   const DIL = () => (document.documentElement.lang === 'en' ? 'en' : 'tr');
@@ -104,41 +27,18 @@
     tr: { fabSub: 'Acil Yönlendirme', sub: 'Acil Yönlendirme & Gençlik Rehberi', ph: 'Durumunu yaz (örn. alerji, deprem)', send: 'Gönder',
           open: 'Hayat Yanımda asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…',
           note: 'Genel ilk yardım yönlendirmesidir, tıbbi tavsiye yerine geçmez.', maybe: 'Bunlardan biri olabilir mi?',
-          gemini: 'Gemini + yerel yapay zekâ', local: 'Yerel yapay zekâ · internetsiz çalışır', server: 'Yerel sunucu · internetsiz çalışır',
-          modGemini: '✨ Gemini · kaynak: ', modGenel: '✨ Gemini · genel öneri (bilgi tabanı dışı)', modKritik: '⚠️ Hayati durum · onaylı adımlar', modYerel: '📴 Yerel yapay zekâ · internetsiz' },
+          gemini: 'Gemini + yerel yapay zekâ', local: 'Yerel yapay zekâ · internetsiz çalışır', server: 'Yerel sunucu · internetsiz çalışır', edge: 'Gemini · çevrimiçi', tarayici: 'Tarayıcı içi · internetsiz çalışır',
+          modGemini: '✨ Gemini · kaynak: ', modGenel: '✨ Gemini · genel öneri (bilgi tabanı dışı)', modKritik: '⚠️ Hayati durum · onaylı adımlar', modYerel: '📴 Yerel yapay zekâ · internetsiz', modTarayici: '📴 Tarayıcı içi arama · sunucusuz' },
     en: { fabSub: 'Emergency guidance', sub: 'Emergency guidance & youth guide', ph: 'Describe the situation (in Turkish for now)', send: 'Send',
           open: 'Open the Hayat Yanımda assistant', close: 'Close', msg: 'Message', typing: 'typing…',
           note: 'General first-aid guidance; not medical advice.', maybe: 'Could it be one of these?',
-          gemini: 'Gemini + local AI', local: 'Local AI · works offline', server: 'Local server · works offline',
-          modGemini: '✨ Gemini · source: ', modGenel: '✨ Gemini · general advice (outside the knowledge base)', modKritik: '⚠️ Life-threatening · approved steps', modYerel: '📴 Local AI · offline' }
+          gemini: 'Gemini + local AI', local: 'Local AI · works offline', server: 'Local server · works offline', edge: 'Gemini · online', tarayici: 'In-browser · works offline',
+          modGemini: '✨ Gemini · source: ', modGenel: '✨ Gemini · general advice (outside the knowledge base)', modKritik: '⚠️ Life-threatening · approved steps', modYerel: '📴 Local AI · offline', modTarayici: '📴 In-browser search · no server' }
   };
   const A = k => ARAYUZ[DIL()][k];
   const KARSILAMA_EN = 'Hi, I am <b>Hayat Yanımda</b>. Describe your emergency or pick a topic below and I will guide you step by step. <i>Guidance is currently given in Turkish.</i><br><i>If life is in danger, call 112 first.</i>';
   const KARSILAMA = 'Merhaba, ben <b>Hayat Yanımda</b>. Acil durumunu bir kelimeyle yaz veya aşağıdan seç; sana adım adım yol göstereyim.<br><i>Hayati tehlike varsa önce 112\'yi ara.</i>';
-  const ANLAMADIM = 'Bunu tam anlayamadım. Şu kelimelerden birini dener misin: <b>deprem, alerji, bayılma, kanama, yangın, internet yok</b>. Hayati tehlike varsa hemen <b>112</b>\'yi ara.';
-
-  /* ---------- 2) ANAHTAR KELİME ANALİZİ ---------- */
-  // Türkçe karakterleri sadeleştir: "Bayıldı" -> "bayildi"
-  function sadelestir(s) {
-    return s.toLocaleLowerCase('tr-TR')
-      .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/i̇/g, 'i')
-      .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
-      .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-  // En çok anahtar kelime eşleşen konuyu bul
-  function konuBul(metin) {
-    const m = ' ' + sadelestir(metin) + ' ';
-    let enIyi = null, puan = 0;
-    for (const k of KONULAR) {
-      let p = 0;
-      for (const kel of k.kelimeler) {
-        const kk = sadelestir(kel);
-        if (m.includes(' ' + kk) ) p += kk.length > 3 ? 2 : 1;   // kelime başı eşleşmesi
-      }
-      if (p > puan) { puan = p; enIyi = k; }
-    }
-    return enIyi;
-  }
+  const YUKLENEMEDI = 'Bilgi tabanı şu an yüklenemedi. Hayati tehlike varsa hemen <b>112</b>\'yi ara.';
 
   /* ---------- 3) STİL ---------- */
   const css = `
@@ -206,15 +106,23 @@
       msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
     }
     // ---- Yapay zekâ bağlantısı ----
-    // Site Raspberry Pi'den açıldıysa (/api/saglik cevap veriyorsa) yerel yapay zekâ kullanılır.
-    // Başka bir adres için: <script>window.HY_API='http://192.168.4.1:8000'</script>
+    // 1) Site Raspberry Pi'den açıldıysa (/api/saglik cevap veriyorsa) Pi sunucusu kullanılır.
+    //    Başka bir adres için: <script>window.HY_API='http://192.168.4.1:8000'</script>
+    // 2) Değilse ve window.HY_EDGE verilmişse Supabase Edge Function (Gemini) kullanılır.
+    // 3) İkisi de yoksa / cevap vermezse tarayıcı içi arama (hy-motor.js).
     const API = (window.HY_API || '').replace(/\/$/, '');
-    let apiVar = false, apiTuru = null;
+    const EDGE = (window.HY_EDGE || '').replace(/\/$/, '');
+    let hedef = null, apiTuru = null;        // hedef: { url, tur: 'pi' | 'edge' }
     const altBaslik = panel.querySelector('.hy-head small');
-    fetch(API + '/api/saglik', { signal: AbortSignal.timeout(2000) })
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(d => { apiVar = true; apiTuru = d.gemini ? 'gemini' : (d.embedding ? 'local' : 'server'); dilUygula(); })
-      .catch(() => { apiVar = false; });
+    const saglikKontrol = (url, ms) => fetch(url, { signal: AbortSignal.timeout(ms) })
+      .then(r => r.ok ? r.json() : Promise.reject());
+    saglikKontrol(API + '/api/saglik', 2000)
+      .then(d => { hedef = { url: API + '/api/chat', tur: 'pi' }; apiTuru = d.gemini ? 'gemini' : (d.embedding ? 'local' : 'server'); })
+      .catch(() => EDGE ? saglikKontrol(EDGE, 4000).then(d => {
+        if (d.gemini) { hedef = { url: EDGE, tur: 'edge' }; apiTuru = 'edge'; }
+      }) : null)
+      .catch(() => {})
+      .finally(() => { if (!hedef) apiTuru = 'tarayici'; dilUygula(); });
 
     function cevapHTML(baslik, adimlar, etiket) {
       return `<span class="hy-t">${baslik}:</span><ol>${adimlar.map(a => `<li>${a}</li>`).join('')}</ol>
@@ -226,11 +134,7 @@
       if (d.yontem === 'gemini_genel') return A('modGenel');
       if (d.mod === 'cevrimici') return A('modGemini') + (d.kaynaklar || []).map(esc).join(', ');
       if (d.yontem === 'kritik_kural') return A('modKritik');
-      return A('modYerel');
-    }
-    function yerelCevap(metin) {           // yedek: tarayıcı içi anahtar kelime sistemi
-      const k = konuBul(metin);
-      return k ? cevapHTML(k.baslik, k.adimlar) : ANLAMADIM;
+      return d.mod === 'tarayici' ? A('modTarayici') : A('modYerel');
     }
     // Konuşma hafızası: son 8 mesaj sunucuya gönderilir (takip sorularını anlamak için)
     const gecmis = [];
@@ -238,36 +142,51 @@
       gecmis.push({ rol, metin: String(metin).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1500) });
       if (gecmis.length > 8) gecmis.splice(0, gecmis.length - 8);
     }
+    // Sunucu (Pi / Edge) cevabı veya tarayıcı içi cevap -> HTML
+    function cevaptanHTML(d, yaz) {
+      if (d.bulundu) return cevapHTML(d.baslik, d.adimlar, modEtiketi(d));
+      setTimeout(() => (d.oneriler || []).forEach(o => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'hy-chip'; c.style.margin = '4px 4px 0 0';
+        c.textContent = o; c.addEventListener('click', () => sor(o)); yaz.appendChild(c);
+      }), 0);
+      return d.mesaj + (d.oneriler && d.oneriler.length ? '<br><span class="hy-note">' + A('maybe') + '</span>' : '');
+    }
     async function cevapla(metin) {
       const yaz = mesaj('<span class="hy-typing">' + A('typing') + '</span>', 'bot');
-      let html = null;
-      if (apiVar) {
+      const onceki = [...gecmis].reverse().find(m => m.rol === 'kullanici');
+      let d = null;
+      if (hedef) {
         try {
-          const r = await fetch(API + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          const r = await fetch(hedef.url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ mesaj: metin, gecmis: gecmis.slice() }), signal: AbortSignal.timeout(25000) });
-          const d = await r.json();
-          hafizayaEkle('kullanici', metin);
-          hafizayaEkle('asistan', d.bulundu ? d.baslik + ': ' + (d.adimlar || []).join(' ') : (d.mesaj || ''));
-          if (d.bulundu) html = cevapHTML(d.baslik, d.adimlar, modEtiketi(d));
-          else {
-            html = d.mesaj + (d.oneriler && d.oneriler.length ? '<br><span class="hy-note">' + A('maybe') + '</span>' : '');
-            setTimeout(() => (d.oneriler || []).forEach(o => {
-              const c = document.createElement('button'); c.type = 'button'; c.className = 'hy-chip'; c.style.margin = '4px 4px 0 0';
-              c.textContent = o; c.addEventListener('click', () => sor(o)); yaz.appendChild(c);
-            }), 0);
-          }
-        } catch (e) { html = null; }
+          if (r.ok) d = await r.json();
+        } catch (e) { d = null; }
       }
-      if (html === null) { await new Promise(r => setTimeout(r, 350)); html = yerelCevap(metin); }
-      yaz.innerHTML = html;
+      if (!d) {                               // sunucu yok / cevap vermedi: tarayıcı içi arama
+        const m = motor || await KB_HAZIR;
+        if (m) d = m.cevapla(metin, onceki ? onceki.metin : '');
+        else await new Promise(r => setTimeout(r, 350));
+      }
+      if (d) {
+        hafizayaEkle('kullanici', metin);
+        hafizayaEkle('asistan', d.bulundu ? d.baslik + ': ' + (d.adimlar || []).join(' ') : (d.mesaj || ''));
+      }
+      yaz.innerHTML = d ? cevaptanHTML(d, yaz) : YUKLENEMEDI;
       msgs.scrollTop = msgs.scrollHeight;
     }
     function sor(metin) { if (!metin.trim()) return; mesaj(metin, 'user'); cevapla(metin); }
 
-    KONULAR.forEach(k => {
-      const c = document.createElement('button'); c.type = 'button'; c.className = 'hy-chip'; c.textContent = k.etiket;
-      c.addEventListener('click', () => sor(k.etiket)); chips.appendChild(c);
-    });
+    // Hızlı konu düğmeleri: bilgi tabanında "etiket" alanı olan kayıtlar
+    let konular = [];
+    function cipleriCiz() {
+      chips.innerHTML = '';
+      konular.forEach(k => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'hy-chip';
+        c.textContent = DIL() === 'en' && k.etiket_en ? k.etiket_en : k.etiket;
+        c.addEventListener('click', () => sor(k.etiket)); chips.appendChild(c);
+      });
+    }
+    KB_HAZIR.then(m => { if (m) { konular = m.KB.filter(k => k.etiket); cipleriCiz(); } });
 
     function dilUygula() {
       fab.setAttribute('aria-label', A('open'));
@@ -276,6 +195,7 @@
       input.placeholder = A('ph'); input.setAttribute('aria-label', A('msg'));
       form.querySelector('button').textContent = A('send');
       panel.querySelector('.hy-close').setAttribute('aria-label', A('close'));
+      cipleriCiz();
     }
     dilUygula();
     document.addEventListener('hayatnfc:lang', dilUygula);
