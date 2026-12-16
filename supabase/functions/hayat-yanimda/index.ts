@@ -25,7 +25,8 @@ const KB_URL = Deno.env.get("HY_KB_URL") ?? "https://emirnetwork.github.io/hayat
 const IZINLI = (Deno.env.get("HY_IZINLI_KOKENLER") ??
   "https://emirnetwork.github.io,http://localhost,http://127.0.0.1").split(",").map((s) => s.trim()).filter(Boolean);
 const API = Deno.env.get("HY_GEMINI_API") ?? "https://generativelanguage.googleapis.com/v1beta";   // yalnızca test için değiştirilir
-const GEMINI_ZAMAN = 20_000;
+const GEMINI_ZAMAN = 7_500;    // model başına en fazla bekleme; yoğunsa bir sonraki modele geçilir
+const TOPLAM_ZAMAN = 21_000;   // tarayıcı 25 sn bekler; toplam süre bunu aşmamalı
 
 type Kayit = { id: string; baslik: string; adimlar: string[]; kritik?: boolean };
 type Gecmis = { rol: "kullanici" | "asistan"; metin: string };
@@ -93,22 +94,25 @@ async function istek(url: string, govde?: unknown, zaman = 8000) {
   return JSON.parse(metin);
 }
 
-async function modelSec(): Promise<string> {
-  if (GEMINI_MODEL) return GEMINI_MODEL;
-  const adaylar: [number[], string][] = [];
+// Denenecek modeller: HY_GEMINI_MODEL verilmişse o; yoksa en yeni iki "flash" modeli ve en yeni
+// "flash-lite" modeli. Bir model yoğunsa (503/429), geç cevap verirse veya kapatılmışsa (404) sıradakine geçilir.
+let MODELLER: string[] = [];
+async function modeller(): Promise<string[]> {
+  if (GEMINI_MODEL) return [GEMINI_MODEL];
+  if (MODELLER.length) return MODELLER;
+  const flash: [number[], string][] = [], lite: [number[], string][] = [];
   const d = await istek(API + "/models?pageSize=200", undefined, 6000);
   for (const m of d.models ?? []) {
     const ad = String(m.name).split("/").pop()!;
-    if ((m.supportedGenerationMethods ?? []).includes("generateContent") && ad.includes("flash") &&
-      !["lite", "image", "tts", "audio", "live", "exp", "preview"].some((x) => ad.includes(x))) {
-      adaylar.push([(ad.match(/\d+/g) ?? ["0"]).slice(0, 2).map(Number), ad]);
-    }
+    if (!(m.supportedGenerationMethods ?? []).includes("generateContent") || !/^gemini-\d/.test(ad) || !ad.includes("flash") ||
+      ["image", "tts", "audio", "live", "exp", "preview"].some((x) => ad.includes(x))) continue;
+    (ad.includes("lite") ? lite : flash).push([(ad.match(/\d+/g) ?? ["0"]).slice(0, 2).map(Number), ad]);
   }
-  adaylar.sort((a, b) => (a[0][0] - b[0][0]) || ((a[0][1] ?? 0) - (b[0][1] ?? 0)));
-  if (!adaylar.length) throw new Error("Uygun Gemini modeli bulunamadı");
-  GEMINI_MODEL = adaylar[adaylar.length - 1][1];
-  console.log("[Hayat Yanımda] Gemini modeli seçildi:", GEMINI_MODEL);
-  return GEMINI_MODEL;
+  const sirala = (l: [number[], string][]) => l.sort((a, b) => (b[0][0] - a[0][0]) || ((b[0][1] ?? 0) - (a[0][1] ?? 0))).map((a) => a[1]);
+  MODELLER = [...sirala(flash).slice(0, 2), ...sirala(lite).slice(0, 1)];
+  if (!MODELLER.length) throw new Error("Uygun Gemini modeli bulunamadı");
+  console.log("[Hayat Yanımda] Gemini modelleri:", MODELLER.join(", "));
+  return MODELLER;
 }
 
 const SISTEM = `Sen HayatNFC'nin "Hayat Yanımda" acil durum asistanısın. Gençlere Türkçe, sade ve sakin bir dille yardım edersin.
@@ -148,25 +152,38 @@ function gecmisIcerik(gecmis: Gecmis[]) {
   return icerik;
 }
 
+async function uret(model: string, govde: Record<string, any>, zaman: number) {
+  const url = `${API}/models/${model}:generateContent`;
+  try {
+    return await istek(url, govde, zaman);
+  } catch (e: any) {
+    if (e.kod !== 400 || !String(e.metin).includes("thinking") || !govde.generationConfig.thinkingConfig) throw e;
+    delete govde.generationConfig.thinkingConfig;   // model düşünme ayarını desteklemiyorsa ayarsız dene
+    return await istek(url, govde, zaman);
+  }
+}
+
 async function geminiCevap(soru: string, gecmis: Gecmis[], kb: Kayit[]) {
-  const model = await modelSec();
   // Bilgi tabanı küçük (~20 konu): tamamı kaynak olarak verilir, seçimi Gemini yapar.
   const kaynaklar = kb.filter((k) => !k.kritik);
   const metin = kaynaklar.map((k) => `[${k.id}] ${k.baslik}\n` + k.adimlar.map((a) => "- " + temiz(a)).join("\n")).join("\n\n");
-  const govde: Record<string, any> = {
-    systemInstruction: { parts: [{ text: SISTEM }] },
-    contents: [...gecmisIcerik(gecmis), { role: "user", parts: [{ text: `KAYNAKLAR:\n${metin}\n\nKULLANICININ SON MESAJI: ${soru}` }] }],
-    generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } },
-  };
-  const url = `${API}/models/${model}:generateContent`;
-  let r;
-  try {
-    r = await istek(url, govde, GEMINI_ZAMAN);
-  } catch (e: any) {
-    if (e.kod !== 400 || !String(e.metin).includes("thinking")) throw e;
-    delete govde.generationConfig.thinkingConfig;   // model düşünme ayarını desteklemiyorsa ayarsız dene
-    r = await istek(url, govde, GEMINI_ZAMAN);
+  let r: any, model = "", hata: unknown;
+  const bitis = Date.now() + TOPLAM_ZAMAN;
+  for (const m of await modeller()) {
+    const kalan = bitis - Date.now();
+    if (kalan < 3000) break;
+    const govde: Record<string, any> = {
+      systemInstruction: { parts: [{ text: SISTEM }] },
+      contents: [...gecmisIcerik(gecmis), { role: "user", parts: [{ text: `KAYNAKLAR:\n${metin}\n\nKULLANICININ SON MESAJI: ${soru}` }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } },
+    };
+    try { r = await uret(m, govde, Math.min(GEMINI_ZAMAN, kalan)); model = m; break; } catch (e: any) {
+      hata = e;
+      console.error(`[Hayat Yanımda] ${m} cevap vermedi:`, e?.kod ?? e?.name ?? e);
+      if (e?.kod && ![404, 429, 500, 503, 504].includes(e.kod)) break;   // anahtar/istek hatasında diğer modeli deneme
+    }
   }
+  if (!r) throw hata;
   const parca = (r.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? "");
   const d = JSON.parse(parca.join(""));
   if (d.kapsam_disi) return { bulundu: false, mod: "cevrimici", yontem: "kapsam_disi", mesaj: KAPSAM_DISI_MESAJ, oneriler: [] };
