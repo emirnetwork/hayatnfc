@@ -13,6 +13,7 @@ https://poaqua.github.io/hayatnfc-hackathon/?tag=<etiket kodu>
 GitHub, kullanıcı adı değişince eski `*.github.io` adresini yeniye yönlendirmez; bu bağlantılar artık açılmaz.
 Ayrıca eski kullanıcı adı başkası tarafından alınabilir. Alan kişi `poaqua.github.io` üzerinde kendi sayfasını
 yayınlarsa, eski etiketleri okutanlar onun sitesine gider ve etiket kodları o siteye ulaşır.
+Bu yüzden eski etiketleri en kısa sürede aşağıdaki yöntemle yeniden yazın.
 
 ## Önemli: veritabanında hiçbir şey değişmez
 Veritabanı bağlantıyı değil, yalnızca **etiket kodunun hash'ini** saklar. Etiketi yeni adresle ama **aynı kodla**
@@ -34,18 +35,7 @@ kendiliğinden geçersiz olur (her kişinin tek aktif etiketi vardır).
 
 iPhone'da Web NFC olmadığı için yazma yapılamaz; Android bir telefon gerekir.
 
-## 2) Eski adresi korumak (geçiş dönemi için önerilen)
-Tüm etiketler toplanıp yeniden yazılana kadar eski bağlantılar da çalışsın istiyorsanız:
-
-1. `poaqua` kullanıcı adı hâlâ boştaysa **yeni bir GitHub hesabı** olarak `poaqua` adını hemen alın.
-   Bu, adın başkasının eline geçmesini de engeller.
-2. O hesapta `hayatnfc-hackathon` adlı bir depo açın, içine
-   [`docs/poaqua-yonlendirme/index.html`](poaqua-yonlendirme/index.html) dosyasını `index.html` olarak koyun.
-3. Depo ayarlarında **Pages → Deploy from a branch → main / (root)** seçin.
-
-Bu sayfa gelen kişiyi, etiket kodunu koruyarak yeni adrese yönlendirir.
-
-## 3) Bir daha yaşanmaması için
+## 2) Bir daha yaşanmaması için
 Etiketlere GitHub kullanıcı adına bağlı bir adres yerine **kendi alan adınızı** yazın
 (ör. `https://hayatnfc.com.tr/?tag=...`). Alan adı GitHub Pages'e bağlanır; hesap adı ya da barındırma
 yeri değişse bile etiketler aynı kalır. Bunu yaptıktan sonra `hayat-yanimda/site/app.js` içindeki
