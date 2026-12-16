@@ -146,7 +146,8 @@ def paketle(k: dict, skor: float, yontem: str) -> dict:
 GEMINI_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("HY_GEMINI_MODEL", "").strip()
 RAG_ESIK = float(os.getenv("HY_RAG_ESIK", "0.30"))
-GEMINI_ZAMAN = float(os.getenv("HY_GEMINI_ZAMAN", "20"))   # Gemini için en fazla bekleme (sn)   # bilgi tabanından kaynak sayılacak en düşük puan
+# Gemini yavaş da olsa beklenir: yerel cevap YALNIZCA Gemini'ye hiç ulaşılamadığında verilir.
+GEMINI_ZAMAN = float(os.getenv("HY_GEMINI_ZAMAN", "90"))   # Gemini için en fazla bekleme (sn)
 _cevrimdisi_kadar = 0.0                                # internet yoksa bir süre Gemini'yi hiç denememek için
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta"
@@ -230,23 +231,42 @@ def gemini_cevap(soru, kaynaklar, gecmis=()):
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048, "responseMimeType": "application/json",
                              "thinkingConfig": {"thinkingLevel": "low"}},   # acil durumda hız önemli: kısa düşünme
     }
-    try:
+    url = f"{API_URL}/models/{GEMINI_MODEL}:generateContent"
+    d = None
+    for deneme in range(3):                           # Gemini yoğunsa (503/429/500) kısa arayla tekrar dene
         try:
-            r = _istek(f"{API_URL}/models/{GEMINI_MODEL}:generateContent", govde, zaman=GEMINI_ZAMAN)
+            try:
+                r = _istek(url, govde, zaman=GEMINI_ZAMAN)
+            except urllib.error.HTTPError as e:
+                if e.code != 400 or "thinkingConfig" not in govde["generationConfig"]:
+                    raise
+                # Bu model düşünme ayarını desteklemiyorsa ayarsız tekrar dene
+                govde["generationConfig"].pop("thinkingConfig")
+                r = _istek(url, govde, zaman=GEMINI_ZAMAN)
+            parca = [p.get("text", "") for p in r["candidates"][0]["content"]["parts"] if not p.get("thought")]
+            d = json.loads("".join(parca))
+            break
         except urllib.error.HTTPError as e:
-            if e.code != 400 or "thinkingConfig" not in govde["generationConfig"]:
-                raise
-            # Bu model düşünme ayarını desteklemiyorsa ayarsız tekrar dene
-            govde["generationConfig"].pop("thinkingConfig")
-            r = _istek(f"{API_URL}/models/{GEMINI_MODEL}:generateContent", govde, zaman=GEMINI_ZAMAN)
-        parca = [p.get("text", "") for p in r["candidates"][0]["content"]["parts"] if not p.get("thought")]
-        d = json.loads("".join(parca))
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        _cevrimdisi_kadar = time.time() + 30          # internet yok: 30 sn boyunca doğrudan yerel moda geç
-        print(f"[Hayat Yanımda] Gemini'ye ulaşılamadı, yerel moda geçiliyor: {e}")
-        return None
-    except Exception as e:
-        print(f"[Hayat Yanımda] Gemini yanıtı okunamadı, yerel moda geçiliyor: {e}")
+            if e.code in (429, 500, 503, 504) and deneme < 2:
+                print(f"[Hayat Yanımda] Gemini yoğun ({e.code}), tekrar deneniyor...")
+                time.sleep(2 * (deneme + 1))
+                continue
+            print(f"[Hayat Yanımda] Gemini hata verdi ({e.code}), yerel moda geçiliyor")
+            return None
+        except (urllib.error.URLError, OSError) as e:
+            if isinstance(e, TimeoutError) or "timed out" in str(e):
+                print(f"[Hayat Yanımda] Gemini {GEMINI_ZAMAN:.0f} sn içinde cevap vermedi, yerel moda geçiliyor")
+                return None
+            _cevrimdisi_kadar = time.time() + 30      # internet yok: 30 sn boyunca doğrudan yerel moda geç
+            print(f"[Hayat Yanımda] Gemini'ye ulaşılamadı, yerel moda geçiliyor: {e}")
+            return None
+        except Exception as e:
+            if deneme < 2:                            # bozuk/boş cevap: bir kez daha sor
+                print(f"[Hayat Yanımda] Gemini yanıtı okunamadı, tekrar deneniyor: {e}")
+                continue
+            print(f"[Hayat Yanımda] Gemini yanıtı okunamadı, yerel moda geçiliyor: {e}")
+            return None
+    if d is None:
         return None
     if d.get("kapsam_disi"):
         return {"bulundu": False, "mod": "cevrimici", "yontem": "kapsam_disi", "mesaj": KAPSAM_DISI_MESAJ, "oneriler": []}

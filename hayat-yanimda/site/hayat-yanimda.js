@@ -25,12 +25,12 @@
   const DIL = () => (document.documentElement.lang === 'en' ? 'en' : 'tr');
   const ARAYUZ = {
     tr: { fabSub: 'Acil Yönlendirme', sub: 'Acil Yönlendirme & Gençlik Rehberi', ph: 'Durumunu yaz (örn. alerji, deprem)', send: 'Gönder',
-          open: 'Hayat Yanımda asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…',
+          open: 'Hayat Yanımda asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…', uzun: 'Gemini düşünüyor, birkaç saniye daha sürebilir…',
           note: 'Genel ilk yardım yönlendirmesidir, tıbbi tavsiye yerine geçmez.', maybe: 'Bunlardan biri olabilir mi?',
           gemini: 'Gemini + yerel yapay zekâ', local: 'Yerel yapay zekâ · internetsiz çalışır', server: 'Yerel sunucu · internetsiz çalışır', edge: 'Gemini · çevrimiçi', tarayici: 'Tarayıcı içi · internetsiz çalışır',
           modGemini: '✨ Gemini · kaynak: ', modGenel: '✨ Gemini · genel öneri (bilgi tabanı dışı)', modKritik: '⚠️ Hayati durum · onaylı adımlar', modYerel: '📴 Yerel yapay zekâ · internetsiz', modTarayici: '📴 Tarayıcı içi arama · sunucusuz' },
     en: { fabSub: 'Emergency guidance', sub: 'Emergency guidance & youth guide', ph: 'Describe the situation (in Turkish for now)', send: 'Send',
-          open: 'Open the Hayat Yanımda assistant', close: 'Close', msg: 'Message', typing: 'typing…',
+          open: 'Open the Hayat Yanımda assistant', close: 'Close', msg: 'Message', typing: 'typing…', uzun: 'Gemini is thinking, this may take a few more seconds…',
           note: 'General first-aid guidance; not medical advice.', maybe: 'Could it be one of these?',
           gemini: 'Gemini + local AI', local: 'Local AI · works offline', server: 'Local server · works offline', edge: 'Gemini · online', tarayici: 'In-browser · works offline',
           modGemini: '✨ Gemini · source: ', modGenel: '✨ Gemini · general advice (outside the knowledge base)', modKritik: '⚠️ Life-threatening · approved steps', modYerel: '📴 Local AI · offline', modTarayici: '📴 In-browser search · no server' }
@@ -156,11 +156,14 @@
       const onceki = [...gecmis].reverse().find(m => m.rol === 'kullanici');
       let d = null;
       if (hedef) {
+        // Gemini uzun sürerse kullanıcıya beklediğimizi söyle (yerel aramaya yalnızca Gemini yoksa geçilir)
+        const uzun = setTimeout(() => { const s = yaz.querySelector('.hy-typing'); if (s) s.textContent = A('uzun'); }, 6000);
         try {
           const r = await fetch(hedef.url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mesaj: metin, gecmis: gecmis.slice() }), signal: AbortSignal.timeout(25000) });
+            body: JSON.stringify({ mesaj: metin, gecmis: gecmis.slice() }), signal: AbortSignal.timeout(140000) });   // Gemini yavaş da olsa beklenir
           if (r.ok) d = await r.json();
         } catch (e) { d = null; }
+        clearTimeout(uzun);
       }
       if (!d) {                               // sunucu yok / cevap vermedi: tarayıcı içi arama
         const m = motor || await KB_HAZIR;
