@@ -1,6 +1,6 @@
 # Hayat Yanımda — Raspberry Pi 5 Offline Kurulum
 
-Bu klasör Pi'yi internetsiz çalışan bir "acil durum istasyonu"na çevirir:
+`saha-cihazi/` klasörü Pi'yi internetsiz çalışan bir "acil durum istasyonu"na çevirir:
 Pi kendi Wi-Fi ağını yayınlar, telefonlar bu ağa bağlanıp HayatNFC sitesini ve
 Hayat Yanımda asistanını internet olmadan kullanır.
 
@@ -10,18 +10,18 @@ Hayat Yanımda asistanını internet olmadan kullanır.
 - **Köprü Bağdaştırıcısı (Bridged):** Sanal makine evdeki Wi-Fi'den kendi IP'sini alır. Aynı ağdaki telefon da siteye girebilir. Önerilen ayar bu.
 - **NAT kullanıyorsanız:** Ağ → Gelişmiş → Port Yönlendirme ile iki kural ekleyin: `2222 → 22` (SSH) ve `8000 → 8000` (site). Siteyi bilgisayarınızda `http://localhost:8000` adresinden açarsınız.
 
-### b) Zip'i sanal makineye aktarma (Windows'tan, PowerShell)
-```powershell
-# Köprü bağdaştırıcısı:  (vm-ip'yi Ubuntu'da `hostname -I` ile öğrenin)
-scp hayat-yanimda-pi.zip kullanici@vm-ip:~
-# NAT + port yönlendirme:
-scp -P 2222 hayat-yanimda-pi.zip kullanici@127.0.0.1:~
+### b) Repoyu sanal makineye alma
+Sunucu siteyi yandaki `site/` klasöründen yayınlar; bu yüzden repoyu bütün olarak alın:
+```bash
+sudo apt install -y git
+git clone https://github.com/emirnetwork/hayatnfc.git
 ```
+İnternet yoksa repoyu GitHub'dan zip olarak indirip `scp` ile kopyalayın
+(NAT kullanıyorsanız `scp -P 2222 dosya.zip kullanici@127.0.0.1:~`), sonra `unzip` ile açın.
 
 ### c) Ubuntu'da kurulum ve çalıştırma
 ```bash
-sudo apt install -y unzip
-unzip hayat-yanimda-pi.zip && cd hayat-yanimda
+cd hayatnfc/saha-cihazi
 bash kur.sh          # bir kez, internet gerekir (~10-20 dk)
 bash calistir.sh     # sunucuyu başlatır, internet gerekmez
 ```
@@ -37,8 +37,8 @@ Telefonla bağlanacaksanız telefon ve bilgisayar aynı Wi-Fi'de olmalı. Hackat
 | Dosya | Görevi |
 |---|---|
 | `server.py` | Yerel sunucu: siteyi yayınlar ve `/api/chat` ile soruları cevaplar |
-| `site/bilgi_tabani.json` | Doğrulanmış ilk yardım cevapları (18 konu). Pi, canlı site ve Edge Function aynı dosyayı kullanır; yeni konu buraya eklenir |
-| `site/` | HayatNFC sitesi + `hayat-yanimda.js` (chatbot) + `hy-motor.js` (tarayıcı içi arama) |
+| `../site/bilgi_tabani.json` | Doğrulanmış ilk yardım cevapları (18 konu). Pi, canlı site ve Edge Function aynı dosyayı kullanır; yeni konu buraya eklenir |
+| `../site/` | HayatNFC sitesi + `hayat-yanimda.js` (chatbot) + `hy-motor.js` (tarayıcı içi arama) |
 | `test_sorular.py` | Eşleştirme kalitesini test eder |
 | `requirements.txt` | Gerekli Python paketleri |
 | `kur.sh` / `calistir.sh` | Tek komutla kurulum / sunucuyu başlatma |
@@ -54,8 +54,8 @@ Raspberry Pi OS **64-bit** önerilir.
 
 ```bash
 cd ~
-# Bu klasörü Pi'ye kopyalayın (USB veya scp ile), adı: hayat-yanimda
-cd hayat-yanimda
+git clone https://github.com/emirnetwork/hayatnfc.git   # veya repoyu USB ile kopyalayın
+cd hayatnfc/saha-cihazi
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt        # torch dahil ~10-20 dk sürebilir
@@ -92,9 +92,9 @@ After=network.target
 
 [Service]
 User=pi
-WorkingDirectory=/home/pi/hayat-yanimda
+WorkingDirectory=/home/pi/hayatnfc/saha-cihazi
 Environment=HF_HUB_OFFLINE=1
-ExecStart=/home/pi/hayat-yanimda/venv/bin/uvicorn server:app --host 0.0.0.0 --port 8000
+ExecStart=/home/pi/hayatnfc/saha-cihazi/venv/bin/uvicorn server:app --host 0.0.0.0 --port 8000
 Restart=always
 
 [Install]
@@ -112,7 +112,7 @@ sudo systemctl enable --now hayat-yanimda
 | `HY_MODEL` | `paraphrase-multilingual-MiniLM-L12-v2` | Embedding modeli |
 
 ## Bilgi tabanına konu ekleme
-`site/bilgi_tabani.json` içine aynı yapıda bir kayıt ekleyin (`etiket` alanı verirseniz konu asistanın altında hızlı düğme olarak da görünür):
+`../site/bilgi_tabani.json` içine aynı yapıda bir kayıt ekleyin (`etiket` alanı verirseniz konu asistanın altında hızlı düğme olarak da görünür):
 - `ornek_sorular`: İnsanların yazabileceği farklı cümleler. Ne kadar çeşitli olursa o kadar iyi.
 - `anahtar`: Türkçe karaktersiz kelime kökleri (ör. `bayil`, `deprem`).
 - `adimlar`: Cevap adımları.

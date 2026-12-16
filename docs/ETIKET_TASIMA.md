@@ -1,16 +1,20 @@
-# Etiketleri yeni adrese taşıma (poaqua → emirnetwork)
+# Etiketleri yeni adrese taşıma
 
-GitHub kullanıcı adı `poaqua`'dan `emirnetwork`'e değişti. Site artık
-**https://emirnetwork.github.io/hayatnfc-hackathon/** adresinde.
+Site adresi iki kez değişti:
+1. GitHub kullanıcı adı `poaqua` → `emirnetwork` oldu.
+2. Repo adı `hayatnfc-hackathon` → `hayatnfc` oldu.
+
+Site artık **https://emirnetwork.github.io/hayatnfc/** adresinde.
 
 ## Sorun
 Daha önce yazılmış her etiketin içinde şu biçimde bir bağlantı var:
 
 ```
 https://poaqua.github.io/hayatnfc-hackathon/?tag=<etiket kodu>
+https://emirnetwork.github.io/hayatnfc-hackathon/?tag=<etiket kodu>
 ```
 
-GitHub, kullanıcı adı değişince eski `*.github.io` adresini yeniye yönlendirmez; bu bağlantılar artık açılmaz.
+GitHub, kullanıcı adı veya repo adı değişince eski `*.github.io` adresini yeniye yönlendirmez; bu bağlantılar artık açılmaz.
 Ayrıca eski kullanıcı adı başkası tarafından alınabilir. Alan kişi `poaqua.github.io` üzerinde kendi sayfasını
 yayınlarsa, eski etiketleri okutanlar onun sitesine gider ve etiket kodları o siteye ulaşır.
 Bu yüzden eski etiketleri en kısa sürede aşağıdaki yöntemle yeniden yazın.
@@ -22,11 +26,11 @@ yeniden yazarsanız etiket aynı kişiye bağlı kalır. Kullanıcının yeniden
 ## 1) Eski etiketleri yeniden yazmak (önerilen)
 Android telefonda **Chrome** ile yeni siteyi açın:
 
-1. `https://emirnetwork.github.io/hayatnfc-hackathon/#nfc`
+1. `https://emirnetwork.github.io/hayatnfc/#nfc`
 2. **Eski etiketi yeni adrese taşı → Etiketi okut ve güncelle**
 3. Etiketi telefonun arkasına yaklaştırın ve sabit tutun.
 
-Site etiketteki kodu okur, aynı kodu yeni adresle etikete geri yazar. Etiket zaten yeni adresteyse dokunmaz.
+Site etiketteki kodu (hangi eski adreste olursa olsun) okur, aynı kodu yeni adresle etikete geri yazar. Etiket zaten yeni adresteyse dokunmaz.
 Bu işlem için giriş yapmak gerekmez.
 
 **Etiket kilitliyse** (salt okunur yapıldıysa) yeniden yazılamaz. O zaman yeni boş bir etikete
@@ -38,5 +42,5 @@ iPhone'da Web NFC olmadığı için yazma yapılamaz; Android bir telefon gereki
 ## 2) Bir daha yaşanmaması için
 Etiketlere GitHub kullanıcı adına bağlı bir adres yerine **kendi alan adınızı** yazın
 (ör. `https://hayatnfc.com.tr/?tag=...`). Alan adı GitHub Pages'e bağlanır; hesap adı ya da barındırma
-yeri değişse bile etiketler aynı kalır. Bunu yaptıktan sonra `hayat-yanimda/site/app.js` içindeki
+yeri değişse bile etiketler aynı kalır. Bunu yaptıktan sonra `site/app.js` içindeki
 `ETIKET_ADRESI` değerini güncelleyin.

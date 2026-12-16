@@ -712,9 +712,10 @@ profileForm.addEventListener('submit', async e => {
    Etiket kodu 22 karakterlik rastgele bir anahtardır; sağlık verisi içermez.
    ------------------------------------------------------------- */
 // Etikete yazılacak KALICI site adresi (GitHub Pages). Site adresi değişirse burayı güncelleyin.
-const ETIKET_ADRESI = 'https://emirnetwork.github.io/hayatnfc-hackathon/';
-// Önceki adres https://poaqua.github.io/hayatnfc-hackathon/ idi. O adrese yazılmış etiketler
-// NFC ekranındaki "Eski etiketi yeni adrese taşı" ile güncellenir (bkz. docs/ETIKET_TASIMA.md).
+const ETIKET_ADRESI = 'https://emirnetwork.github.io/hayatnfc/';
+// Önceki adresler: https://poaqua.github.io/hayatnfc-hackathon/ ve https://emirnetwork.github.io/hayatnfc-hackathon/
+// Bu adreslere yazılmış etiketler NFC ekranındaki "Eski etiketi yeni adrese taşı" ile güncellenir
+// (etiketteki ?tag= kodu hangi adreste olursa olsun okunur; bkz. docs/ETIKET_TASIMA.md).
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const KAYNAK_KODU = { 'NFC': 'nfc', 'BAĞLANTI': 'baglanti', 'ELLE': 'elle' };  // erişim kaydındaki "yöntem"
 let nfcAbort = null;      // tarama durdurma kontrolü

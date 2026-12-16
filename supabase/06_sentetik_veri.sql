@@ -7,7 +7,7 @@
 -- gerçek veri tutan bir projede ÇALIŞTIRMAYIN. Silmek için en alttaki bloğa bakın.
 --
 -- Test bağlantısı örneği:
---   https://emirnetwork.github.io/hayatnfc-hackathon/?tag=sentetik_etiket_01
+--   https://emirnetwork.github.io/hayatnfc/?tag=sentetik_etiket_01
 -- Bu hesaplar giriş yapamaz (şifreleri yok); yalnızca etiket okutma testi içindir.
 -- =====================================================================
 

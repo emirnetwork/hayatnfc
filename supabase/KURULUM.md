@@ -19,7 +19,7 @@ Hepsi tekrar çalıştırılabilir. Sonuç ekranında:
 - 6. dosyanın sonunda 10 sentetik kişi listelenmeli.
 
 Ekipte herkes kendi ücretsiz Supabase projesini açıp 00–06'yı sırayla çalıştırarak aynı test ortamını kurabilir.
-Sentetik bir etiketi denemek için: `https://emirnetwork.github.io/hayatnfc-hackathon/?tag=sentetik_etiket_04`
+Sentetik bir etiketi denemek için: `https://emirnetwork.github.io/hayatnfc/?tag=sentetik_etiket_04`
 
 ## Görevli ve yönetici atama
 Görevli olacak kişi önce sitede normal hesap açıp e-postasını doğrulamalı. Sonra SQL Editor'de:
@@ -37,8 +37,8 @@ on conflict (user_id) do update set role = excluded.role;
 ```
 
 ## Site adresi
-Site artık `https://emirnetwork.github.io/hayatnfc-hackathon/` adresinde yayınlanıyor. E-posta doğrulama bağlantısının bu adrese dönmesi için:
-**Authentication → URL Configuration → Redirect URLs** bölümüne bu adresi ekleyin.
+Site `https://emirnetwork.github.io/hayatnfc/` adresinde yayınlanıyor. E-posta doğrulama bağlantısının bu adrese dönmesi için
+**Authentication → URL Configuration** bölümünde **Site URL**'yi bu adres yapın ve **Redirect URLs**'e `https://emirnetwork.github.io/hayatnfc/**` ekleyin.
 
 ## Nasıl çalışır?
 1. **Kullanıcı** profilini kaydeder, sonra **Sağlık Profilim → Etiketim** bölümünden etiketini okutup ya da kodunu yazıp bağlar.
@@ -50,7 +50,7 @@ Site artık `https://emirnetwork.github.io/hayatnfc-hackathon/` adresinde yayın
 ## 4) Çevrimdışı (internetsiz) saha modu
 
 1. SQL Editor'da `03_cevrimdisi_kayit_turleri.sql` dosyasını çalıştırın. Bu dosya çevrimdışı okuma kayıtlarına izin verir ve eski `access_audit_action_check` hatasını da düzeltir.
-2. Sanal makinede (veya Pi'de) `hayat-yanimda/.env` dosyasına şunları ekleyin (örnek için `.env.ornek` dosyasına bakın):
+2. Sanal makinede (veya Pi'de) `saha-cihazi/.env` dosyasına şunları ekleyin (örnek için `.env.ornek` dosyasına bakın):
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_KEY`: service_role / secret anahtar. **Yalnızca bu cihazda durmalı. GitHub'a, app.js'e veya sohbete asla koymayın.**
    - `HY_SAHA_PIN`: en az 6 karakter.
@@ -68,7 +68,7 @@ SQL Editor'da `04_profil_ogeleri.sql` dosyasını çalıştırın (03'ten sonra)
 - Etiketi okutan herkesin, giriş yapmadan yalnızca "herkes" bilgilerini görmesini sağlar (ad ve kan grubu gösterilmez).
 - Erişim kayıtlarına okumanın nasıl yapıldığını ekler (NFC, etiket bağlantısı, elle kod, saha cihazı).
 
-Site ikonu için `hayat-yanimda/site/src/icon.png` dosyasını ekleyin.
+Site ikonu için `site/src/icon.png` dosyasını ekleyin.
 
 ## 6) Doğum tarihi ve herkese açık kimlik
 

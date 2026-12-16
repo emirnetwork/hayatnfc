@@ -37,24 +37,36 @@ Kullanıcı sorusu
 | Anlam eşleştirme | `paraphrase-multilingual-MiniLM-L12-v2` | Soruyu anlamca bilgi tabanıyla karşılaştırır (internetsiz) |
 | Yazım eşleştirme | TF-IDF (karakter n-gram) + Türkçe kelime kökleri | Yazım hatalarını ve ekleri tolere eder |
 | Çevrimiçi üretim | Gemini API + RAG | Cevabı kullanıcının durumuna göre sadeleştirir |
-| Bilgi tabanı | `site/bilgi_tabani.json` | 18 acil durum konusu, doğrulanmış adımlar. Pi, site ve Edge Function aynı dosyayı kullanır |
+| Bilgi tabanı | [`site/bilgi_tabani.json`](site/bilgi_tabani.json) | 18 acil durum konusu, doğrulanmış adımlar. Pi, site ve Edge Function aynı dosyayı kullanır |
 
 **Halüsinasyon önlemleri:** Gemini yalnızca verilen kaynaklarla cevap verir; kaynak dışı soruları reddeder; model çıktısı HTML olarak çalıştırılmaz; her cevabın altında kaynağı görünür.
 
 ## Klasör yapısı
+Ne kurmak istiyorsanız yalnızca o klasöre bakmanız yeterli:
+
+| Klasör | Ne var? | Kurulum |
+|---|---|---|
+| [`site/`](site/) | HayatNFC web sitesi ve Hayat Yanımda sohbet arayüzü. GitHub Pages'te yayınlanır; `main`'e her push'ta otomatik güncellenir | Kurulum gerekmez |
+| [`saha-cihazi/`](saha-cihazi/) | Raspberry Pi / Ubuntu sunucusu: siteyi internetsiz yayınlar, yerel yapay zekâ (RAG) ve çevrimdışı veritabanı | [`saha-cihazi/KURULUM.md`](saha-cihazi/KURULUM.md) |
+| [`supabase/`](supabase/) | Veritabanı SQL dosyaları (00–07) ve Gemini'yi çağıran Edge Function | [`supabase/KURULUM.md`](supabase/KURULUM.md) |
+| [`docs/`](docs/) | Ek rehberler (ör. eski etiketleri yeni adrese taşıma) | |
+
 ```
-hayat-yanimda/
-├── server.py            # FastAPI sunucusu: site + /api/chat
-├── site/                # HayatNFC web sitesi (GitHub Pages'te yayınlanan klasör)
-│   ├── bilgi_tabani.json  # TEK bilgi tabanı: doğrulanmış ilk yardım içerikleri
-│   ├── hayat-yanimda.js   # sohbet arayüzü
-│   └── hy-motor.js        # tarayıcı içi arama (sunucusuz yedek)
-├── kur.sh / calistir.sh # Tek komutla kurulum / başlatma
-├── test_sorular.py      # Yerel eşleştirme testi
-├── gemini_test.py       # Gemini + RAG testi
-├── .env.ornek           # Ayar şablonu (API anahtarı buraya değil .env'ye yazılır)
-└── KURULUM.md           # Ayrıntılı kurulum (Ubuntu, Raspberry Pi 5, VirtualBox)
+site/
+├── index.html, app.js, style.css   # HayatNFC sitesi
+├── bilgi_tabani.json                # TEK bilgi tabanı (site, saha cihazı ve Edge Function ortak kullanır)
+├── hayat-yanimda.js                 # sohbet arayüzü
+└── hy-motor.js                      # tarayıcı içi arama (sunucusuz yedek)
+saha-cihazi/
+├── server.py, yerel_veri.py         # FastAPI sunucusu + Supabase→SQLite yerel kopya
+├── kur.sh / calistir.sh / servis_kur.sh
+├── test_sorular.py, gemini_test.py
+└── .env.ornek                       # ayar şablonu (anahtarlar .env'ye yazılır, GitHub'a girmez)
+supabase/
+├── 00_tablolar.sql … 07_sadelestirme.sql
+└── functions/hayat-yanimda/index.ts
 ```
+Saha cihazı siteyi yandaki `site/` klasöründen yayınlar; bu yüzden cihaza repoyu bütün olarak kopyalayın.
 
 ## Canlı sitede (GitHub Pages) asistan nasıl çalışır?
 GitHub Pages yalnızca statik dosya yayınlar, Python çalıştıramaz. Bu yüzden asistan cevap kaynağını sırayla dener:
@@ -67,12 +79,13 @@ GitHub Pages yalnızca statik dosya yayınlar, Python çalıştıramaz. Bu yüzd
 
 ## Hızlı başlangıç (Ubuntu / Raspberry Pi OS)
 ```bash
-cd hayat-yanimda
+git clone https://github.com/emirnetwork/hayatnfc.git
+cd hayatnfc/saha-cihazi
 bash kur.sh                  # bir kez, internet gerekir
 cp .env.ornek .env && nano .env   # isteğe bağlı: Gemini anahtarı
 bash calistir.sh             # http://<ip>:8000/?asistan=1
 ```
-Ayrıntılar için [`hayat-yanimda/KURULUM.md`](hayat-yanimda/KURULUM.md).
+Ayrıntılar için [`saha-cihazi/KURULUM.md`](saha-cihazi/KURULUM.md).
 
 ## Test sonuçları
 - Yerel mod: 17/17 test sorusu doğru konuya eşleşti; alakasız sorular reddedildi.
