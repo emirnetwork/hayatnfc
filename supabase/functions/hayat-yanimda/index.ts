@@ -25,8 +25,9 @@ const KB_URL = Deno.env.get("HY_KB_URL") ?? "https://emirnetwork.github.io/hayat
 const IZINLI = (Deno.env.get("HY_IZINLI_KOKENLER") ??
   "https://emirnetwork.github.io,http://localhost,http://127.0.0.1").split(",").map((s) => s.trim()).filter(Boolean);
 const API = Deno.env.get("HY_GEMINI_API") ?? "https://generativelanguage.googleapis.com/v1beta";   // yalnızca test için değiştirilir
-const GEMINI_ZAMAN = 7_500;    // model başına en fazla bekleme; yoğunsa bir sonraki modele geçilir
-const TOPLAM_ZAMAN = 21_000;   // tarayıcı 25 sn bekler; toplam süre bunu aşmamalı
+// Gemini yavaş da olsa beklenir: tarayıcıdaki yerel arama YALNIZCA Gemini'ye hiç ulaşılamadığında devreye girer.
+const GEMINI_ZAMAN = 60_000;   // tek istek için en fazla bekleme
+const TOPLAM_ZAMAN = 130_000;  // Supabase istek sınırı (150 sn) ve tarayıcının beklemesi (140 sn) içinde kalır
 
 type Kayit = { id: string; baslik: string; adimlar: string[]; kritik?: boolean };
 type Gecmis = { rol: "kullanici" | "asistan"; metin: string };
@@ -95,7 +96,8 @@ async function istek(url: string, govde?: unknown, zaman = 8000) {
 }
 
 // Denenecek modeller: HY_GEMINI_MODEL verilmişse o; yoksa en yeni iki "flash" modeli ve en yeni
-// "flash-lite" modeli. Bir model yoğunsa (503/429), geç cevap verirse veya kapatılmışsa (404) sıradakine geçilir.
+// "flash-lite" modeli. Bir model yoğunsa (503/429) önce kısa arayla tekrar denenir, sonra sıradakine
+// geçilir; kapatılmış modeller (404) atlanır.
 let MODELLER: string[] = [];
 async function modeller(): Promise<string[]> {
   if (GEMINI_MODEL) return [GEMINI_MODEL];
@@ -169,25 +171,35 @@ async function geminiCevap(soru: string, gecmis: Gecmis[], kb: Kayit[]) {
   const metin = kaynaklar.map((k) => `[${k.id}] ${k.baslik}\n` + k.adimlar.map((a) => "- " + temiz(a)).join("\n")).join("\n\n");
   let r: any, model = "", hata: unknown;
   const bitis = Date.now() + TOPLAM_ZAMAN;
-  for (const m of await modeller()) {
-    const kalan = bitis - Date.now();
-    if (kalan < 3000) break;
-    const govde: Record<string, any> = {
-      systemInstruction: { parts: [{ text: SISTEM }] },
-      contents: [...gecmisIcerik(gecmis), { role: "user", parts: [{ text: `KAYNAKLAR:\n${metin}\n\nKULLANICININ SON MESAJI: ${soru}` }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } },
-    };
-    try { r = await uret(m, govde, Math.min(GEMINI_ZAMAN, kalan)); model = m; break; } catch (e: any) {
-      hata = e;
-      console.error(`[Hayat Yanımda] ${m} cevap vermedi:`, e?.kod ?? e?.name ?? e);
-      if (e?.kod && ![404, 429, 500, 503, 504].includes(e.kod)) break;   // anahtar/istek hatasında diğer modeli deneme
+  const bekle = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+  dongu: for (const m of await modeller()) {
+    for (let deneme = 0; deneme < 2; deneme++) {
+      const kalan = bitis - Date.now();
+      if (kalan < 5000) break dongu;
+      const govde: Record<string, any> = {
+        systemInstruction: { parts: [{ text: SISTEM }] },
+        contents: [...gecmisIcerik(gecmis), { role: "user", parts: [{ text: `KAYNAKLAR:\n${metin}\n\nKULLANICININ SON MESAJI: ${soru}` }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } },
+      };
+      try {
+        const cevap = await uret(m, govde, Math.min(GEMINI_ZAMAN, kalan));
+        const parca = (cevap.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? "");
+        const d = JSON.parse(parca.join(""));
+        if (!d.kapsam_disi && (!Array.isArray(d.adimlar) || !d.adimlar.length)) throw new Error("boş cevap");
+        r = d; model = m; break dongu;
+      } catch (e: any) {
+        hata = e;
+        console.error(`[Hayat Yanımda] ${m} (deneme ${deneme + 1}) cevap vermedi:`, e?.kod ?? e?.name ?? e?.message ?? e);
+        if (e?.kod === 404) continue dongu;                                  // kapatılmış model: sıradakine geç
+        if (e?.kod && ![429, 500, 503, 504].includes(e.kod)) break dongu;    // anahtar/istek hatası: deneme
+        if (e?.name === "TimeoutError") continue dongu;                       // çok uzun sürdü: sıradaki model
+        await bekle(2000 * (deneme + 1));                                     // yoğun: kısa bekleyip tekrar dene
+      }
     }
   }
   if (!r) throw hata;
-  const parca = (r.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? "");
-  const d = JSON.parse(parca.join(""));
+  const d = r;
   if (d.kapsam_disi) return { bulundu: false, mod: "cevrimici", yontem: "kapsam_disi", mesaj: KAPSAM_DISI_MESAJ, oneriler: [] };
-  if (!Array.isArray(d.adimlar) || !d.adimlar.length) return null;
   const byId = Object.fromEntries(kaynaklar.map((k) => [k.id, k]));
   const kul: string[] = (d.kullanilan_kaynaklar ?? []).filter((i: string) => byId[i]);
   const genel = !!d.kaynak_disi || !kul.length;
