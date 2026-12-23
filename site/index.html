@@ -150,7 +150,7 @@
         <li class="step">
           <span class="step-no">3</span>
           <h3 data-i18n="how.s3t">Ekip okutur</h3>
-          <p data-i18n="how.s3p">Görevli telefonu etikete yaklaştırır. Temel acil bilgiler hızla görünür; tam profil ise yalnızca yetkisi doğrulanmış görevliye açılır.</p>
+          <p data-i18n="how.s3p">Görevli telefonu etikete yaklaştırır. Etiketteki kod kişinin sitedeki kaydını açar. Kişi açık rıza verdiyse seçtiği temel bilgiler hemen görünür; tam profil ise yalnızca yetkisi doğrulanmış görevliye açılır.</p>
           <button class="text-link" data-scroll="demo"><span data-i18n="how.s3cta">Örneği gör</span> →</button>
         </li>
       </ol>
@@ -180,17 +180,17 @@
         <span class="num">04</span>
         <p class="kicker" data-i18n="demo.kicker">ÖRNEK PROFİL · CANLI DENE</p>
         <h2 id="demoTitle" data-i18n="demo.title">Şebeke olsa da olmasa da okunabilsin.</h2>
-        <p class="block-lead" data-i18n="demo.lead">Aşağıdaki profil tamamen kurgusaldır. İki katmanı değiştirerek görevlinin her durumda ne gördüğünü inceleyebilirsin.</p>
+        <p class="block-lead" data-i18n="demo.lead">Aşağıdaki profil tamamen kurgusaldır. Etikette yalnızca bir kod vardır, bilgiler çipe yazılmaz. İki katmanı değiştirerek etiketi okutan herkesin ve yetkili görevlinin ne gördüğünü inceleyebilirsin.</p>
       </div>
 
       <div class="demo">
         <!-- Katman seçici -->
         <div class="demo-tabs" role="tablist" aria-label="Erişim katmanı">
           <button class="demo-tab active" role="tab" aria-selected="true" aria-controls="layerChip" id="tabChip" data-layer="chip">
-            <strong data-i18n="demo.tab1">1. Katman · Çipten</strong><small data-i18n="demo.tab1s">Çevrimdışı, temel bilgi</small>
+            <strong data-i18n="demo.tab1">1. Katman · Herkese açık</strong><small data-i18n="demo.tab1s">Yalnızca rıza verilen bilgiler</small>
           </button>
           <button class="demo-tab" role="tab" aria-selected="false" aria-controls="layerFull" id="tabFull" data-layer="full">
-            <strong data-i18n="demo.tab2">2. Katman · Sunucudan</strong><small data-i18n="demo.tab2s">Çevrimiçi, yetkili görevli</small>
+            <strong data-i18n="demo.tab2">2. Katman · Görevli</strong><small data-i18n="demo.tab2s">Tam profil, yetkili hesapla</small>
           </button>
         </div>
 
@@ -199,18 +199,18 @@
           <div class="phone-frame">
             <div class="phone-notch" aria-hidden="true"></div>
 
-            <!-- KATMAN 1: çipten okunan sade görünüm -->
+            <!-- KATMAN 1: etiketi okutan herkesin gördüğü, rıza verilen bilgiler -->
             <div class="layer active" id="layerChip" role="tabpanel" aria-labelledby="tabChip">
-              <div class="layer-bar offline"><span>⌁ NFC</span><span data-i18n="demo.offline">çevrimdışı</span></div>
+              <div class="layer-bar offline"><span>⌁ NFC</span><span data-i18n="demo.noLogin">giriş gerekmez</span></div>
               <div class="chip-view">
                 <p class="chip-title">✚ HayatNFC · <span data-i18n="demo.emergency">ACİL</span></p>
-                <p><b>Deniz Yılmaz</b> · 2001</p>
+                <p><b>Deniz Y*****</b></p>
                 <p><span data-i18n="demo.blood">Kan grubu</span>: <b>0 Rh−</b></p>
                 <p class="crit-line"><span data-i18n="demo.allergy">Alerji</span>: <b data-i18n="demo.allergyVal">Penisilin (anafilaksi)</b></p>
                 <p><span data-i18n="demo.cond">Durum</span>: <b data-i18n="demo.condVal">Tip 1 diyabet · Astım</b></p>
                 <p><span data-i18n="demo.ice">Acil iletişim</span>: <b>+90 555 000 00 00</b></p>
               </div>
-              <p class="layer-note" data-i18n="demo.chipNote">Sade ama ilk dakikalar için yeterli. İnternet gerekmez.</p>
+              <p class="layer-note" data-i18n="demo.chipNote">Kişi rıza vermediyse burada hiçbir bilgi görünmez.</p>
             </div>
 
             <!-- KATMAN 2: yetkili görevli görünümü -->
@@ -244,13 +244,13 @@
           <!-- Yan açıklama -->
           <div class="demo-side">
             <div class="side-item" data-for="chip">
-              <h3 data-i18n="demo.s1t">Çipten okuma · ağ gerekmez</h3>
-              <p data-i18n="demo.s1p">Kişinin açık rızasıyla seçtiği en temel acil bilgiler çipe yazılır. Telefon etikete dokunduğunda internet olmadan görünür.</p>
-              <span class="status-pill roadmap" data-i18n="status.roadmap">Yol haritası</span>
+              <h3 data-i18n="demo.s1t">Herkese açık okuma · giriş gerekmez</h3>
+              <p data-i18n="demo.s1p">Etikette yalnızca bir kod bulunur, sağlık bilgisi çipe yazılmaz. Etiketi okutan kişi, yalnızca kişinin açık rızayla seçtiği bilgileri görür.</p>
+              <span class="status-pill active" data-i18n="status.active">Prototipte aktif</span>
             </div>
             <div class="side-item" data-for="full">
-              <h3 data-i18n="demo.s2t">Sunucudan okuma · yetki gerekir</h3>
-              <p data-i18n="demo.s2p">Tam profil Supabase'de saklanır. Yalnızca <code>responder</code> veya <code>admin</code> rolü olan görevli hesabı görebilir.</p>
+              <h3 data-i18n="demo.s2t">Görevli okuması · yetki gerekir</h3>
+              <p data-i18n="demo.s2p">Tam profil Supabase'de saklanır. Yalnızca <code>responder</code> veya <code>admin</code> rolü olan görevli hesabı görebilir. İnternet yokken görevli, profili saha cihazındaki kopyadan okur.</p>
               <span class="status-pill active" data-i18n="status.active">Prototipte aktif</span>
             </div>
             <p class="demo-disclaimer" data-i18n="demo.disclaimer">Bu örnekteki kişi ve bilgiler kurgusaldır, gerçek bir kişiye ait değildir.</p>
@@ -387,7 +387,7 @@
       <h2 id="faqTitle" data-i18n="faq.title">Aklına takılanlar.</h2>
     </div>
     <div class="faq">
-      <details><summary data-i18n="faq.q1">Etiketi bulan biri sağlık bilgilerimi görebilir mi?</summary><p data-i18n="faq.a1">Yalnızca adını, soyadının ilk harfini, doğum tarihini, kan grubunu ve kendi "herkes" olarak işaretlediğin bilgileri görebilir. Tam profil yalnızca yetkili görevli hesabıyla açılır.</p></details>
+      <details><summary data-i18n="faq.q1">Etiketi bulan biri sağlık bilgilerimi görebilir mi?</summary><p data-i18n="faq.a1">Sen açık rıza vermedikçe hiçbir bilgini göremez. Rıza verirsen yalnızca tek tek seçtiğin bilgileri görür; rızanı istediğin an geri alabilirsin. Tam profil yalnızca yetkili görevli hesabıyla açılır.</p></details>
       <details><summary data-i18n="faq.q2">iPhone'da çalışır mı?</summary><p data-i18n="faq.a2">Evet. Etikete yazılan bağlantı iPhone'da doğrudan Safari'de açılır. Android'de Web NFC desteği tarayıcıya göre değişir; QR kod her iki sistemde de çalışır.</p></details>
       <details><summary data-i18n="faq.q3">Bileklik pil veya şarj ister mi?</summary><p data-i18n="faq.a3">Hayır. NFC çipi pasiftir. Enerjisini okuyan telefondan alır.</p></details>
       <details><summary data-i18n="faq.q4">Bilgilerimi nasıl güncellerim?</summary><p data-i18n="faq.a4">Hesabına giriş yap, Sağlık Profilim ekranında değişikliği yapıp kaydet. Aynı kayıt güncellenir.</p></details>
@@ -494,6 +494,20 @@
       <div id="myTagPanel" class="panel tip-panel my-tag">
         <span class="tip-icon" aria-hidden="true">⌁</span><h3 data-i18n="tag.mineTitle">Etiketim</h3>
         <p id="myTagState"></p>
+        <!-- Okutulan ama henüz bağlanmamış etiket: her bağlama buradan onaylanır -->
+        <div id="pendingTag" class="pending-tag hidden" aria-live="polite">
+          <strong data-i18n="pend.title">Okuttuğun etiketi hesabına bağlayalım mı?</strong>
+          <p class="form-hint"><span data-i18n="pend.code">Etiket kodunun sonu:</span> <code id="pendingTagEnd"></code></p>
+          <div id="pendingNoProfile" class="hidden">
+            <p class="form-hint" data-i18n="pend.noProfile">Önce sağlık profilini doldur. Kaydedince buradan devam edeceksin, etiketi yeniden okutman gerekmez.</p>
+            <button class="btn btn-primary" type="button" data-view="edit" data-i18n="pend.fill">Profilimi doldur</button>
+          </div>
+          <form id="pendingTagForm">
+            <label><span data-i18n="pend.act">Aktivasyon kodu (kutudaki kartta yazar)</span><input name="aktivasyon" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"></label>
+            <button class="btn btn-primary full" type="submit" data-i18n="pend.bind">Etiketi hesabıma bağla</button>
+          </form>
+          <button id="pendingTagCancel" class="link-btn" type="button" data-i18n="pend.cancel">Vazgeç</button>
+        </div>
         <div class="my-tag-actions">
           <button id="myTagScanBtn" class="btn btn-primary" type="button" data-i18n="tag.mineScan">Etiketimi okut ve bağla</button>
           <form id="myTagForm" class="manual-tag">
@@ -518,8 +532,9 @@
     <p data-i18n="edit.lead">İstediğin kadar bilgi ekleyebilirsin. Her bilgi için bir kategori ve kimlerin görebileceğini seç.</p>
   </div>
   <form id="profileForm" class="panel form-panel edit-form">
+    <p id="editPendingNote" class="pending-tag hidden" data-i18n="pend.editNote">Okuttuğun etiketi unutmadık. Profilini kaydedince hesabına bağlayabileceksin.</p>
     <h3 class="edit-sub" data-i18n="edit.basic">Temel bilgiler</h3>
-    <p class="form-hint" data-i18n="edit.basicHint">👁 Adın, soyadının yalnızca ilk harfi (ör. Ayşe Y****), doğum tarihin ve kan grubun etiketi okutan herkese görünür. Tam soyadını yalnızca görevli görür.</p>
+    <p class="form-hint" data-i18n="edit.basicHint">🔒 Bu bilgileri yalnızca yetkili görevli görür. Herkese açmak istersen aşağıdaki "Herkese açık bilgiler" bölümünden seçebilirsin.</p>
     <label><span data-i18n="f.fullName">Ad soyad</span><input name="fullName" required maxlength="100" data-i18n-ph="f.fullNamePh" placeholder="Test Katılımcısı"></label>
     <div class="two-col">
       <label><span data-i18n="f.birthDate">Doğum tarihi</span><input name="birthDate" inputmode="numeric" maxlength="10" autocomplete="bday" data-i18n-ph="f.birthDatePh" placeholder="gg.aa.yyyy"></label>
@@ -527,11 +542,20 @@
     </div>
 
     <h3 class="edit-sub" data-i18n="edit.items">Sağlık bilgilerim</h3>
-    <p class="form-hint" data-i18n="edit.itemsHint">👁 Herkes: etiketi okutan herkes görür (giriş gerekmez). 🔒 Görevli: yalnızca yetkili görevli görür.</p>
+    <p class="form-hint" data-i18n="edit.itemsHint">👁 Herkes: aşağıda açık rıza verirsen etiketi okutan herkes görür (giriş gerekmez). 🔒 Görevli: yalnızca yetkili görevli görür.</p>
     <div id="itemList" class="item-list"></div>
     <button id="addItemBtn" class="btn btn-ghost add-item" type="button"><span aria-hidden="true">＋</span> <span data-i18n="edit.add">Bilgi ekle</span></button>
 
-    <label class="consent"><input type="checkbox" required><span data-i18n="edit.consent">Yalnızca test bilgisi kullandığımı anlıyorum.</span></label>
+    <h3 class="edit-sub" data-i18n="edit.public">Herkese açık bilgiler (isteğe bağlı)</h3>
+    <label class="consent"><input type="checkbox" name="acikRiza"><span data-i18n="edit.publicConsent">Aşağıda seçtiğim bilgilerin ve "Herkes" olarak işaretlediğim sağlık bilgilerimin, etiketimi okutan herkese giriş yapmadan gösterilmesine açık rıza veriyorum.</span></label>
+    <fieldset id="publicFields" class="public-fields" disabled>
+      <label class="consent"><input type="checkbox" name="acikAd"><span data-i18n="edit.publicName">Adım ve soyadımın ilk harfi (ör. Ayşe Y****)</span></label>
+      <label class="consent"><input type="checkbox" name="acikDogum"><span data-i18n="edit.publicBirth">Doğum tarihim</span></label>
+      <label class="consent"><input type="checkbox" name="acikKan"><span data-i18n="edit.publicBlood">Kan grubum</span></label>
+    </fieldset>
+    <p class="form-hint" data-i18n="edit.publicHint">Rıza vermek zorunlu değildir. Vermezsen etiketini okutan kişi hiçbir bilgini görmez, yetkili görevli yine tam profilini görür. Rızanı istediğin zaman bu kutuyu kaldırıp kaydederek geri alabilirsin.</p>
+
+    <label class="consent"><input id="testConsent" type="checkbox" required><span data-i18n="edit.consent">Yalnızca test bilgisi kullandığımı anlıyorum.</span></label>
     <div class="edit-actions">
       <button id="saveProfileBtn" class="btn btn-primary" type="submit"><span data-i18n="edit.save">Kaydet</span> <span aria-hidden="true">→</span></button>
       <button class="btn btn-ghost" type="button" data-view="profile" data-i18n="edit.cancel">Vazgeç</button>
@@ -594,6 +618,18 @@
       <p class="form-hint"><span data-i18n="writer.addr">Yazılacak adres:</span> <code id="tagBaseUrl"></code></p>
       <button id="writeTagBtn" class="btn btn-ghost" type="button" data-i18n="writer.btn">Boş etikete yaz</button>
       <p id="writeStatus" class="form-hint" aria-live="polite"></p>
+      <p class="form-hint" data-i18n="writer.addLead">Daha önce yazılmış ama henüz kimseye bağlanmamış bir etiketi de listeye ekleyebilirsin. Aktivasyon kartı kaybolduysa aynı işlem yeni kod üretir.</p>
+      <button id="registerTagScanBtn" class="btn btn-ghost" type="button" data-i18n="writer.addScan">Yazılmış etiketi okut ve ekle</button>
+      <form id="registerTagForm" class="manual-tag">
+        <input name="kod" required data-i18n-ph="tag.codePh" placeholder="Etiket kodu veya bağlantısı" aria-label="Etiket kodu" autocomplete="off">
+        <button class="btn btn-ghost" type="submit" data-i18n="writer.add">Listeye ekle</button>
+      </form>
+      <p id="registerStatus" class="form-hint" aria-live="polite"></p>
+      <div id="activationBox" class="pending-tag hidden" aria-live="polite">
+        <strong data-i18n="writer.actTitle">Aktivasyon kodu</strong>
+        <p id="activationCode" class="activation-code"></p>
+        <p class="form-hint" data-i18n="writer.actHint">Bu kodu bir karta yazıp kapalı kutunun içine koy. Etiketin üzerine yazma. Kod bir daha gösterilmez.</p>
+      </div>
     </details>
 
     <!-- Herkes: eski adreslere yazılmış etiketi yeni adrese taşır -->
