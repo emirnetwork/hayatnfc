@@ -1,6 +1,6 @@
 -- =====================================================================
 -- HayatNFC · Sentetik test verisi (10 kişi)
--- 00–05'ten SONRA, yalnızca TEST projesinde çalıştırın. Tekrar çalıştırmak güvenlidir.
+-- 00–05, 07, 08 ve 09'dan SONRA, yalnızca TEST projesinde çalıştırın. Tekrar çalıştırmak güvenlidir.
 --
 -- Bu kişiler gerçek değildir; isimler ve sağlık bilgileri uydurmadır.
 -- Etiket kodları bu dosyada açıkça yazılıdır (depo herkese açık), bu yüzden
@@ -43,6 +43,12 @@ select id, ad, dogum, extract(year from dogum)::int, kan from sentetik
 on conflict (id) do update
   set full_name = excluded.full_name, birth_date = excluded.birth_date,
       birth_year = excluded.birth_year, blood_type = excluded.blood_type;
+
+-- Herkese açık görünüm (08): 1–8 her alana rıza vermiş, 9 yalnızca ad ve bilgilerine, 10 hiç vermemiş.
+-- Böylece üç durum da denenebilir.
+update public.participant_profiles p
+   set acik_riza = s.no <= 9, acik_ad = s.no <= 9, acik_dogum = s.no <= 8, acik_kan = s.no <= 8
+  from sentetik s where s.id = p.id;
 
 -- Etiketler (kod → hash, 01'deki etiket_hash() ile)
 insert into public.nfc_tags (participant_id, token_hash, is_active)

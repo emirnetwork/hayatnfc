@@ -10,15 +10,20 @@ Supabase panelinde **SQL Editor → New query** açın. Dosyaları sırayla yap�
 | 3 | `03_cevrimdisi_kayit_turleri.sql` | Saha cihazının çevrimdışı okuma kayıtlarına izin verir (bkz. bölüm 4) |
 | 4 | `04_profil_ogeleri.sql` | Kategorili bilgiler, görünürlük ve erişim yöntemi (bkz. bölüm 5) |
 | 5 | `05_dogum_tarihi_ve_acik_kimlik.sql` | Doğum tarihi ve maskeli herkese açık kimlik (bkz. bölüm 6) |
-| 6 | `06_sentetik_veri.sql` | **Yalnızca test projesinde:** 10 kişilik uydurma veri ve `sentetik_etiket_01` … `10` etiketleri |
+| 6 | `07_sadelestirme.sql` | Kullanılmayan eski tabloları ve yinelenen politikaları siler, izinleri daraltır |
+| 7 | `08_acik_riza.sql` | Herkese açık bilgileri isteğe bağlı ve açık rızaya bağlı yapar (bkz. bölüm 6) |
+| 8 | `09_etiket_listesi.sql` | Yalnızca sizin ürettiğiniz etiketlerin, aktivasyon koduyla bağlanmasını sağlar (bkz. bölüm 8) |
+| 9 | `06_sentetik_veri.sql` | **Yalnızca test projesinde:** 10 kişilik uydurma veri ve `sentetik_etiket_01` … `10` etiketleri |
 
-Hepsi tekrar çalıştırılabilir. Sonuç ekranında:
+Hepsi tekrar çalıştırılabilir; yalnızca 04 veya 05'i yeniden çalıştırırsanız ardından 08'i, 01'i yeniden çalıştırırsanız ardından 09'u da yeniden çalıştırın. Sonuç ekranında:
 - 0. dosyanın sonunda 4 tablo adı listelenmeli.
 - 1. dosyanın sonunda 7 fonksiyon adı listelenmeli.
 - 2. dosyanın sonunda yalnızca `hayatnfc_kendi_profilini_...` politikaları kalmalı.
-- 6. dosyanın sonunda 10 sentetik kişi listelenmeli.
+- `08_acik_riza.sql` sonunda `acik` ile başlayan 5 sütun listelenmeli.
+- `09_etiket_listesi.sql` sonunda 2 fonksiyon listelenmeli.
+- `06_sentetik_veri.sql` sonunda 10 sentetik kişi listelenmeli.
 
-Ekipte herkes kendi ücretsiz Supabase projesini açıp 00–06'yı sırayla çalıştırarak aynı test ortamını kurabilir.
+Ekipte herkes kendi ücretsiz Supabase projesini açıp bu dosyaları tablodaki sırayla çalıştırarak aynı test ortamını kurabilir.
 Sentetik bir etiketi denemek için: `https://emirnetwork.github.io/hayatnfc/?tag=sentetik_etiket_04`
 
 ## Görevli ve yönetici atama
@@ -41,7 +46,7 @@ Site `https://emirnetwork.github.io/hayatnfc/` adresinde yayınlanıyor. E-posta
 **Authentication → URL Configuration** bölümünde **Site URL**'yi bu adres yapın ve **Redirect URLs**'e `https://emirnetwork.github.io/hayatnfc/**` ekleyin.
 
 ## Nasıl çalışır?
-1. **Kullanıcı** profilini kaydeder, sonra **Sağlık Profilim → Etiketim** bölümünden etiketini okutup ya da kodunu yazıp bağlar.
+1. **Kullanıcı** profilini kaydeder, sonra **Sağlık Profilim → Etiketim** bölümünden etiketini okutup ya da kodunu yazıp, kutudaki aktivasyon koduyla bağlar. Yeni etiketi önce okutup sonra hesap açan kişide site etiketi 24 saat hatırlar.
 2. **Görevli** giriş yapıp etiketi okutur ve yalnızca o kişinin acil profilini görür. Toplu profil listesi yoktur.
 3. Her okuma, bağlama ve iptal `access_audit` tablosuna yazılır; kayıtları yalnızca **yönetici** görür.
 4. Veritabanında etiket kodunun kendisi değil, SHA-256 hash'i saklanır.
@@ -72,10 +77,30 @@ Site ikonu için `site/src/icon.png` dosyasını ekleyin.
 
 ## 6) Doğum tarihi ve herkese açık kimlik
 
-SQL Editor'da `05_dogum_tarihi_ve_acik_kimlik.sql` dosyasını çalıştırın (04'ten sonra). Etiketi okutan herkes artık
-ad + soyadın ilk harfi (ör. "Ayşe Y****"), doğum tarihi ve kan grubunu görür. Tam soyad yalnızca görevliye gider;
-maskeleme veritabanında yapılır.
+SQL Editor'da `05_dogum_tarihi_ve_acik_kimlik.sql` dosyasını çalıştırın (04'ten sonra), ardından `08_acik_riza.sql` dosyasını.
+
+Kişi açık rıza vermedikçe etiketi okutan, görevli olmayan biri hiçbir bilgi görmez. **Profili düzenle → Herkese açık bilgiler**
+bölümünde rıza verirse ad + soyadın ilk harfi (ör. "Ayşe Y****"), doğum tarihi ve kan grubunu ayrı ayrı seçer;
+"herkes" işaretli sağlık bilgileri de ancak rıza varsa görünür. Kontrol ve maskeleme veritabanında yapılır.
+Görevli okuması bundan etkilenmez.
+
+**Canlıya alma sırası:** önce `08_acik_riza.sql`, sonra yeni site dosyaları. 08 çalışınca mevcut kullanıcılar dahil
+herkesin herkese açık görünümü kapanır; isteyen kişi profilini düzenleyip yeniden açar.
 
 ## 7) Hayat Yanımda asistanı
 Asistan artık Supabase kullanmaz; cevaplar tarayıcıda veya saha cihazında bulunur. Eski `hayat-yanimda` fonksiyonu
 ve `GEMINI_API_KEY` sırrı yüklüyse yeni site yayına alındıktan sonra Dashboard'dan silin ve anahtarı Google tarafında iptal edin.
+
+## 8) Etiket üretme ve aktivasyon kodu
+
+SQL Editor'da `09_etiket_listesi.sql` dosyasını çalıştırın (08'den sonra), ardından yeni site dosyalarını yayınlayın.
+
+1. Yönetici **Etiket oku → Yeni etiket hazırla → Boş etikete yaz** der. Etiket listeye eklenir ve ekranda bir
+   aktivasyon kodu çıkar (ör. `K7M4-9QXP`). Kod bir daha gösterilmez; veritabanında yalnızca hash'i durur.
+2. Kod bir karta yazılıp kapalı kutunun içine konur. Etiketin üzerine yazılmaz.
+3. Alıcı etiketi okutur, hesabını açar ve bu kodla bağlar. 5 yanlış denemede etiket 15 dakika kilitlenir.
+
+- Zaten bir hesaba bağlı etiketler için bir şey yapmak gerekmez.
+- Yazılmış ama bağlanmamış etiketleri yönetici aynı bölümdeki **Yazılmış etiketi okut ve ekle** ile listeye ekler.
+- Aktivasyon kartı kaybolursa aynı işlem yeni bir kod üretir, eskisi geçersiz olur.
+- Kişi başka bir etikete geçerse eski etiketi yeniden bağlamak için yine aktivasyon kodu gerekir.

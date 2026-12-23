@@ -9,6 +9,7 @@
 --   * Görevli etiketi okutur, yalnızca O kişinin profilini görür → etiket_oku()
 --     Her okuma access_audit tablosuna yazılır.
 --   * Tablolara doğrudan değil, yalnızca bu fonksiyonlar üzerinden erişilir.
+-- DİKKAT: 09_etiket_listesi.sql daha önce çalıştırıldıysa, bu dosyadan sonra onu YENİDEN çalıştırın.
 -- =====================================================================
 
 -- Yardımcı: etiket kodunun hash'i (PostgreSQL'in yerleşik sha256 fonksiyonu)

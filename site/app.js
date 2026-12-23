@@ -165,26 +165,26 @@ const EN = {
   'how.kicker':'HOW IT WORKS','how.title':'Three steps from sign-up to response.',
   'how.s1t':'Create your profile','how.s1p':'Open an account with email, verify it and fill in your health profile on a separate screen. Your data is tied only to your own account.','how.s1cta':'Create account',
   'how.s2t':'Carry it every day','how.s2p':'Wristband, card or key tag. A passive NFC chip needs no battery and never runs out. The QR code works on any phone as a backup.',
-  'how.s3t':'Responders scan','how.s3p':'The responder holds a phone to the tag. Basic emergency info appears fast; the full profile opens only for a verified responder.','how.s3cta':'See the example',
+  'how.s3t':'Responders scan','how.s3p':'The responder holds a phone to the tag. The code on the tag opens the person’s record on the site. If the person gave consent, the basic details they chose appear right away; the full profile opens only for a verified responder.','how.s3cta':'See the example',
   'carry.kicker':'HOW TO CARRY','carry.title':'One chip, several ways to carry it.','carry.lead':'Every option has the same NFC chip and QR code. Each person picks what fits their daily life.',
   'carry.c1t':'Wristband','carry.c1p':'Waterproof silicone; in the shower, at sport, while sleeping.',
   'carry.c2t':'Wallet card','carry.c2p':'Credit-card size, next to your ID.',
   'carry.c3t':'Key tag','carry.c3p':'The one thing you never leave home without.',
   'carry.c4t':'Sticker','carry.c4p':'On a school bag, helmet or wheelchair.',
   'demo.kicker':'SAMPLE PROFILE · TRY IT','demo.title':'Readable with or without a network.',
-  'demo.lead':'The profile below is entirely fictional. Switch between the two layers to see what a responder sees in each case.',
-  'demo.tab1':'Layer 1 · From the chip','demo.tab1s':'Offline, basic info','demo.tab2':'Layer 2 · From the server','demo.tab2s':'Online, authorised responder',
-  'demo.offline':'offline','demo.online':'online','demo.secure':'encrypted connection','demo.emergency':'EMERGENCY',
+  'demo.lead':'The profile below is entirely fictional. The tag holds only a code; no details are written to the chip. Switch between the two layers to see what anyone who scans the tag sees, and what an authorised responder sees.',
+  'demo.tab1':'Layer 1 · Public','demo.tab1s':'Only details with consent','demo.tab2':'Layer 2 · Responder','demo.tab2s':'Full profile, authorised account',
+  'demo.noLogin':'no sign-in','demo.online':'online','demo.secure':'encrypted connection','demo.emergency':'EMERGENCY',
   'demo.blood':'Blood type','demo.allergy':'Allergy','demo.allergyVal':'Penicillin (anaphylaxis)','demo.cond':'Condition','demo.condVal':'Type 1 diabetes · Asthma',
-  'demo.ice':'Emergency contact','demo.chipNote':'Plain, but enough for the first minutes. No internet needed.',
+  'demo.ice':'Emergency contact','demo.chipNote':'If the person has not given consent, nothing is shown here.',
   'demo.emergencyProfile':'EMERGENCY PROFILE','demo.authorized':'Authorised access','demo.age':'Age','demo.sex':'Sex',
   'demo.allergies':'ALLERGIES','demo.conditions':'CHRONIC CONDITIONS','demo.meds':'REGULAR MEDICATION','demo.medsVal':'Insulin (basal + bolus) · Salbutamol inhaler',
   'demo.contacts':'EMERGENCY CONTACT','demo.mother':'mother','demo.audit':'This view is written to the access log (audit log).',
   'demo.locked':'The full profile opens only for a verified responder.','demo.unlock':'Verify as responder (demo)',
-  'demo.s1t':'Read from the chip · no network','demo.s1p':'The most basic emergency details, chosen with the person’s explicit consent, are written to the chip and appear without internet when a phone taps the tag.',
-  'demo.s2t':'Read from the server · authorisation required','demo.s2p':'The full profile is stored in Supabase. Only a responder account with the responder or admin role can see it.',
+  'demo.s1t':'Public read · no sign-in','demo.s1p':'The tag holds only a code; no health data is written to the chip. Whoever scans it sees only the details the person chose with explicit consent.',
+  'demo.s2t':'Responder read · authorisation required','demo.s2p':'The full profile is stored in Supabase. Only a responder account with the responder or admin role can see it. Without internet, responders read it from the copy on the field device.',
   'demo.disclaimer':'The person and data in this example are fictional and do not belong to a real person.',
-  'status.roadmap':'Roadmap','status.active':'Live in prototype',
+  'status.active':'Live in prototype',
   'trust.kicker':'TRUST & PRIVACY','trust.title':'The right information, only to the right person.',
   'trust.lead':'Health data is among the most sensitive kinds of data. HayatNFC puts privacy at the centre of the design, alongside speed.',
   'trust.cmpA':'Health note on a phone','trust.a1':'Can be stuck behind the lock screen','trust.a2':'Unreachable if the battery dies','trust.a3':'No record of who looked',
@@ -202,7 +202,7 @@ const EN = {
   'roles.r2tag':'RESPONDER','roles.r2t':'Reads in an emergency','roles.r2a':'Is authorised by an administrator','roles.r2b':'Scans the tag and sees the profile','roles.r2c':'Views are logged','roles.r2cta':'Responder panel',
   'roles.r3tag':'INSTITUTION / ADMIN','roles.r3t':'Controls authorisation','roles.r3a':'Assigns and removes responder roles','roles.r3b':'Reviews access logs','roles.r3c':'Scales with schools, municipalities and AFAD',
   'faq.kicker':'FAQ','faq.title':'Common questions.',
-  'faq.q1':'Can someone who finds my tag see my health data?','faq.a1':'They can see only your first name, the first letter of your surname, your date of birth, your blood type and the items you marked as “everyone”. The full profile opens only with an authorised responder account.',
+  'faq.q1':'Can someone who finds my tag see my health data?','faq.a1':'Not unless you give explicit consent. If you do, they see only the items you chose one by one, and you can withdraw consent at any time. The full profile opens only with an authorised responder account.',
   'faq.q2':'Does it work on iPhone?','faq.a2':'Yes. The link written to the tag opens directly in Safari on iPhone. Web NFC support on Android depends on the browser; the QR code works on both.',
   'faq.q3':'Does the wristband need a battery or charging?','faq.a3':'No. The NFC chip is passive and takes its power from the reading phone.',
   'faq.q4':'How do I update my information?','faq.a4':'Sign in, make the change on the My health profile screen and save. The same record is updated.',
@@ -232,8 +232,12 @@ Object.assign(EN, {
   'audit.time':'Time','audit.action':'Action','audit.method':'Method','audit.staff':'Read by','audit.person':'Person',
   'tag.mineTitle':'My tag','tag.mineScan':'Scan and link my tag','tag.codePh':'Tag code or link','tag.bind':'Link','tag.cancel':'Cancel my tag (lost)',
   'edit.kicker':'PERSONAL AREA','edit.title':'Edit profile','edit.lead':'Add as much information as you like. For each item, choose a category and who can see it.',
-  'edit.basic':'Basic information','edit.basicHint':'👁 Your first name, the first letter of your surname (e.g. Ayşe Y****), your date of birth and blood type are visible to anyone who scans the tag. Only responders see your full surname.','edit.items':'My health information',
-  'edit.itemsHint':'👁 Everyone: anyone who scans the tag sees it (no sign-in). 🔒 Responder: only authorised responders see it.',
+  'edit.basic':'Basic information','edit.basicHint':'🔒 Only authorised responders see this information. To make any of it public, choose it under “Public information” below.','edit.items':'My health information',
+  'edit.itemsHint':'👁 Everyone: if you consent below, anyone who scans the tag sees it (no sign-in). 🔒 Responder: only authorised responders see it.',
+  'edit.public':'Public information (optional)',
+  'edit.publicConsent':'I give my explicit consent for the details I select below, and the health information I marked “Everyone”, to be shown without sign-in to anyone who scans my tag.',
+  'edit.publicName':'My first name and the first letter of my surname (e.g. Ayşe Y****)','edit.publicBirth':'My date of birth','edit.publicBlood':'My blood type',
+  'edit.publicHint':'Consent is not required. Without it, someone who scans your tag sees nothing about you, while authorised responders still see your full profile. You can withdraw it at any time by clearing this box and saving.',
   'edit.add':'Add information','edit.consent':'I understand that I am using test data only.','edit.save':'Save','edit.cancel':'Cancel',
   'nfc.kicker':'NFC READER','nfc.title':'Scan the tag',
   'nfc.lead':'On Android, press “Start NFC reading” in Chrome. On iPhone, just hold the tag near the top of the phone; the link on the tag opens this page in Safari.',
@@ -243,6 +247,13 @@ Object.assign(EN, {
   'saha.pin':'Field PIN','saha.sync':'Sync now',
   'writer.title':'Prepare a new tag (admin)','writer.lead':'Writes a random tag code and this site’s link to a blank NFC tag. The tag holds no health data. Android + Chrome only.',
   'writer.addr':'Address to write:','writer.btn':'Write to blank tag',
+  'writer.addLead':'You can also add a tag that was written earlier but is not linked to anyone yet. If the activation card is lost, the same step creates a new code.',
+  'writer.addScan':'Scan and add a written tag','writer.add':'Add to list','writer.actTitle':'Activation code',
+  'writer.actHint':'Write this code on a card and put it inside the closed box. Do not write it on the tag. The code is not shown again.',
+  'pend.title':'Link the tag you scanned to your account?','pend.code':'Tag code ends with:',
+  'pend.noProfile':'Fill in your health profile first. You will continue here after saving; no need to scan the tag again.','pend.fill':'Fill in my profile',
+  'pend.act':'Activation code (on the card in the box)','pend.bind':'Link tag to my account','pend.cancel':'Not now',
+  'pend.editNote':'We remembered the tag you scanned. You can link it to your account after saving your profile.',
   'migrate.title':'Move an old tag to the new address','migrate.lead':'The code on the tag stays the same; only the link is updated to the new site address. The tag stays linked to its owner. Android + Chrome only.',
   'migrate.btn':'Scan and update tag'
 });
@@ -262,8 +273,9 @@ const MSG = {
   'logout.done':['Oturum kapatıldı.','Signed out.'],
   'acc.noProfile':['Henüz sağlık profilin yok. Düzenle sayfasından oluşturabilirsin.','You have no health profile yet. Create one on the edit page.'],
   'acc.create':['Profilimi oluştur','Create my profile'],
-  'acc.staffNote':['Görevli etiketini okuttuğunda bunları görür. 👁 işaretliler herkese açıktır.','A responder who scans your tag sees all of this. Items marked 👁 are public.'],
-  'acc.publicNote':['Etiketini bulan ve giriş yapmamış biri yalnızca bunları görür. Soyadının yalnızca ilk harfi gösterilir.','Someone who finds your tag without signing in sees only this. Only the first letter of your surname is shown.'],
+  'acc.staffNote':['Görevli etiketini okuttuğunda bunları görür. 👁 işaretliler yalnızca açık rıza verdiysen herkese görünür.','A responder who scans your tag sees all of this. Items marked 👁 are public only if you gave consent.'],
+  'acc.publicNote':['Açık rızanla, etiketini bulan ve giriş yapmamış biri yalnızca bunları görür. Değiştirmek için "Profili düzenle"yi aç.','With your consent, someone who finds your tag without signing in sees only this. Open “Edit profile” to change it.'],
+  'acc.publicOff':['Açık rıza vermediğin için etiketini bulan biri hiçbir bilgini görmez. İstersen "Profili düzenle" sayfasından seçebilirsin.','You have not given consent, so someone who finds your tag sees nothing about you. You can choose what to share on the “Edit profile” page.'],
   'acc.loadFail':['Profil yüklenemedi: {e}','Could not load profile: {e}'],
   'acc.oldSchema':['Bilgi listesi tablosu henüz kurulmamış (supabase/04 SQL). Eski alanlar gösteriliyor.','The information list table is not set up yet (supabase/04 SQL). Showing the old fields.'],
   'card.birth':['Doğum yılı','Birth year'], 'card.birthDate':['Doğum tarihi','Date of birth'], 'rozet.public':['HERKESE AÇIK','PUBLIC'],
@@ -281,6 +293,8 @@ const MSG = {
   'edit.saving':['Kaydediliyor…','Saving…'],
   'edit.saved':['Kaydedildi. Hesabım sayfasına dönülüyor…','Saved. Returning to My account…'],
   'edit.fail':['Kaydedilemedi: {e}','Could not save: {e}'],
+  'acc.needSql08':['Veritabanında 08 SQL dosyası çalıştırılmamış: adın, doğum tarihin ve kan grubun hâlâ herkese açık olabilir.','The 08 SQL file has not been run in the database: your name, date of birth and blood type may still be public.'],
+  'edit.needSql08':['Açık rıza seçimi kaydedilemedi: veritabanında 08 SQL dosyası çalıştırılmamış.','Could not save your consent choice: the 08 SQL file has not been run in the database.'],
   'edit.needSql':['Bilgi listesi kaydedilemedi: veritabanında 04 SQL dosyası çalıştırılmamış.','Could not save the information list: the 04 SQL file has not been run in the database.'],
   'kat.alerji':['Alerji','Allergy'], 'kat.ilac':['Düzenli ilaç','Regular medication'], 'kat.kronik':['Kronik rahatsızlık','Chronic condition'],
   'kat.iletisim':['Acil iletişim','Emergency contact'], 'kat.cihaz':['Tıbbi cihaz / implant','Medical device / implant'],
@@ -299,6 +313,15 @@ const MSG = {
   'tag.active':['Profiline bağlı aktif bir etiketin var ({d}). Yeni etiket bağlarsan eskisi geçersiz olur.','You have an active tag linked to your profile ({d}). Linking a new tag replaces it.'],
   'tag.cancelled':['Etiketin iptal edilmiş. Yeni bir etiket bağlayabilirsin.','Your tag was cancelled. You can link a new one.'],
   'tag.noneYet':['Henüz bağlı bir etiketin yok. Etiketini okutarak veya kodunu yazarak bağla.','No tag linked yet. Scan your tag or type its code to link it.'],
+  'act.need':['Bu etiketi ilk kez bağlıyorsun. Kutudan çıkan karttaki aktivasyon kodunu yaz.','You are linking this tag for the first time. Enter the activation code from the card in the box.'],
+  'act.wrong':['Aktivasyon kodu yanlış. Kalan deneme: {n}','Wrong activation code. Attempts left: {n}'],
+  'act.wrongLocked':['Aktivasyon kodu yanlış. Çok fazla deneme yapıldığı için bu etiket 15 dakika kilitlendi.','Wrong activation code. Too many attempts; this tag is locked for 15 minutes.'],
+  'act.locked':['Çok fazla yanlış deneme yapıldı. {d} dakika sonra yeniden dene.','Too many wrong attempts. Try again in {d} minutes.'],
+  'act.unknown':['Bu etiket HayatNFC etiket listesinde yok, bu yüzden bağlanamaz. Etiketi aldığın yere başvur.','This tag is not on the HayatNFC tag list, so it cannot be linked. Contact whoever you got it from.'],
+  'act.needSql09':['Etiket listesi henüz kurulmamış: veritabanında 09 SQL dosyası çalıştırılmamış.','The tag list is not set up yet: the 09 SQL file has not been run in the database.'],
+  'reg.done':['Etiket listeye eklendi. Etiket kodu: {k}','Tag added to the list. Tag code: {k}'],
+  'reg.fail':['Etiket listeye eklenemedi: {e}','Could not add the tag to the list: {e}'],
+  'pend.login':['Etiketini hesabına bağlamak için giriş yap.','Sign in to link the tag to your account.'],
   'tag.invalid':['Bu bir HayatNFC etiket kodu veya bağlantısı değil.','This is not a HayatNFC tag code or link.'],
   'tag.linked':['Etiket profiline bağlandı. Artık okutulduğunda bilgilerin görünecek.','Tag linked to your profile. Your information will now appear when it is scanned.'],
   'tag.linkFail':['Bağlanamadı: {e}','Could not link: {e}'],
@@ -312,6 +335,7 @@ const MSG = {
   'm.searching':['Etiket kodu geçerli. Veritabanında aranıyor…','Valid tag code. Searching the database…'],
   'm.notFormat':['Bu etiket HayatNFC biçiminde değil.','This tag is not in HayatNFC format.'],
   'm.notFound':['Bu etiket hiçbir aktif profile bağlı değil (yeni, iptal edilmiş veya hiç bağlanmamış).','This tag is not linked to any active profile (new, cancelled or never linked).'],
+  'm.newTag':['Bu etiket şu anda bir hesaba bağlı değil (yeni veya iptal edilmiş olabilir). Seninse hesabına kaydedebilirsin.','This tag is not linked to an account right now (it may be new or cancelled). If it is yours, you can register it.'],
   'm.staffFound':['Profil bulundu.','Profile found.'],
   'm.staffNote':['Bu görüntüleme {u} adına erişim kaydına yazıldı · {d}','This view was written to the access log for {u} · {d}'],
   'm.publicFound':['Herkese açık acil bilgiler gösteriliyor. Tam profil yalnızca yetkili görevliye açılır.','Showing public emergency information. The full profile opens only for an authorised responder.'],
@@ -328,6 +352,8 @@ const MSG = {
   'm.offlineRead':['Yerel okuma yapılamadı.','Local read failed.'],
   'btn.staffLogin':['Görevli girişi (tam profil)','Responder sign-in (full profile)'],
   'btn.mine':['Bu benim etiketim, giriş yap','This is my tag, sign in'],
+  'btn.newAccount':['Bu benim, hesap oluştur','It is mine, create an account'],
+  'btn.haveAccount':['Hesabım var, giriş yap','I have an account, sign in'],
   'btn.bind':['Bu etiketi profilime bağla','Link this tag to my profile'],
   'btn.offlineOpen':['Yerel kopyadan aç','Open from local copy'],
   'rozet.offline':['ÇEVRİMDIŞI','OFFLINE'],
@@ -352,7 +378,8 @@ const MSG = {
   'nfc.serialNone':['Okunamadı (iPhone veya elle giriş)','Not available (iPhone or manual entry)'],
   'nfc.codeNone':['Bulunamadı','Not found'],
   'w.hold':['Boş etiketi telefonun arkasına yaklaştır ve yazma bitene kadar sabit tut…','Hold the blank tag to the back of the phone until writing finishes…'],
-  'w.done':['Etikete yazıldı. Etiket kodu: {k}. Sahibi "Hesabım > Etiketim" bölümünden kendi profiline bağlayabilir.','Tag written. Code: {k}. The owner can link it under “My account > My tag”.'],
+  'w.done':['Etikete yazıldı ve listeye eklendi. Etiket kodu: {k}. Aktivasyon kodu aşağıda; sahibi etiketi bu kodla kendi hesabına bağlar.','Tag written and added to the list. Code: {k}. The activation code is below; the owner uses it to link the tag to their account.'],
+  'w.noList':['Etikete yazıldı ama listeye eklenemedi: {e} Aşağıdan etiketi okutup yeniden ekle; eklenmeden kimse bağlayamaz.','Tag written, but it could not be added to the list: {e} Scan and add it below; no one can link it until then.'],
   'w.timeout':['Süre doldu: 30 saniye içinde etiket algılanmadı. Tekrar dene.','Timed out: no tag detected in 30 seconds. Try again.'],
   'w.denied':['Yazma izni verilmedi veya etiket kilitli (salt okunur) olabilir.','Write permission denied, or the tag may be locked (read-only).'],
   'w.fail':['Etikete yazılamadı: {e}','Could not write the tag: {e}'],
@@ -461,7 +488,10 @@ signupForm.addEventListener('submit', async e => {
   const email = String(f.get('email') || '').trim(), password = String(f.get('password') || '');
   try {
     if (password.length < 8) throw new Error(t('signup.short'));
-    const { data, error } = await requireClient().auth.signUp({ email, password, options: { emailRedirectTo: SITE_URL } });
+    // Doğrulama bağlantısı başka tarayıcıda açılsa da okutulan etiket kaybolmasın
+    const bekleyen = bekleyenEtiket();
+    const donus = SITE_URL + (bekleyen ? '?kaydet=' + bekleyen : '');
+    const { data, error } = await requireClient().auth.signUp({ email, password, options: { emailRedirectTo: donus } });
     if (error) throw error;
     if (data.session) { await oturumuYenile(); say(signupStatus, 'signup.done'); showView('edit'); }
     else say(signupStatus, 'signup.verify');
@@ -482,7 +512,8 @@ loginForm.addEventListener('submit', async e => {
     await oturumuYenile();
     say(loginStatus, 'login.ok'); loginForm.reset();
     const bekleyen = sessionStorage.getItem('bekleyenEtiket');
-    if (bekleyen) { sessionStorage.removeItem('bekleyenEtiket'); showView('nfc'); etiketiAc(bekleyen, 'BAĞLANTI'); }
+    sessionStorage.removeItem('bekleyenEtiket');
+    if (bekleyen && !bekleyenEtiket()) { showView('nfc'); etiketiAc(bekleyen, 'BAĞLANTI'); }
     else showView('profile');
   } catch (err) { say(loginStatus, 'login.fail', { e: err.message }, true); }
   finally { btn.disabled = false; }
@@ -490,6 +521,7 @@ loginForm.addEventListener('submit', async e => {
 
 $('#profileLogoutBtn').addEventListener('click', async () => {
   if (supabaseClient) await supabaseClient.auth.signOut();
+  bekleyeniSil();
   PROFILIM = null; await oturumuYenile();
   authModu('login'); say(loginStatus, 'logout.done'); showView('register');
 });
@@ -521,18 +553,30 @@ function tarihOku(metin) {
   return `${y}-${String(a).padStart(2, '0')}-${String(g).padStart(2, '0')}`;
 }
 
-/** Profil kartı HTML'i. profil yoksa (herkese açık görünüm) ad/kan grubu gösterilmez. */
+/** Veritabanındaki etiket_herkese_acik ile aynı kural: rıza yoksa hiçbir şey, varsa yalnızca seçilenler. */
+function acikGorunum(p, ogeler) {
+  if (!p.acik_riza) return { profil: null, ogeler: [] };
+  const profil = {};
+  if (p.acik_ad) profil.full_name = maskeliAd(p.full_name);
+  if (p.acik_dogum) { profil.birth_date = p.birth_date; profil.birth_year = p.birth_date ? null : p.birth_year; }
+  if (p.acik_kan) profil.blood_type = p.blood_type;
+  return { profil: Object.keys(profil).length ? profil : null, ogeler: ogeler.filter(o => o.gorunurluk === 'herkes') };
+}
+
+/** Profil kartı HTML'i. Herkese açık görünümde yalnızca cevapta bulunan alanlar çizilir. */
 function profilKartiHTML({ profil, ogeler = [] }, { not = '', rozet = '', gorunurlukRozeti = false, herkes = false } = {}) {
-  const bas = profil
-    ? `<h4>${esc(profil.full_name)}<span class="blood">${esc(profil.blood_type && profil.blood_type !== 'Bilinmiyor' ? profil.blood_type : t('card.bloodUnknown'))}</span></h4>
-       <p class="card-meta">${profil.birth_date
+  const alanVar = alan => !!profil && (!herkes || alan in profil);
+  const kan = alanVar('blood_type')
+    ? `<span class="blood">${esc(profil.blood_type && profil.blood_type !== 'Bilinmiyor' ? profil.blood_type : t('card.bloodUnknown'))}</span>` : '';
+  const dogum = alanVar('birth_date')
+    ? `<p class="card-meta">${profil.birth_date
           ? `${esc(t('card.birthDate'))}: ${esc(tarihGoster(profil.birth_date))}`
-          : `${esc(t('card.birth'))}: ${esc(profil.birth_year ?? t('card.none'))}`}</p>`
-    : `<h4>${esc(t('card.publicTitle'))}</h4>`;
+          : `${esc(t('card.birth'))}: ${esc(profil.birth_year ?? t('card.none'))}`}</p>` : '';
+  const bas = `<h4>${esc(alanVar('full_name') ? profil.full_name : t('card.publicTitle'))}${kan}</h4>${dogum}`;
   const liste = ogeler.length
     ? `<ul class="item-view">${ogeler.map(o => `<li class="kat-${esc(o.kategori)}"><small>${esc(katAdi(o))}${gorunurlukRozeti
         ? ` <span class="vis vis-${o.gorunurluk === 'herkes' ? 'herkes' : 'gorevli'}">${o.gorunurluk === 'herkes' ? '👁 ' + esc(t('vis.public')) : '🔒 ' + esc(t('vis.staff'))}</span>` : ''}</small><span>${esc(o.deger)}</span></li>`).join('')}</ul>`
-    : `<p class="form-hint">${esc(t(profil && !herkes ? 'card.noItems' : 'card.noPublic'))}</p>`;
+    : (herkes && profil) ? '' : `<p class="form-hint">${esc(t(profil ? 'card.noItems' : 'card.noPublic'))}</p>`;
   return `${rozet ? `<span class="tag yerel-rozet">${esc(rozet)}</span>` : ''}${bas}${liste}${not ? `<p class="audit-note">${esc(not)}</p>` : ''}`;
 }
 
@@ -542,11 +586,8 @@ let GORUNUM = 'gorevli';      // Hesabım'daki önizleme: gorevli | herkes
 const profileStatus = $('#profileStatus');
 
 async function profilimiGetir() {
-  const alanlar = 'full_name,birth_year,blood_type,allergies,medications,health_notes';
-  let { data: p, error } = await requireClient().from('participant_profiles')
-    .select(alanlar + ',birth_date').eq('id', OTURUM.id).maybeSingle();
-  if (error && /birth_date/.test(error.message))
-    ({ data: p, error } = await supabaseClient.from('participant_profiles').select(alanlar).eq('id', OTURUM.id).maybeSingle());
+  // '*': 05 ve 08 SQL henüz çalıştırılmamışsa da var olan sütunlar gelir
+  const { data: p, error } = await requireClient().from('participant_profiles').select('*').eq('id', OTURUM.id).maybeSingle();
   if (error) throw error;
   let ogeler = [], eski = false;
   const r = await supabaseClient.from('profile_items').select('kategori,baslik,deger,gorunurluk,sira').eq('owner_id', OTURUM.id).order('sira');
@@ -563,7 +604,7 @@ async function hesabiYukle() {
   $('#staffBox').classList.toggle('hidden', !ROL.gorevli);
   $('#auditBox').classList.toggle('hidden', !ROL.yonetici);
   if (ROL.yonetici) erisimKayitlariniYukle();
-  try { await profilimiGetir(); profilimiCiz(); }
+  try { await profilimiGetir(); profilimiCiz(); bekleyeniCiz(); }
   catch (err) { say(profileStatus, 'acc.loadFail', { e: err.message }, true); }
 }
 
@@ -577,10 +618,11 @@ function profilimiCiz() {
   const herkes = GORUNUM === 'herkes';
   const p = PROFILIM.profil;
   box.innerHTML = profilKartiHTML(
-    { profil: herkes ? { ...p, full_name: maskeliAd(p.full_name) } : p,
-      ogeler: herkes ? PROFILIM.ogeler.filter(o => o.gorunurluk === 'herkes') : PROFILIM.ogeler },
-    { gorunurlukRozeti: !herkes, herkes, rozet: herkes ? t('rozet.public') : '', not: t(herkes ? 'acc.publicNote' : 'acc.staffNote') });
-  if (PROFILIM.eski) say(profileStatus, 'acc.oldSchema', {}, true); else status(profileStatus, '');
+    herkes ? acikGorunum(p, PROFILIM.ogeler) : { profil: p, ogeler: PROFILIM.ogeler },
+    { gorunurlukRozeti: !herkes, herkes, rozet: herkes ? t('rozet.public') : '', not: t(!herkes ? 'acc.staffNote' : p.acik_riza ? 'acc.publicNote' : 'acc.publicOff') });
+  if (PROFILIM.eski) say(profileStatus, 'acc.oldSchema', {}, true);
+  else if (!('acik_riza' in p)) say(profileStatus, 'acc.needSql08', {}, true);
+  else status(profileStatus, '');
 }
 $$('.view-tab').forEach(b => b.addEventListener('click', () => {
   GORUNUM = b.dataset.gorunum;
@@ -615,6 +657,9 @@ $('#auditRefreshBtn').addEventListener('click', erisimKayitlariniYukle);
 /* ---- Profili düzenle ---- */
 const profileForm = $('#profileForm'), editStatus = $('#editStatus');
 const field = name => profileForm.elements.namedItem(name);
+// Alanlar ancak açık rıza kutusu işaretliyken seçilebilir
+const rizaArayuzu = () => { $('#publicFields').disabled = !field('acikRiza').checked; };
+field('acikRiza').addEventListener('change', rizaArayuzu);
 
 function ogeSatiri(o = { kategori: 'alerji', baslik: '', deger: '', gorunurluk: 'gorevli' }) {
   const d = document.createElement('div');
@@ -661,12 +706,18 @@ field('birthDate').addEventListener('input', e => {
 async function duzenlemeyiYukle() {
   if (!OTURUM) return;
   status(editStatus, '');
+  $('#editPendingNote').classList.toggle('hidden', !bekleyenEtiket());
   try { if (!PROFILIM) await profilimiGetir(); }
   catch (err) { say(editStatus, 'acc.loadFail', { e: err.message }, true); return; }
   const p = PROFILIM.profil;
   field('fullName').value  = p?.full_name || '';
   field('birthDate').value = p?.birth_date ? tarihGoster(p.birth_date) : '';
   field('bloodType').value = p?.blood_type || 'Bilinmiyor';
+  field('acikRiza').checked  = !!p?.acik_riza;
+  field('acikAd').checked    = !!p?.acik_ad;
+  field('acikDogum').checked = !!p?.acik_dogum;
+  field('acikKan').checked   = !!p?.acik_kan;
+  rizaArayuzu();
   listeyiCiz(PROFILIM.ogeler);
 }
 
@@ -675,7 +726,7 @@ profileForm.addEventListener('submit', async e => {
   const btn = $('#saveProfileBtn'); btn.disabled = true;
   try {
     if (!OTURUM) throw new Error(t('edit.needLogin'));
-    if (!profileForm.querySelector('.consent input').checked) throw new Error(t('edit.needConsent'));
+    if (!$('#testConsent').checked) throw new Error(t('edit.needConsent'));
     const fullName = String(field('fullName').value || '').trim();
     if (!fullName) throw new Error(t('edit.needName'));
     const tarihMetni = String(field('birthDate').value || '').trim();
@@ -683,6 +734,13 @@ profileForm.addEventListener('submit', async e => {
     if (tarihMetni && !dogum) throw new Error(t('edit.badDate'));
     say(editStatus, 'edit.saving');
     const client = requireClient();
+    const riza = field('acikRiza').checked;
+    const sql08 = err => /acik_/.test(err.message) ? new Error(t('edit.needSql08')) : err;
+    // Rıza geri alındıysa önce onu kaydet: sonraki adımlar başarısız olsa da bilgiler kapanmış olur
+    if (PROFILIM?.profil?.acik_riza && !riza) {
+      const g = await client.from('participant_profiles').update({ acik_riza: false }).eq('id', OTURUM.id);
+      if (g.error) throw sql08(g.error);
+    }
     // 1) Temel bilgiler
     const { error } = await client.from('participant_profiles').upsert({
       id: OTURUM.id, full_name: fullName,
@@ -699,6 +757,11 @@ profileForm.addEventListener('submit', async e => {
     }
     // 3) Eski metin alanları artık listede; boşalt
     await client.from('participant_profiles').update({ allergies: null, medications: null, health_notes: null }).eq('id', OTURUM.id);
+    // 4) Açık rıza en son açılır: bilgi listesi kaydedilmeden hiçbir şey herkese açılmaz
+    const k = await client.from('participant_profiles').update({
+      acik_riza: riza, acik_ad: field('acikAd').checked, acik_dogum: field('acikDogum').checked, acik_kan: field('acikKan').checked
+    }).eq('id', OTURUM.id);
+    if (k.error) throw sql08(k.error);
     PROFILIM = null;
     say(editStatus, 'edit.saved');
     setTimeout(() => showView('profile'), 700);
@@ -794,11 +857,20 @@ async function cevrimiciEslestir(kod, kaynak) {
   const r = await supabaseClient.rpc('etiket_herkese_acik', { p_token: kod, p_kaynak: kaynak });
   if (r.error && agHatasi(r.error)) throw r.error;
   const ogeler = (!r.error && r.data?.bulundu) ? r.data.ogeler : [];
-  const acikProfil = (!r.error && r.data?.bulundu) ? r.data.profil : null;   // 05 SQL: maskeli ad, doğum tarihi, kan grubu
-  if (!r.error && r.data && !r.data.bulundu) { say(m, 'm.notFound', {}, true); }
+  const acikProfil = (!r.error && r.data?.bulundu) ? r.data.profil : null;   // 08 SQL: yalnızca kişinin açık rızayla seçtiği alanlar
+  const bagliDegil = !r.error && r.data && !r.data.bulundu;
   const gosterilecek = acikProfil || ogeler.length;
   if (gosterilecek) kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML({ profil: acikProfil, ogeler }, { rozet: t('rozet.public'), herkes: true }); });
 
+  if (bagliDegil) {
+    say(m, 'm.newTag');
+    aksiyonlar(OTURUM
+      ? `<button class="btn btn-primary" type="button" data-bagla="1">${esc(t('btn.bind'))}</button>`
+      : `<button class="btn btn-primary" type="button" data-kaydet="signup">${esc(t('btn.newAccount'))}</button>
+         <button class="btn btn-ghost" type="button" data-kaydet="login">${esc(t('btn.haveAccount'))}</button>`);
+    if (!OTURUM) sessionStorage.setItem('bekleyenEtiket', kod);
+    return;
+  }
   if (!OTURUM) {
     if (r.error || r.data?.bulundu) say(m, gosterilecek ? 'm.publicFound' : 'm.needStaff');
     aksiyonlar(`<button class="btn btn-primary" type="button" data-git="login">${esc(t('btn.staffLogin'))}</button>
@@ -811,13 +883,13 @@ async function cevrimiciEslestir(kod, kaynak) {
   aksiyonlar(`<button class="btn btn-primary" type="button" data-bagla="1">${esc(t('btn.bind'))}</button>`);
 }
 
-$('#tagActions').addEventListener('click', async e => {
+$('#tagActions').addEventListener('click', e => {
   const git = e.target.closest('[data-git]');
-  if (git) { authModu('login'); showView('register'); return; }
-  if (e.target.closest('[data-bagla]')) {
-    const kod = window.sonEtiket?.kod; if (!kod) return;
-    await etiketBagla(kod, $('#tagMatch'));
-  }
+  if (git) { bekleyeniSil(); authModu('login'); showView('register'); return; }
+  const kod = window.sonEtiket?.kod; if (!kod) return;
+  const kaydet = e.target.closest('[data-kaydet]');
+  if (kaydet) { bekleyeniYaz(kod); authModu(kaydet.dataset.kaydet); showView('register'); return; }
+  if (e.target.closest('[data-bagla]')) { bekleyeniYaz(kod); showView('profile'); }
 });
 
 /* ---------- Saha cihazı: çevrimdışı veritabanı modu ----------
@@ -891,15 +963,60 @@ $('#sahaEsitleForm').addEventListener('submit', async e => {
 });
 
 /* ---- Etiketim (Hesabım sayfası) ---- */
-async function etiketBagla(kod, el) {
+// Okutulan ama henüz bağlanmamış etiket. Kayıt, e-posta doğrulama ve profil doldurma
+// sürerken kaybolmasın diye bu tarayıcıda 24 saat tutulur; bağlama her zaman kişinin onayıyla olur.
+const BEKLEYEN = 'hayatnfc-bekleyen-etiket', BEKLEME_SURESI = 24 * 60 * 60 * 1000;
+function bekleyenEtiket() {
   try {
-    const { error } = await requireClient().rpc('etiket_bagla', { p_token: kod });
-    if (error) throw error;
+    const b = JSON.parse(localStorage.getItem(BEKLEYEN));
+    if (b && TOKEN_RE.test(b.kod) && Date.now() - b.zaman < BEKLEME_SURESI) return b.kod;
+    localStorage.removeItem(BEKLEYEN);
+  } catch {}
+  return null;
+}
+function bekleyeniYaz(kod) {
+  try { localStorage.setItem(BEKLEYEN, JSON.stringify({ kod, zaman: Date.now() })); } catch {}
+}
+function bekleyeniSil() {
+  try { localStorage.removeItem(BEKLEYEN); } catch {}
+  bekleyeniCiz();
+}
+function bekleyeniCiz() {
+  const kod = bekleyenEtiket(), profilVar = !!PROFILIM?.profil;
+  $('#pendingTag').classList.toggle('hidden', !kod);
+  $('#pendingTagEnd').textContent = kod ? '…' + kod.slice(-4) : '';
+  $('#pendingNoProfile').classList.toggle('hidden', profilVar);
+  $('#pendingTagForm').classList.toggle('hidden', !profilVar);
+}
+/** Hesabım'da okutulan/yazılan etiketi onay kutusuna taşır. */
+function etiketiBeklemeyeAl(kod) {
+  bekleyeniYaz(kod); bekleyeniCiz(); status($('#myTagStatus'), '');
+  if (PROFILIM?.profil) $('#pendingTagForm input').focus();
+}
+$('#pendingTagCancel').addEventListener('click', () => { bekleyeniSil(); status($('#myTagStatus'), ''); });
+$('#pendingTagForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, el = $('#myTagStatus'), kod = bekleyenEtiket();
+  if (!kod) { bekleyeniCiz(); return; }
+  const btn = form.querySelector('button'); btn.disabled = true;
+  try {
+    const { data, error } = await requireClient().rpc('etiket_bagla',
+      { p_token: kod, p_aktivasyon: String(new FormData(form).get('aktivasyon') || '').trim() });
+    if (error) {
+      if (error.hint === 'kod_gerekli') say(el, 'act.need', {}, true);
+      else if (error.hint === 'tanimsiz') say(el, 'act.unknown', {}, true);
+      else if (error.hint === 'kilitli') say(el, 'act.locked', { d: error.details }, true);
+      else if (error.code === 'PGRST202') say(el, 'act.needSql09', {}, true);
+      else say(el, 'tag.linkFail', { e: error.message }, true);
+      return;
+    }
+    if (data.durum === 'kod_hatali') { say(el, data.kalan > 0 ? 'act.wrong' : 'act.wrongLocked', { n: data.kalan }, true); return; }
+    form.reset(); bekleyeniSil();
     say(el, 'tag.linked');
-    aksiyonlar('');
     etiketDurumunuYukle();
   } catch (err) { say(el, 'tag.linkFail', { e: err.message }, true); }
-}
+  finally { btn.disabled = false; }
+});
 
 async function etiketDurumunuYukle() {
   const st = $('#myTagState'), iptal = $('#myTagCancelBtn');
@@ -918,7 +1035,7 @@ $('#myTagForm').addEventListener('submit', e => {
   e.preventDefault();
   const kod = etiketKodunuCikar(new FormData(e.target).get('kod'));
   if (!kod) { say($('#myTagStatus'), 'tag.invalid', {}, true); return; }
-  etiketBagla(kod, $('#myTagStatus')); e.target.reset();
+  etiketiBeklemeyeAl(kod); e.target.reset();
 });
 $('#myTagCancelBtn').addEventListener('click', async () => {
   const b = $('#myTagCancelBtn');
@@ -930,8 +1047,8 @@ $('#myTagCancelBtn').addEventListener('click', async () => {
   else say($('#myTagStatus'), 'tag.cancelDone');
   etiketDurumunuYukle();
 });
-$('#myTagScanBtn').addEventListener('click', async () => {
-  const el = $('#myTagStatus');
+/** Bir HayatNFC etiketi okuyup kodunu verir; durum mesajlarını el'e yazar. */
+async function tekEtiketOku(el, okununca) {
   if (!('NDEFReader' in window) || !window.isSecureContext) { say(el, 'tag.noNfc', {}, true); return; }
   try {
     const ac = new AbortController(); const r = new NDEFReader();
@@ -940,12 +1057,13 @@ $('#myTagScanBtn').addEventListener('click', async () => {
       ac.abort();
       let kod = null;
       for (const rec of ev.message.records) { const s = kayitMetni(rec); if (s) kod = kod || etiketKodunuCikar(s); }
-      if (kod) etiketBagla(kod, el); else say(el, 'tag.notOurs', {}, true);
+      if (kod) okununca(kod); else say(el, 'tag.notOurs', {}, true);
     };
     await r.scan({ signal: ac.signal });
     say(el, 'tag.holdMine');
   } catch (err) { say(el, 'tag.nfcFail', { e: err.message }, true); }
-});
+}
+$('#myTagScanBtn').addEventListener('click', () => tekEtiketOku($('#myTagStatus'), etiketiBeklemeyeAl));
 
 /* ---- NFC okuma / yazma ---- */
 function nfcDestekDurumu() {
@@ -992,6 +1110,27 @@ $('#scanBtn').addEventListener('click', async () => {
 });
 $('#stopScanBtn').addEventListener('click', () => taramayiDurdur('nfc.stopped'));
 
+/** Yönetici: etiketi üretilenler listesine ekler ve aktivasyon kodunu gösterir. */
+async function etiketiListeyeEkle(kod) {
+  $('#activationBox').classList.add('hidden'); $('#activationCode').textContent = '';
+  const { data, error } = await requireClient().rpc('etiket_uret', { p_token: kod });
+  if (error) throw (error.code === 'PGRST202' ? new Error(t('act.needSql09')) : error);
+  $('#activationCode').textContent = data.aktivasyon;
+  $('#activationBox').classList.remove('hidden');
+}
+async function yazilmisEtiketiEkle(kod) {
+  const el = $('#registerStatus');
+  try { await etiketiListeyeEkle(kod); say(el, 'reg.done', { k: kod }); }
+  catch (err) { say(el, 'reg.fail', { e: err.message }, true); }
+}
+$('#registerTagScanBtn').addEventListener('click', () => tekEtiketOku($('#registerStatus'), yazilmisEtiketiEkle));
+$('#registerTagForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const kod = etiketKodunuCikar(new FormData(e.target).get('kod'));
+  if (!kod) { say($('#registerStatus'), 'tag.invalid', {}, true); return; }
+  e.target.reset(); yazilmisEtiketiEkle(kod);
+});
+
 $('#writeTagBtn').addEventListener('click', async () => {
   const el = $('#writeStatus'), btn = $('#writeTagBtn');
   const kod = yeniEtiketKodu();
@@ -1003,7 +1142,8 @@ $('#writeTagBtn').addEventListener('click', async () => {
     const zaman = setTimeout(() => ac.abort(), 30000);
     await new NDEFReader().write({ records: [{ recordType: 'url', data: url }] }, { signal: ac.signal, overwrite: true });
     clearTimeout(zaman);
-    say(el, 'w.done', { k: kod });
+    try { await etiketiListeyeEkle(kod); say(el, 'w.done', { k: kod }); }
+    catch (err) { say(el, 'w.noList', { e: err.message }, true); }
     etiketGoster({ kod, seri: null, icerik: url, kaynak: 'YAZILDI' });
   } catch (err) {
     if (err.name === 'AbortError') say(el, 'w.timeout', {}, true);
@@ -1077,6 +1217,7 @@ if (supabaseClient) {
 /* -------------------------------------------------------------
    AÇILIŞ
    ?tag=...  → etiket okutuldu (iPhone veya NFC bağlantısı)
+   ?kaydet=... → e-posta doğrulamasından dönüş: okutulan etiket bağlanmayı bekler
    ?demo=1   → örnek profile kaydırır
    #register, #profile, #edit, #nfc → ilgili ekran (#responder → Hesabım)
    #how, #trust, #demo ... → ana sayfadaki bölüm
@@ -1088,7 +1229,13 @@ if (supabaseClient) {
   await oturumuYenile();
   const params = new URLSearchParams(location.search);
   const hash = location.hash.replace('#', '');
-  if (params.get('tag')) {
+  const kaydet = params.get('kaydet');
+  if (kaydet && TOKEN_RE.test(kaydet)) {
+    bekleyeniYaz(kaydet);
+    history.replaceState(null, '', location.pathname);   // kod adres çubuğunda kalmasın
+    if (OTURUM) showView('profile', { scroll: false });
+    else { authModu('login'); say(loginStatus, 'pend.login'); showView('register', { scroll: false }); }
+  } else if (params.get('tag')) {
     showView('nfc', { scroll: false });
     etiketiAc(params.get('tag'), 'BAĞLANTI');
     say($('#scanStatus'), 'nfc.fromLink');
