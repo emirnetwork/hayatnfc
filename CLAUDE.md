@@ -32,7 +32,7 @@ TÜBİTAK 2209 başvurusu planlanıyor.
 | `site/bilgi_tabani.json` | **Tek** ilk yardım bilgi tabanı; site, Pi ve Edge Function bunu okur |
 | `saha-cihazi/server.py` | FastAPI sunucusu: siteyi `../site`'tan yayınlar, `/api/chat`, `/api/yerel/*` |
 | `saha-cihazi/yerel_veri.py` | Supabase → SQLite eşitleme ve çevrimdışı etiket okuma |
-| `supabase/00…07*.sql` | Şema, sırayla çalıştırılır |
+| `supabase/00…09*.sql` | Şema, `supabase/KURULUM.md`'deki sırayla çalıştırılır (`06` yalnızca test projesinde, en son) |
 | `supabase/functions/hayat-yanimda/index.ts` | Gemini'yi çağıran Edge Function |
 
 Ayrıntı: `README.md`, `supabase/KURULUM.md`, `saha-cihazi/KURULUM.md`, `docs/ETIKET_TASIMA.md`.
@@ -41,11 +41,19 @@ Ayrıntı: `README.md`, `supabase/KURULUM.md`, `saha-cihazi/KURULUM.md`, `docs/E
 **Etiket**
 ```
 Etiket: site adresi + ?tag=<rastgele kod>
-   ├─ giriş yapmamış kişi → etiket_herkese_acik() → maskeli ad, doğum tarihi, kan grubu, "herkes" bilgileri
+   ├─ giriş yapmamış kişi → etiket_herkese_acik() → yalnızca kişinin açık rızayla seçtikleri; rıza yoksa hiçbir bilgi
    ├─ görevli/yönetici    → etiket_oku()          → tam profil
    └─ internet yok (Pi)   → PIN + yerel SQLite kopyası
 ```
 Veritabanı kodun kendisini değil SHA-256 hash'ini saklar. Okumalar `access_audit` tablosuna yazılır.
+Rıza herkes için kapalı başlar; ad (maskeli), doğum tarihi ve kan grubu ayrı ayrı seçilir. "Herkes" işaretli bilgiler de rızaya bağlıdır.
+
+**Yeni etiket bağlama**
+```
+Yönetici etiketi yazar → etiket_uret() → aktivasyon kodu (bir kez görünür, kutudaki karta yazılır)
+Kişi etiketi okutur → hesap ve profil → etiket_bagla(kod, aktivasyon) → etiket bağlanır
+```
+Listede olmayan etiket bağlanamaz; 5 yanlış denemede etiket 15 dakika kilitlenir. Önceden bağlı etiketler aynen çalışır.
 
 **Asistan**
 ```
@@ -54,7 +62,8 @@ Soru → hayati durum kuralı ("nefes almıyor") → EVET: onaylı sabit adımla
                         └─ Gemini'ye hiç ulaşılamazsa → yerel arama
 ```
 
-**Veritabanı:** `participant_profiles`, `profile_items`, `nfc_tags`, `staff_roles` (`responder`, `admin`), `access_audit`.
+**Veritabanı:** `participant_profiles`, `profile_items`, `nfc_tags`, `staff_roles` (`responder`, `admin`), `access_audit`,
+`uretilen_etiketler`.
 Hepsinde RLS açık. Site yalnızca ilk ikisine, kişinin kendi satırları için doğrudan erişir; kalanına RPC fonksiyonlarıyla ulaşır.
 
 ## Verilmiş kararlar (ekip konuşmadan değiştirme)
@@ -72,7 +81,8 @@ Hepsinde RLS açık. Site yalnızca ilk ikisine, kişinin kendi satırları içi
 - Kullanıcıdan veya modelden gelen metni HTML'e koymadan önce kaçışla (`esc`, `kacis`).
 - Web NFC yalnızca Android Chrome'da ve HTTPS'te çalışır. Pi `http` ile açıldığı için orada kod elle girilir.
 - `supabase/` altındaki dosyaları değiştirmek canlıyı değiştirmez; SQL ve Edge Function ayrıca yüklenir.
-- `03_cevrimdisi_kayit_turleri.sql`, `04`'ten sonra tek başına yeniden çalıştırılmamalı: kayıt türü kısıtını eski listeye döndürür. Çalıştırıldıysa `04`, `05` ve `07` de yeniden çalıştırılır.
+- `03_cevrimdisi_kayit_turleri.sql`, `04`'ten sonra tek başına yeniden çalıştırılmamalı: kayıt türü kısıtını eski listeye döndürür. Çalıştırıldıysa `04`, `05`, `07` ve `08` de yeniden çalıştırılır.
+- `04` veya `05` yeniden çalıştırılırsa ardından `08`, `01` yeniden çalıştırılırsa ardından `09` da çalıştırılır; yoksa rıza ve aktivasyon kodu kontrolleri eski hâline döner.
 
 ## Güvenlik
 - Depo herkese açık. `.env`, `GEMINI_API_KEY`, `SUPABASE_SERVICE_KEY`, saha PIN'i veya gerçek kişi verisi commit'e, PR'a ya da sohbete yazılmaz.
@@ -94,10 +104,10 @@ cd saha-cihazi && bash kur.sh && bash calistir.sh   # http://<ip>:8000
 python3 test_sorular.py                             # venv açıkken eşleştirme testi
 ```
 Otomatik test veya CI kontrolü yok; etkilenen ekranı tarayıcıda da dene. Veritabanı denemeleri için kendi ücretsiz Supabase
-projeni açıp `00`–`07`'yi çalıştır ve `app.js`'teki adres ile anahtarı yalnızca yerelde değiştir, commit'leme.
+projeni açıp `00`–`09`'u KURULUM.md'deki sırayla çalıştır ve `app.js`'teki adres ile anahtarı yalnızca yerelde değiştir, commit'leme.
 
 ## Açık konular (23 Aralık 2026)
-- Proje dosyası erişimin yalnızca sağlık ekibi ve AFAD'a açık olduğunu söylüyor; kod ise herkese kısmi bilgi gösteriyor. Ekip kararı gerekiyor.
+- Proje dosyası erişimin yalnızca sağlık ekibi ve AFAD'a açık olduğunu söylüyor; kod ise kişi açık rıza verirse seçtiği bilgileri herkese gösteriyor. Ekip kararı gerekiyor.
 - `index.html` iki ikon dosyasına (`docs/icon.png`, `src/icon.png`) bağlanıyor ama bu dosyalar `site/` içinde yok.
 - Etiketlere GitHub adresi yerine kendi alan adımızı yazmak öneriliyor, henüz yapılmadı.
 - Saha cihazının fiziksel tasarımı ve GPS takibi yapılmadı.
