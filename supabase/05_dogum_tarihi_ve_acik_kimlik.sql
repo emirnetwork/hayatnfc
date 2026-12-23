@@ -8,6 +8,7 @@
 --       ve kişinin "herkes" olarak işaretlediği bilgiler.
 --     Tam soyad yalnızca görevliye gider; maskeleme veritabanında yapılır,
 --     yani tam soyad herkese açık cevapta hiç yer almaz.
+-- DİKKAT: 08_acik_riza.sql daha önce çalıştırıldıysa, bu dosyadan sonra onu YENİDEN çalıştırın.
 -- =====================================================================
 
 alter table public.participant_profiles add column if not exists birth_date date;

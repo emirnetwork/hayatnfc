@@ -48,7 +48,7 @@ Ne kurmak istiyorsanız yalnızca o klasöre bakmanız yeterli:
 |---|---|---|
 | [`site/`](site/) | HayatNFC web sitesi ve Hayat Yanımda sohbet arayüzü. GitHub Pages'te yayınlanır; `main`'e her push'ta otomatik güncellenir | Kurulum gerekmez |
 | [`saha-cihazi/`](saha-cihazi/) | Raspberry Pi / Ubuntu sunucusu: siteyi internetsiz yayınlar, yerel yapay zekâ (RAG) ve çevrimdışı veritabanı | [`saha-cihazi/KURULUM.md`](saha-cihazi/KURULUM.md) |
-| [`supabase/`](supabase/) | Veritabanı SQL dosyaları (00–07) ve Gemini'yi çağıran Edge Function | [`supabase/KURULUM.md`](supabase/KURULUM.md) |
+| [`supabase/`](supabase/) | Veritabanı SQL dosyaları (00–09) ve Gemini'yi çağıran Edge Function | [`supabase/KURULUM.md`](supabase/KURULUM.md) |
 | [`docs/`](docs/) | Ek rehberler (ör. eski etiketleri yeni adrese taşıma) | |
 
 ```
@@ -63,7 +63,7 @@ saha-cihazi/
 ├── test_sorular.py, gemini_test.py
 └── .env.ornek                       # ayar şablonu (anahtarlar .env'ye yazılır, GitHub'a girmez)
 supabase/
-├── 00_tablolar.sql … 07_sadelestirme.sql
+├── 00_tablolar.sql … 09_etiket_listesi.sql
 └── functions/hayat-yanimda/index.ts
 ```
 Saha cihazı siteyi yandaki `site/` klasöründen yayınlar; bu yüzden cihaza repoyu bütün olarak kopyalayın.

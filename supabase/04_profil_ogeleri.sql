@@ -8,6 +8,7 @@
 --       gorevli → yalnızca yetkili görevli görür
 --   * access_audit.kaynak: okumanın nasıl yapıldığı (nfc / baglanti / elle / saha)
 --   * Eski allergies / medications / health_notes alanları bilgi listesine taşınır.
+-- DİKKAT: 08_acik_riza.sql daha önce çalıştırıldıysa, bu dosyadan sonra onu YENİDEN çalıştırın.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

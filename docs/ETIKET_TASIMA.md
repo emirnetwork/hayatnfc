@@ -34,7 +34,7 @@ Site etiketteki kodu (hangi eski adreste olursa olsun) okur, aynı kodu yeni adr
 Bu işlem için giriş yapmak gerekmez.
 
 **Etiket kilitliyse** (salt okunur yapıldıysa) yeniden yazılamaz. O zaman yeni boş bir etikete
-"Yeni etiket hazırla" ile yazın, kişi **Hesabım → Etiketim** bölümünden yeni etiketi bağlasın; eski etiket
+"Yeni etiket hazırla" ile yazın, kişi **Hesabım → Etiketim** bölümünden yeni etiketi, ekranda çıkan aktivasyon koduyla bağlasın; eski etiket
 kendiliğinden geçersiz olur (her kişinin tek aktif etiketi vardır).
 
 iPhone'da Web NFC olmadığı için yazma yapılamaz; Android bir telefon gerekir.
