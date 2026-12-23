@@ -16,7 +16,7 @@ DIZIN="$(pwd)"
 KULLANICI="$(whoami)"
 
 [ -x venv/bin/uvicorn ] || { echo "Önce 'bash kur.sh' çalıştırın (venv bulunamadı)."; exit 1; }
-[ -f .env ] || echo "UYARI: .env dosyası yok; Gemini ve çevrimdışı veritabanı modu kapalı çalışır."
+[ -f .env ] || echo "UYARI: .env dosyası yok; çevrimdışı veritabanı modu kapalı çalışır."
 chmod 600 .env 2>/dev/null || true
 
 HOST="0.0.0.0"
@@ -68,7 +68,7 @@ EOF
   echo "Kalıcı adres: https://$ALAN"
   echo "Sertifika ilk açılışta birkaç saniyede alınır. Test:  curl https://$ALAN/api/saglik"
   echo "İsterseniz ../site/index.html içinde window.HY_API = 'https://$ALAN' yazarak siteyi bu sunucuya bağlayın"
-  echo "(varsayılan: canlı site Supabase Edge Function'ı kullanır)."
+  echo "(varsayılan: canlı site tarayıcı içi aramayı kullanır)."
 else
   echo ""
   echo "Tamam. Sunucu artık bilgisayar açılınca kendiliğinden başlar."

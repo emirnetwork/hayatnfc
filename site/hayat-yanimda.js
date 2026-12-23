@@ -1,11 +1,11 @@
 /* =============================================================
    Hayat Yanımda — HayatNFC acil durum yönlendirme asistanı
    Kendi stilini ve penceresini kendisi ekler. Bilgi tabanı: bilgi_tabani.json
-   (Pi sunucusu ve Supabase Edge Function ile AYNI dosya).
+   (Pi sunucusu ile AYNI dosya). Cevap üretilmez, kayıt olduğu gibi gösterilir.
    Cevap kaynağı, sırayla:
      1) Raspberry Pi sunucusu (/api/saglik cevap veriyorsa; yerel ağ, internetsiz)
-     2) Supabase Edge Function (window.HY_EDGE; Gemini, anahtar sunucuda gizli)
-     3) Tarayıcı içi arama (hy-motor.js; sunucusuz, internetsiz)
+     2) Tarayıcı içi arama (hy-motor.js; sunucusuz, internetsiz)
+   Sorular hiçbir dış yapay zekâ servisine gönderilmez.
    Kullanım: index.html içinde </body> etiketinden hemen önce
      <script src="hy-motor.js"></script>
      <script src="hayat-yanimda.js"></script>
@@ -25,15 +25,15 @@
   const DIL = () => (document.documentElement.lang === 'en' ? 'en' : 'tr');
   const ARAYUZ = {
     tr: { fabSub: 'Acil Yönlendirme', sub: 'Acil Yönlendirme & Gençlik Rehberi', ph: 'Durumunu yaz (örn. alerji, deprem)', send: 'Gönder',
-          open: 'Hayat Yanımda asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…', uzun: 'Gemini düşünüyor, birkaç saniye daha sürebilir…',
+          open: 'Hayat Yanımda asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…',
           note: 'Genel ilk yardım yönlendirmesidir, tıbbi tavsiye yerine geçmez.', maybe: 'Bunlardan biri olabilir mi?',
-          gemini: 'Gemini + yerel yapay zekâ', local: 'Yerel yapay zekâ · internetsiz çalışır', server: 'Yerel sunucu · internetsiz çalışır', edge: 'Gemini · çevrimiçi', tarayici: 'Tarayıcı içi · internetsiz çalışır',
-          modGemini: '✨ Gemini · kaynak: ', modGenel: '✨ Gemini · genel öneri (bilgi tabanı dışı)', modKritik: '⚠️ Hayati durum · onaylı adımlar', modYerel: '📴 Yerel yapay zekâ · internetsiz', modTarayici: '📴 Tarayıcı içi arama · sunucusuz' },
+          local: 'Yerel yapay zekâ · internetsiz çalışır', server: 'Yerel sunucu · internetsiz çalışır', tarayici: 'Tarayıcı içi · internetsiz çalışır',
+          kaynak: 'Kaynak', aynen: 'kaynaktan aynen', ozet: 'kaynaktan özet', karsilastirilacak: 'Bakanlık metniyle henüz karşılaştırılmadı', modKritik: '⚠️ Hayati durum', modYerel: '📴 Yerel yapay zekâ · internetsiz', modTarayici: '📴 Tarayıcı içi arama · sunucusuz' },
     en: { fabSub: 'Emergency guidance', sub: 'Emergency guidance & youth guide', ph: 'Describe the situation (in Turkish for now)', send: 'Send',
-          open: 'Open the Hayat Yanımda assistant', close: 'Close', msg: 'Message', typing: 'typing…', uzun: 'Gemini is thinking, this may take a few more seconds…',
+          open: 'Open the Hayat Yanımda assistant', close: 'Close', msg: 'Message', typing: 'typing…',
           note: 'General first-aid guidance; not medical advice.', maybe: 'Could it be one of these?',
-          gemini: 'Gemini + local AI', local: 'Local AI · works offline', server: 'Local server · works offline', edge: 'Gemini · online', tarayici: 'In-browser · works offline',
-          modGemini: '✨ Gemini · source: ', modGenel: '✨ Gemini · general advice (outside the knowledge base)', modKritik: '⚠️ Life-threatening · approved steps', modYerel: '📴 Local AI · offline', modTarayici: '📴 In-browser search · no server' }
+          local: 'Local AI · works offline', server: 'Local server · works offline', tarayici: 'In-browser · works offline',
+          kaynak: 'Source', aynen: 'verbatim', ozet: 'summary of the source', karsilastirilacak: 'not yet checked against the Ministry text', modKritik: '⚠️ Life-threatening', modYerel: '📴 Local AI · offline', modTarayici: '📴 In-browser search · no server' }
   };
   const A = k => ARAYUZ[DIL()][k];
   const KARSILAMA_EN = 'Hi, I am <b>Hayat Yanımda</b>. Describe your emergency or pick a topic below and I will guide you step by step. <i>Guidance is currently given in Turkish.</i><br><i>If life is in danger, call 112 first.</i>';
@@ -108,31 +108,34 @@
     // ---- Yapay zekâ bağlantısı ----
     // 1) Site Raspberry Pi'den açıldıysa (/api/saglik cevap veriyorsa) Pi sunucusu kullanılır.
     //    Başka bir adres için: <script>window.HY_API='http://192.168.4.1:8000'</script>
-    // 2) Değilse ve window.HY_EDGE verilmişse Supabase Edge Function (Gemini) kullanılır.
-    // 3) İkisi de yoksa / cevap vermezse tarayıcı içi arama (hy-motor.js).
+    // 2) Değilse / cevap vermezse tarayıcı içi arama (hy-motor.js).
     const API = (window.HY_API || '').replace(/\/$/, '');
-    const EDGE = (window.HY_EDGE || '').replace(/\/$/, '');
-    let hedef = null, apiTuru = null;        // hedef: { url, tur: 'pi' | 'edge' }
+    let hedef = null, apiTuru = null;        // hedef: { url } (yalnızca Pi)
     const altBaslik = panel.querySelector('.hy-head small');
     const saglikKontrol = (url, ms) => fetch(url, { signal: AbortSignal.timeout(ms) })
       .then(r => r.ok ? r.json() : Promise.reject());
     saglikKontrol(API + '/api/saglik', 2000)
-      .then(d => { hedef = { url: API + '/api/chat', tur: 'pi' }; apiTuru = d.gemini ? 'gemini' : (d.embedding ? 'local' : 'server'); })
-      .catch(() => EDGE ? saglikKontrol(EDGE, 4000).then(d => {
-        if (d.gemini) { hedef = { url: EDGE, tur: 'edge' }; apiTuru = 'edge'; }
-      }) : null)
+      .then(d => { hedef = { url: API + '/api/chat' }; apiTuru = d.embedding ? 'local' : 'server'; })
       .catch(() => {})
       .finally(() => { if (!hedef) apiTuru = 'tarayici'; dilUygula(); });
 
-    function cevapHTML(baslik, adimlar, etiket) {
+    function cevapHTML(baslik, adimlar, etiket, kaynak) {
       return `<span class="hy-t">${baslik}:</span><ol>${adimlar.map(a => `<li>${a}</li>`).join('')}</ol>
         ${etiket ? `<span class="hy-mod">${etiket}</span>` : ''}
+        ${kaynak || ''}
         <span class="hy-note">${A('note')}</span>`;
     }
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Her cevabın altında metnin nereden geldiği görünür
+    function kaynakHTML(d) {
+      const k = d.kaynak; if (!k || k.durum === 'tanitim') return '';
+      const ad = esc(k.ad + (k.yer ? ', ' + k.yer : ''));
+      const link = /^https:\/\//.test(k.url || '') ? `<a href="${esc(k.url)}" target="_blank" rel="noopener">${ad}</a>` : ad;
+      const nasil = k.url ? ' (' + A(d.aynen ? 'aynen' : 'ozet') + ')' : '';
+      const uyari = k.durum === 'karsilastirilacak' && !d.aynen ? ' · ' + A('karsilastirilacak') : '';
+      return `<span class="hy-note">${A('kaynak')}: ${link}${nasil}${uyari}</span>`;
+    }
     function modEtiketi(d) {
-      const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      if (d.yontem === 'gemini_genel') return A('modGenel');
-      if (d.mod === 'cevrimici') return A('modGemini') + (d.kaynaklar || []).map(esc).join(', ');
       if (d.yontem === 'kritik_kural') return A('modKritik');
       return d.mod === 'tarayici' ? A('modTarayici') : A('modYerel');
     }
@@ -144,7 +147,7 @@
     }
     // Sunucu (Pi / Edge) cevabı veya tarayıcı içi cevap -> HTML
     function cevaptanHTML(d, yaz) {
-      if (d.bulundu) return cevapHTML(d.baslik, d.adimlar, modEtiketi(d));
+      if (d.bulundu) return cevapHTML(d.baslik, d.adimlar, modEtiketi(d), kaynakHTML(d));
       setTimeout(() => (d.oneriler || []).forEach(o => {
         const c = document.createElement('button'); c.type = 'button'; c.className = 'hy-chip'; c.style.margin = '4px 4px 0 0';
         c.textContent = o; c.addEventListener('click', () => sor(o)); yaz.appendChild(c);
@@ -156,14 +159,11 @@
       const onceki = [...gecmis].reverse().find(m => m.rol === 'kullanici');
       let d = null;
       if (hedef) {
-        // Gemini uzun sürerse kullanıcıya beklediğimizi söyle (yerel aramaya yalnızca Gemini yoksa geçilir)
-        const uzun = setTimeout(() => { const s = yaz.querySelector('.hy-typing'); if (s) s.textContent = A('uzun'); }, 6000);
         try {
           const r = await fetch(hedef.url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mesaj: metin, gecmis: gecmis.slice() }), signal: AbortSignal.timeout(140000) });   // Gemini yavaş da olsa beklenir
+            body: JSON.stringify({ mesaj: metin, gecmis: gecmis.slice() }), signal: AbortSignal.timeout(6000) });   // gecikirse tarayıcı içi aramaya geçilir
           if (r.ok) d = await r.json();
         } catch (e) { d = null; }
-        clearTimeout(uzun);
       }
       if (!d) {                               // sunucu yok / cevap vermedi: tarayıcı içi arama
         const m = motor || await KB_HAZIR;

@@ -6,13 +6,14 @@
      * anahtar kelime kökleri ile puan artırma
      * "... demedim" düzeltmeleri ve kısa takip mesajları
    Sunucu, internet veya model indirmesi gerektirmez. Bilgi tabanı:
-   bilgi_tabani.json (Pi, site ve Edge Function aynı dosyayı kullanır).
+   bilgi_tabani.json (Pi ve site aynı dosyayı kullanır).
    Hem tarayıcıda (window.HYMotor) hem Node'da (require) çalışır.
    ============================================================= */
 (function (kok) {
   'use strict';
 
-  const ESIK = 0.42;   // bunun altındaki eşleşmeler "anlayamadım" sayılır (server.py ile aynı)
+  const ONERI_ESIK = 0.20;  // "bunlardan biri olabilir mi?" önerileri için en düşük puan
+  const ESIK = 0.45;   // bunun altındaki eşleşmeler "anlayamadım" sayılır (server.py ile aynı)
 
   // Türkçe metin sadeleştirme: "Bayıldı!" -> "bayildi"
   const TR = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
@@ -22,10 +23,6 @@
     return s.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  // Hayati durumlar: yapay zekâya sorulmadan sabit kuralla yakalanır
-  const KRITIK_KURALLAR = [
-    [/nefes(i)? (almiyor|yok)|nefes alip vermiyor|kal(p|bi) ?dur|kalp atmiyor|nabzi? yok|nabiz yok|kalp masaj|cpr|suni teneffus/, 'nefes_yok'],
-  ];
   const DUZELTME = /[^,.;!?]*\b(demedim|dememistim|degil ki|degildi)\b/g;
 
   // scikit-learn TfidfVectorizer(analyzer="char_wb", ngram_range=(2,5)) ile aynı parçalama
@@ -47,9 +44,12 @@
   function olustur(veri) {
     const KB = (veri && veri.kayitlar) || veri || [];
     const BY_ID = Object.fromEntries(KB.map(k => [k.id, k]));
+    // Hayati durum desenleri bilgi_tabani.json içindedir; server.py aynı desenleri okur
+    const KRITIK_KURALLAR = ((veri && veri.kritik_kurallar) || []).map(k => [new RegExp(k.desenler.join('|')), k.id]);
+    // "selam", "teşekkürler": önceki soruyla birleştirilmez
+    const SOHBET = new RegExp((veri && veri.sohbet_deseni) || '^$');
     const belgeler = [], sahip = [];
     KB.forEach((k, i) => {
-      if (k.kritik) return;              // kritik kayıtlar yalnızca kesin kurallarla açılır
       for (const t of [k.baslik, ...(k.ornek_sorular || [])]) { belgeler.push(ngramlar(sade(t))); sahip.push(i); }
     });
     // IDF (sklearn varsayılanı: smooth_idf=True) ve sublinear tf + L2 normalize
@@ -67,7 +67,7 @@
     }
     const VEK = belgeler.map(vektor);
 
-    // Her kayıt için 0-1 arası benzerlik puanı
+    // Her kayıt için benzerlik puanı (anahtar kelimeyle 1'i aşabilir)
     function skorlar(soru) {
       const q = sade(soru), qv = vektor(ngramlar(q));
       const puan = new Array(KB.length).fill(0);
@@ -80,7 +80,7 @@
       const qq = ' ' + q + ' ';
       KB.forEach((k, i) => {
         const n = (k.anahtar || []).filter(a => qq.includes(' ' + a)).length;
-        if (n) puan[i] = Math.min(1, puan[i] + Math.min(0.6, 0.25 + 0.15 * n));
+        if (n) puan[i] += Math.min(0.6, 0.25 + 0.15 * n);
       });
       return puan;
     }
@@ -92,8 +92,11 @@
     }
 
     function paketle(k, skor, yontem) {
-      return { bulundu: true, mod: 'tarayici', id: k.id, baslik: k.baslik, adimlar: k.adimlar,
-               kritik: !!k.kritik, skor: Math.round(skor * 1000) / 1000, yontem };
+      return { bulundu: true, mod: 'tarayici', id: k.id, baslik: k.baslik, 
+               // Bakanlık metni yüklendiyse özet yerine o metin aynen gösterilir
+               adimlar: k.resmi_metin && k.resmi_metin.length ? k.resmi_metin : k.adimlar,
+               aynen: !!(k.resmi_metin && k.resmi_metin.length), kaynak: k.kaynak || null,
+               kritik: !!k.kritik, skor: Math.round(Math.min(1, skor) * 1000) / 1000, yontem };
     }
 
     // server.py cevapla() ile aynı mantık. onceki: kullanıcının bir önceki mesajı
@@ -103,7 +106,7 @@
       const q = sade(soru);
       const temiz = q.replace(DUZELTME, ' ').trim() || q;
       let puan = skorlar(temiz);
-      if (onceki) {
+      if (onceki && !SOHBET.test(q)) {
         const birlikte = skorlar(sade(onceki).replace(DUZELTME, ' ') + ' ' + temiz);
         if (Math.max(...birlikte) > Math.max(...puan) || Math.max(...puan) < ESIK)
           puan = puan.map((p, i) => Math.max(p * 0.9, birlikte[i]));
@@ -113,7 +116,7 @@
       if (en === undefined || puan[en] < ESIK) {
         return { bulundu: false, mod: 'tarayici',
                  mesaj: 'Bunu tam anlayamadım. Durumu birkaç kelimeyle tekrar yazar mısın? Hayati tehlike varsa hemen <b>112</b>\'yi ara.',
-                 oneriler: sira.slice(0, 3).map(i => KB[i].baslik), skor: Math.round((puan[en] || 0) * 1000) / 1000 };
+                 oneriler: sira.slice(0, 3).filter(i => puan[i] >= ONERI_ESIK).map(i => KB[i].baslik), skor: Math.round((puan[en] || 0) * 1000) / 1000 };
       }
       return paketle(KB[en], puan[en], 'yazim_esleme');
     }

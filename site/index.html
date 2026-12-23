@@ -657,12 +657,7 @@
 <!-- Supabase istemcisi (değişmedi) + uygulama kodu -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
-<script>
-  // Hayat Yanımda'nın çevrimiçi (Gemini) modu: Supabase Edge Function "hayat-yanimda".
-  // Site Raspberry Pi'den açıldığında Pi sunucusu önceliklidir; ikisine de ulaşılamazsa
-  // asistan tarayıcı içi aramayla (hy-motor.js) sunucusuz çalışır.
-  if (typeof SUPABASE_URL !== 'undefined') window.HY_EDGE = SUPABASE_URL + '/functions/v1/hayat-yanimda';
-</script>
+<!-- Hayat Yanımda: Pi sunucusu varsa o, yoksa tarayıcı içi arama. Sorular dışarı gönderilmez. -->
 <script src="hy-motor.js"></script>
 <script src="hayat-yanimda.js"></script>
 </body>

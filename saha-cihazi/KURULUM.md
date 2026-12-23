@@ -37,7 +37,7 @@ Telefonla bağlanacaksanız telefon ve bilgisayar aynı Wi-Fi'de olmalı. Hackat
 | Dosya | Görevi |
 |---|---|
 | `server.py` | Yerel sunucu: siteyi yayınlar ve `/api/chat` ile soruları cevaplar |
-| `../site/bilgi_tabani.json` | Doğrulanmış ilk yardım cevapları (18 konu). Pi, canlı site ve Edge Function aynı dosyayı kullanır; yeni konu buraya eklenir |
+| `../site/bilgi_tabani.json` | İlk yardım kayıtları ve kaynakları. Pi ve canlı site aynı dosyayı kullanır; yeni konu buraya eklenir |
 | `../site/` | HayatNFC sitesi + `hayat-yanimda.js` (chatbot) + `hy-motor.js` (tarayıcı içi arama) |
 | `test_sorular.py` | Eşleştirme kalitesini test eder |
 | `requirements.txt` | Gerekli Python paketleri |
@@ -121,20 +121,12 @@ Sunucuyu yeniden başlatın ve `python3 test_sorular.py` ile kontrol edin.
 
 **Önemli:** Cevaplar genel ilk yardım ilkelerine göre yazıldı. Gerçek kullanımdan önce bir sağlık profesyoneline kontrol ettirin.
 
-## Çevrimiçi mod: Gemini + RAG
-İnternet varken asistan Gemini'yi kullanır, ama Gemini **yalnızca bilgi tabanındaki doğrulanmış kayıtlara dayanarak** cevap yazar (RAG):
-1. Soru gelir → yerel model bilgi tabanından en ilgili 3 kaydı bulur.
-2. Bu kayıtlar Gemini'ye "kaynak" olarak verilir; Gemini cevabı kullanıcının cümlesine göre sadeleştirir.
-3. Kaynaklarda olmayan bir şey sorulursa Gemini cevap vermez, sistem "anlayamadım, 112" der.
-4. Hayati durumlar ("nefes almıyor") hiçbir zaman Gemini'ye gitmez.
-5. İnternet yoksa veya Gemini hata verirse yerel mod otomatik devreye girer (30 sn sonra tekrar dener).
-
-Kurulum:
+## Bakanlık metnini aynen göstermek
+Kayıtlardaki `adimlar` kaynaktan kısa özettir. Kitabın metni izinsiz çoğaltılamaz; Sağlık Bakanlığı Acil Sağlık
+Hizmetleri Genel Müdürlüğü'nden **yazılı izin** alınca metni `kaynak_aktar.py` ile aktarın. Asistan o konuda özet yerine
+bu metni aynen gösterir. Hangi satırların alınacağını `eslesme.json` belirler (ornek: `kaynak_aktar.py` başı).
 ```bash
-cp .env.ornek .env
-nano .env                 # GEMINI_API_KEY satırına anahtarınızı yazın, Ctrl+O, Enter, Ctrl+X
-python3 gemini_test.py    # bağlantıyı test eder
-bash calistir.sh
+pip install pypdf
+python3 kaynak_aktar.py kitap.pdf eslesme.json --ad "İlk Yardım Eğitim Kitabı (2026)" --url https://... --izin "yazı tarihi ve sayısı"
 ```
-Sohbet penceresinin üstünde "Gemini + yerel yapay zekâ" yazar. Her cevabın altında cevabın nereden geldiği görünür:
-"✨ Gemini · kaynak: …", "📴 Yerel yapay zekâ · internetsiz" veya "⚠️ Hayati durum · onaylı adımlar".
+Aktardıktan sonra metni kitapla satır satır karşılaştırın ve bir sağlık profesyoneline onaylatın.

@@ -1,5 +1,50 @@
 {
-  "_aciklama": "Hayat Yanımda'nın TEK bilgi tabanı. Raspberry Pi sunucusu (server.py), tarayıcıdaki asistan (hayat-yanimda.js) ve Supabase Edge Function (Gemini) aynı dosyayı kullanır. Her kayıt: id, baslik, ornek_sorular (kullanıcının yazabileceği farklı cümleler), anahtar (Türkçe karaktersiz kelime kökleri), adimlar, kritik (true ise hayati durum, yalnızca kesin kuralla açılır), etiket (varsa asistanın altında hızlı düğme olarak görünür). Gerçek kullanımdan önce bir sağlık profesyoneline kontrol ettirin.",
+  "_aciklama": "Hayat Yanımda'nın TEK bilgi tabanı: saha cihazı (server.py) ve site (hy-motor.js) aynı dosyayı kullanır. Asistan metin üretmez; soruyu bir kayda eşler ve kaydı olduğu gibi gösterir. kritik_kurallar: sadeleştirilmiş (küçük harf, Türkçe karaktersiz) metinde aranan, her şeyden önce çalışan desenler; iki motor da buradan okur. adimlar: kaynaktan kısa özet. resmi_metin: Bakanlıktan yazılı izin alınınca kaynak_aktar.py ile doldurulur ve adimlar yerine AYNEN gösterilir. kaynak.durum: bakanlik = Bakanlık belgesi okundu; karsilastirilacak = MEB sunumundan, Bakanlık aslıyla karşılaştırılmadı; afad = AFAD sayfası okundu; ekip = resmî kaynağı yok; yok = metin bulunamadı. anahtar: kelime kökü; sonundaki boşluk 'tam kelime' demektir. Gerçek kullanımdan önce sağlık profesyoneli onayı gerekir.",
+  "surum": "2026-12-23",
+  "onaylayan": null,
+  "sohbet_deseni": "^(?:(?:selam\\w*|merhaba\\w*|gunaydin|iyi (?:gunler|aksamlar|geceler)|nasilsin\\w*|tesekkur\\w*|cok|ederim|sag ?ol\\w*|tamam\\w*|peki|ok|anladim|eyvallah) ?)+$",
+  "kritik_kurallar": [
+    {
+      "id": "nefes_yok",
+      "desenler": [
+        "\\bne?fe?si?(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* (?:alm[iy]*yo|gitti|almadi\\b|almaz\\b|yok\\b|durdu|durmus|kesildi|kesilmis|vermiyo|alip vermiyo|alis\\w* (?:yok|durdu))",
+        "\\bnefes ald?igi\\w*(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* (?:goremi|gormu|hissetmi|hissedemi|duyami|duymu)yo",
+        "\\bsolunum(?:u|da)?(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* (?:yok\\b|durdu|durmus|durmas|kesildi|yapmiyo|almiyo)",
+        "\\bsolunum(?:u)? arrest",
+        "\\bsolu(?:k|gu|gunu)(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* (?:almiyo|alip vermiyo|yok\\b|durdu|kesildi)",
+        "\\bsolumuyo",
+        "\\bkal(?:p|bi|bim|bimiz|binin|pleri)(?: atis\\w*)?(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* (?:dur(?:du|mus|uyo|mas)|atmiyo|carpmiyo|atmadi\\b|atmaz\\b|calismiyo|yok\\b)",
+        "\\bkal(?:p|bi|binin|bimin) atis\\w* (?:duyam|duymu|hissedem|hissetm)i?yo",
+        "\\bkalpdur",
+        "\\bkardiyak arrest|\\bkalp arrest",
+        "\\bnab(?:iz|zi|zini|zim|iz atis\\w*)(?: atis\\w*)?(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* (?:yok\\b|atmiyo|durdu|durmus|alamiyo|alinmiyo|hissetmiyo|hissedemiyo|hissedilmiyo|bulamiyo|gitti)",
+        "\\bkalp masaj|\\bcpr\\b|\\bsuni (?:teneffus|solunum)|\\btemel yasam destegi"
+      ]
+    },
+    {
+      "id": "bilinc_kapali",
+      "desenler": [
+        "\\btepki(?:si)?(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* (?:vermiyo|yok\\b)",
+        "\\btepkisiz\\b",
+        "\\buyanmiyor?\\b",
+        "\\buyandiramiyo",
+        "\\bbilinc(?:i|ini)?(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* (?:kapali|yok\\b|gitti|kapandi|kaybetti|kaybetmis)",
+        "\\bkendinde(?: (?:artik|hic|bile|de|da|su|an|simdi|sanirim|galiba|sanki|falan|ama|hala|birden|aniden))* degil",
+        "\\bnefes aliyor mu\\b",
+        "\\bkendine gelmiyo|\\bayilmiyo|\\bkendinden gect|\\bkipirdamiyo"
+      ]
+    },
+    {
+      "id": "kendine_zarar",
+      "desenler": [
+        "\\bintihar",
+        "\\bolmek isti",
+        "\\byasamak istemi",
+        "\\bkendi(?:me|ne|sine) zarar",
+        "\\bcanima kiy|\\bcanina kiy"
+      ]
+    }
+  ],
   "kayitlar": [
     {
       "id": "nefes_yok",
@@ -14,50 +59,295 @@
         "kalp masajı nasıl yapılır",
         "suni teneffüs",
         "cpr",
-        "tepki vermiyor nefes almıyor"
+        "tepki vermiyor nefes almıyor",
+        "kalbi atmıyor",
+        "kalbim durdu",
+        "solunumu yok",
+        "nefes alıp vermiyor",
+        "kalbi durmuş",
+        "nabzı atmıyor",
+        "temel yaşam desteği",
+        "solunumu durdu"
       ],
+      "anahtar": [],
       "adimlar": [
-        "<b>Hemen 112</b>'yi ara ve telefonu hoparlöre al; görevli seni adım adım yönlendirir.",
-        "Kişiyi sert bir zemine sırtüstü yatır.",
-        "Ellerini göğsün ortasına üst üste koy; kollarını bükmeden dakikada 100–120 kez, yaklaşık 5–6 cm derinlikte bastır.",
-        "Yakında otomatik eksternal defibrilatör (OED) varsa getirt ve cihazın sesli komutlarını izle.",
-        "Sağlık ekibi gelene veya kişi nefes almaya başlayana kadar durma."
+        "Ortam güvenliyse kişinin yanına git. Yanıt vermiyorsa yardım çağır, <b>112</b>'yi ara veya arat, varsa OED (şok cihazı) getirt. Yalnızsan telefonu hoparlöre al.",
+        "Nefesini en çok 10 saniye kontrol et. Seyrek, iç çeker gibi nefes <b>normal nefes sayılmaz</b>.",
+        "Normal nefes yoksa kişiyi sert zeminde sırtüstü yatır, iki elini üst üste göğüs kemiğinin alt yarısına koy.",
+        "Kollarını bükmeden <b>dakikada 100–120 kez, 5–6 cm</b> derinliğe bastır. Her basıdan sonra göğsün geri kalkmasına izin ver.",
+        "İlk yardım eğitimin varsa 30 basıdan sonra 2 solunum ver. Solunum veremiyorsan göğüs basısını sürdür.",
+        "OED gelince cihazı aç ve sesli komutlarını izle. Cihaz ritmi incelerken ve şok verirken kimse kişiye dokunmasın.",
+        "Kişi hareket edene, normal nefes alana veya sağlık ekibi devralana kadar sürdür.",
+        "Çocukta bası derinliği 5 cm, 1 yaşından küçük bebekte 4 cm'dir."
       ],
-      "anahtar": []
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "bakanlik",
+        "ad": "Sağlık Bakanlığı İlk Yardım Eğitim Kitabı (2024)",
+        "yer": "s. 54–55, 61–68, 72–73",
+        "url": "https://kayiilkokulu.meb.k12.tr/meb_iys_dosyalar/37/01/726284/dosyalar/2024_11/13141013_ilkyardimkitabi.pdf"
+      }
     },
     {
-      "id": "deprem",
-      "kritik": false,
-      "baslik": "Deprem / Afet Yönlendirmesi",
+      "id": "bilinc_kapali",
+      "kritik": true,
+      "baslik": "Tepki Vermiyor / Bilinci Kapalı",
       "ornek_sorular": [
-        "deprem oluyor",
-        "deprem oldu ne yapmalıyım",
-        "her yer sallanıyor",
-        "sarsıntı",
-        "enkaz altındayım",
-        "göçük altında kaldım",
-        "bina yıkıldı",
-        "artçı sarsıntı",
-        "deprem anında ne yapılır"
+        "tepki vermiyor",
+        "uyanmıyor",
+        "bilinci kapalı",
+        "bilinci yok",
+        "kendinde değil",
+        "bilinci kapalı ama nefes alıyor",
+        "seslendim cevap vermiyor hareketsiz yatıyor"
       ],
+      "anahtar": [],
       "adimlar": [
-        "Sarsıntı sırasında <b>Çök-Kapan-Tutun</b> pozisyonu al; cam, dolap ve ağır eşyalardan uzaklaş.",
-        "Sarsıntı bitene kadar yerinde kal. Asansör ve merdiven kullanma.",
-        "HayatNFC bilekliğini, anahtarlığını veya çanta etiketini görünür tut; ilk müdahale ekibi kritik sağlık bilgine ulaşabilir.",
-        "Enkaz altındaysan: ağzını bir bezle kapat, gereksiz hareket etme, boruya veya duvara vurarak ya da düdükle ses ver. Sürekli bağırma, enerjini koru.",
-        "Mümkünse <b>112</b>'yi ara. Sarsıntı bitince afet toplanma alanına git."
+        "Ortam güvenliyse omuzlarına hafifçe dokunup yüksek sesle seslen. Yanıt yoksa yardım çağır ve <b>112</b>'yi ara veya arat.",
+        "Başını geriye, çenesini yukarı al. Nefesini en çok 10 saniye kontrol et.",
+        "<b>Nefes almıyorsa veya yalnızca seyrek, iç çeker gibi nefes alıyorsa kalp masajına başla.</b> Adımlar için “nefes almıyor” yaz.",
+        "Normal nefes alıyorsa yan yatır (derlenme pozisyonu): üstteki bacağı bükülü, başı hafif geride, ağzı yere dönük olsun.",
+        "Yanından ayrılma, nefesini izle. Nefes durursa hemen kalp masajına başla."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "bakanlik",
+        "ad": "Sağlık Bakanlığı İlk Yardım Eğitim Kitabı (2024)",
+        "yer": "s. 25–26, 61–64",
+        "url": "https://kayiilkokulu.meb.k12.tr/meb_iys_dosyalar/37/01/726284/dosyalar/2024_11/13141013_ilkyardimkitabi.pdf"
+      }
+    },
+    {
+      "id": "bayilma",
+      "kritik": false,
+      "baslik": "Bayılma",
+      "ornek_sorular": [
+        "arkadaşım bayıldı",
+        "bayılacak gibiyim",
+        "yere yığıldı",
+        "gözleri kapandı düştü",
+        "başım dönüyor bayılıyorum",
+        "bayılıp ayıldı"
       ],
       "anahtar": [
-        "deprem",
-        "sarsinti",
-        "sallan",
-        "enkaz",
-        "gocuk",
-        "yikil",
-        "cokt"
+        "bayil",
+        "yigil"
       ],
-      "etiket": "Deprem",
-      "etiket_en": "Earthquake"
+      "adimlar": [
+        "Kişiyi sırtüstü yatır, sıkan giysilerini gevşet.",
+        "Nefesini ve bilincini izle. Tepki vermiyorsa <b>112</b>'yi ara; nefes almıyorsa kalp masajına başla.",
+        "Yiyecek veya içecek verme, yüzüne tokat atma."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Bilinç bozuklukları ve ciddi hastalıklar",
+        "yer": "slayt 11–15",
+        "url": "https://ilkyardim.meb.gov.tr/media/h2obhvve/bilin%C3%A7-bozukluklari-ve-ciddi-hastalik-durumunda-ilk-yardim.pdf"
+      },
+      "etiket": "Bayılma",
+      "etiket_en": "Fainting"
+    },
+    {
+      "id": "bogulma",
+      "kritik": false,
+      "baslik": "Boğaza Bir Şey Kaçması (Soluk Yolu Tıkanması)",
+      "ornek_sorular": [
+        "boğazına yemek kaçtı",
+        "boğuluyor",
+        "lokma takıldı",
+        "nefes alamıyor öksüremiyor",
+        "heimlich",
+        "boğazında bir şey kaldı",
+        "çocuk boğuluyor",
+        "yemek boğazında kaldı",
+        "bebeğin boğazına bir şey kaçtı",
+        "konuşamıyor boğazını tutuyor"
+      ],
+      "anahtar": [
+        "bogul",
+        "lokma",
+        "heimlich",
+        "takil",
+        "bogazina kac",
+        "bogazina",
+        "bogazinda",
+        "bogazimda kal",
+        "oksuremi"
+      ],
+      "adimlar": [
+        "Kişi öksürebiliyorsa güçlü öksürmesini iste ve yanında kal. Öksürük yetmiyorsa öne eğip sırtına 5 kez vur.",
+        "Nefes alamıyor, konuşamıyor veya öksüremiyorsa <b>112</b>'yi ara veya arat.",
+        "5 sırt vuruşu ile 5 karın basısını dönüşümlü sürdür. Obez kişilerde ve ileri gebelikte karın yerine göğse bası uygula.",
+        "<b>1 yaşından küçük bebeğe karın basısı uygulama.</b> 112 görevlisinin yönlendirmesini izle.",
+        "Bilincini kaybederse yere yatır ve kalp masajına başla.",
+        "Nefesi düzelse bile sağlık kuruluşuna götür."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "bakanlik",
+        "ad": "Sağlık Bakanlığı İlk Yardım Eğitim Kitabı (2024)",
+        "yer": "s. 77–85",
+        "url": "https://kayiilkokulu.meb.k12.tr/meb_iys_dosyalar/37/01/726284/dosyalar/2024_11/13141013_ilkyardimkitabi.pdf"
+      }
+    },
+    {
+      "id": "inme",
+      "kritik": false,
+      "baslik": "İnme (Felç) Şüphesi",
+      "ornek_sorular": [
+        "inme geçiriyor",
+        "felç geçiriyor",
+        "felç oldu",
+        "yüzü kaydı",
+        "ağzı kaydı",
+        "kolunu kaldıramıyor",
+        "konuşması bozuldu",
+        "peltek konuşuyor",
+        "bir tarafı uyuştu",
+        "yüzünün yarısı tutmuyor"
+      ],
+      "anahtar": [
+        "inme ",
+        "inme gec",
+        "felc",
+        "yuzu kay",
+        "agzi kay",
+        "agzi yamul",
+        "yuzu yamul",
+        "kolunu kaldira",
+        "konusmasi boz",
+        "peltek",
+        "bir tarafi uyus",
+        "bir tarafi tutm"
+      ],
+      "adimlar": [
+        "Gülümsemesini iste: yüzün bir yanı kayıyor mu? İki kolunu kaldırmasını iste: biri düşüyor mu? Bir cümle tekrarlat: konuşması bozuk mu?",
+        "Bunlardan biri varsa <b>hemen 112</b>'yi ara. Belirtilerin geçmesini bekleme.",
+        "Belirtilerin başladığı saati not et ve ekibe söyle.",
+        "Kendi başına ilaç verme, tansiyonunu düşürmeye çalışma.",
+        "Şikâyetler geçse bile acile başvurulmalıdır."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "bakanlik",
+        "ad": "Sağlık Bakanlığı Koşuyolu EAH, İnme sayfası (2018)",
+        "yer": "web sayfası",
+        "url": "https://kosuyolueah.saglik.gov.tr/TR-173915/inme.html"
+      },
+      "etiket": "İnme",
+      "etiket_en": "Stroke"
+    },
+    {
+      "id": "gogus_agrisi",
+      "kritik": false,
+      "baslik": "Göğüs Ağrısı (Kalp Krizi Şüphesi)",
+      "ornek_sorular": [
+        "kalp krizi geçiriyor",
+        "sol koluma vuran ağrı",
+        "göğsümde baskı var",
+        "göğsü sıkışıyor",
+        "göğsüm sıkışıyor",
+        "göğüs ağrısı",
+        "kalbim duracak gibi",
+        "kalbi tekliyor"
+      ],
+      "anahtar": [
+        "gogs",
+        "gogus",
+        "kalp kriz",
+        "sol kol",
+        "kalbim agri",
+        "kalbi agri",
+        "kalbim durac",
+        "kalbi tekl",
+        "kalbim tekl"
+      ],
+      "adimlar": [
+        "<b>112</b>'yi ara.",
+        "Yarı oturur, rahat bir pozisyona getir; hareket ettirme, sakinleştir.",
+        "Sıkan giysilerini gevşet.",
+        "Kendisine reçete edilmiş kalp ilacı varsa almasına izin ver.",
+        "Yanından ayrılma. Nefesi durursa kalp masajına başla."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Şok ve göğüs ağrısı",
+        "yer": "slayt 16–18",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_9.sokvegogusagrilarindailkyardim.pdf"
+      },
+      "etiket": "Göğüs ağrısı",
+      "etiket_en": "Chest pain"
+    },
+    {
+      "id": "kanama",
+      "kritik": false,
+      "baslik": "Kanama",
+      "ornek_sorular": [
+        "çok kanıyor",
+        "kanama durmuyor",
+        "elimi kestim",
+        "derin kesik",
+        "yaralandı kan akıyor",
+        "bacağından kan geliyor",
+        "kanama nasıl durdurulur"
+      ],
+      "anahtar": [
+        "kan ",
+        "kaniy",
+        "kanam",
+        "kesik",
+        "kest",
+        "yaram",
+        "fiskir",
+        "yarasi",
+        "yaradan"
+      ],
+      "adimlar": [
+        "Yaraya temiz bir bezle doğrudan bastır; en az 5 dakika ara vermeden sürdür.",
+        "Bez ıslanırsa kaldırma, üstüne yenisini koyup daha sıkı bastır.",
+        "Kanama çoksa veya durmuyorsa hemen <b>112</b>'yi ara, yaralıyı hareket ettirme.",
+        "Turnike yalnızca basıyla durmayan, hayatı tehdit eden kol-bacak kanamasında ve deneyimli kişilerce uygulanmalıdır."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Kanamalar",
+        "yer": "slayt 8–15",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_8.kanamalardailkyardim.pdf"
+      },
+      "etiket": "Kanama",
+      "etiket_en": "Bleeding"
+    },
+    {
+      "id": "burun_kanamasi",
+      "kritik": false,
+      "baslik": "Burun Kanaması",
+      "ornek_sorular": [
+        "burnum kanıyor",
+        "burnu kanıyor",
+        "burun kanaması"
+      ],
+      "anahtar": [
+        "burnum kan",
+        "burnu kan",
+        "burun kan",
+        "burnumdan kan",
+        "burnundan kan"
+      ],
+      "adimlar": [
+        "Kişiyi oturt, başını hafifçe öne eğ, ağzından nefes alsın.",
+        "Burun kanatlarını 10–15 dakika sık.",
+        "Kanama 20 dakikadan uzun sürerse <b>112</b>'yi ara."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Kanamalar",
+        "yer": "slayt 37–39",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_8.kanamalardailkyardim.pdf"
+      }
     },
     {
       "id": "alerji",
@@ -66,7 +356,6 @@
       "ornek_sorular": [
         "alerjim tuttu",
         "alerji krizi",
-        "arı soktu",
         "dudaklarım şişiyor",
         "dili şişti",
         "her yerim kaşınıyor kurdeşen",
@@ -81,21 +370,10 @@
         "ilaç aldım her yerim kızardı",
         "boğazımda kaşıntı ve şişlik var"
       ],
-      "adimlar": [
-        "Nefes darlığı, dil veya dudak şişmesi, yaygın kurdeşen ya da baş dönmesi varsa <b>hemen 112</b>'yi ara.",
-        "Kişinin adrenalin oto-enjektörü varsa kullanmasına yardım et (uyluğun dış yan yüzüne).",
-        "Alerjiye yol açan şeyden (yiyecek, arı, ilaç) uzaklaştır.",
-        "Nefes almakta zorlanıyorsa oturt; baygınlık hissi varsa sırtüstü yatırıp bacaklarını kaldır.",
-        "Belirtiler geçse bile sağlık ekibince değerlendirilmesi gerekir. HayatNFC profili alerji bilgisini ekibe gösterir."
-      ],
       "anahtar": [
         "alerj",
         "anafilak",
         "kurdesen",
-        "sisi",
-        "sism",
-        "sisti",
-        "sokt",
         "fistig",
         "bogazim kapan",
         "adrenalin",
@@ -104,107 +382,55 @@
         "kasin",
         "kizar",
         "karincalan",
-        "yuzum sis"
+        "yuzum sis",
+        "dudagim sis",
+        "dudaklar",
+        "dudagi sis",
+        "dili sis",
+        "dilim sis",
+        "yuzu sis",
+        "bogazim sis"
       ],
+      "adimlar": [
+        "Ağızda, dilde, boğazda şişme veya nefes darlığı varsa <b>hemen 112</b>'yi ara.",
+        "Rahat nefes alabileceği bir pozisyona getir.",
+        "Yanında kendisine yazılmış ilacı (ör. adrenalin kalemi) varsa kullanmasına yardım et."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Bilinç bozuklukları ve ciddi hastalıklar",
+        "yer": "slayt 51–54",
+        "url": "https://ilkyardim.meb.gov.tr/media/h2obhvve/bilin%C3%A7-bozukluklari-ve-ciddi-hastalik-durumunda-ilk-yardim.pdf"
+      },
       "etiket": "Alerji",
       "etiket_en": "Allergy"
     },
     {
-      "id": "bayilma",
+      "id": "ari_sokmasi",
       "kritik": false,
-      "baslik": "Bayılma / Bilinç Kaybı",
+      "baslik": "Arı Sokması",
       "ornek_sorular": [
-        "arkadaşım bayıldı",
-        "bayılacak gibiyim",
-        "yere yığıldı",
-        "bilinci kapalı ama nefes alıyor",
-        "kendinde değil",
-        "gözleri kapandı düştü",
-        "başım dönüyor bayılıyorum"
-      ],
-      "adimlar": [
-        "Kişiyi güvenli bir yere sırtüstü yatır; ortam tehlikeliyse önce kendini koru.",
-        "Nefes alıp almadığını kontrol et. <b>Nefes almıyorsa hemen 112</b>'yi ara.",
-        "Nefes alıyorsa bacaklarını 20–30 cm kaldır, sıkı giysilerini gevşet.",
-        "1 dakika içinde kendine gelmezse <b>112</b>'yi ara ve kişiyi yan yatır (derlenme pozisyonu).",
-        "Tam kendine gelene kadar yiyecek veya içecek verme."
+        "arı soktu",
+        "arı sokması",
+        "eşek arısı soktu"
       ],
       "anahtar": [
-        "bayil",
-        "bilinc",
-        "kendine gel",
-        "yigil",
-        "kendinde"
-      ],
-      "etiket": "Bayılma",
-      "etiket_en": "Fainting"
-    },
-    {
-      "id": "kanama",
-      "kritik": false,
-      "baslik": "Kanama Kontrolü",
-      "ornek_sorular": [
-        "çok kanıyor",
-        "kanama durmuyor",
-        "elimi kestim",
-        "derin kesik",
-        "yaralandı kan akıyor",
-        "bacağından kan geliyor",
-        "kanama nasıl durdurulur"
+        "ari sok",
+        "arisi sok"
       ],
       "adimlar": [
-        "Varsa eldiven tak veya araya temiz bir bez koy.",
-        "Yaranın üzerine temiz bezle <b>doğrudan ve sıkıca bastır</b>.",
-        "Bez ıslanırsa kaldırma; üstüne yenisini ekleyip bastırmaya devam et.",
-        "Kanama yoğunsa veya durmuyorsa <b>112</b>'yi ara.",
-        "Kişiyi sıcak tut ve yanında kal. Kan grubu bilgisi HayatNFC profilinde yer alır."
+        "Ağız içinden sokulduysa, alerjisi varsa veya belirtiler vücuda yayılıyorsa <b>112</b>'yi ara; adrenalin kalemi varsa kullanmasına yardım et.",
+        "İğneyi kart gibi düz kenarlı bir şeyle kazıyarak çıkar, cımbızla sıkma.",
+        "Yeri su ve sabunla yıka, soğuk uygula."
       ],
-      "anahtar": [
-        "kan ",
-        "kaniy",
-        "kanam",
-        "kesik",
-        "kest",
-        "yaram",
-        "fiskir",
-        "yarasi",
-        "yaradan"
-      ],
-      "etiket": "Kanama",
-      "etiket_en": "Bleeding"
-    },
-    {
-      "id": "yangin",
-      "kritik": false,
-      "baslik": "Yangın ve Yanık",
-      "ornek_sorular": [
-        "yangın çıktı",
-        "her yer duman",
-        "ev yanıyor",
-        "elim yandı",
-        "yanık var",
-        "kaynar su döküldü",
-        "üstüm tutuştu"
-      ],
-      "adimlar": [
-        "Binayı terk et ve <b>112</b>'yi ara. Asansör kullanma.",
-        "Duman varsa eğilerek veya emekleyerek ilerle; ağzını ıslak bir bezle kapat.",
-        "Kapıyı açmadan önce elinin tersiyle kontrol et; sıcaksa açma, başka çıkış ara.",
-        "Giysin tutuşursa: <b>dur, yere yat, yuvarlan</b>.",
-        "Yanıkları 10–20 dakika ılık akan suyla soğut; buz, yoğurt veya diş macunu sürme."
-      ],
-      "anahtar": [
-        "yangin",
-        "duman",
-        "alev",
-        "yanik",
-        "yaniyor",
-        "yandi",
-        "tutus",
-        "kaynar"
-      ],
-      "etiket": "Yangın",
-      "etiket_en": "Fire"
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Böcek sokmaları ve hayvan ısırıkları",
+        "yer": "slayt 25–27",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_13.boceksokmalarivehayvanisriklarindailkyardim.pdf"
+      }
     },
     {
       "id": "nobet",
@@ -221,49 +447,69 @@
         "epilepsi nöbeti geçirdi",
         "bayıldı ve titriyor"
       ],
-      "adimlar": [
-        "Çevredeki sert ve keskin eşyaları uzaklaştır, başının altına yumuşak bir şey koy.",
-        "Kişiyi tutmaya çalışma, <b>ağzına hiçbir şey sokma</b>.",
-        "Nöbetin süresini tut.",
-        "Nöbet 5 dakikadan uzun sürerse, tekrarlarsa, kişi yaralandıysa ya da ilk nöbetiyse <b>112</b>'yi ara.",
-        "Nöbet bitince kişiyi yan yatır ve kendine gelene kadar yanında kal."
-      ],
       "anahtar": [
         "nobet",
-        "sara",
+        "sara ",
         "epilep",
         "kasil",
         "kopuk"
-      ]
+      ],
+      "adimlar": [
+        "Çevredeki tehlikeli eşyaları uzaklaştır, başının altına yumuşak bir şey koy, süreyi tut.",
+        "Nöbeti durdurmaya çalışma, <b>ağzına hiçbir şey koyma</b>.",
+        "İlk nöbetiyse, 5 dakikadan uzun sürerse, tekrarlarsa veya kişi yaralandıysa <b>112</b>'yi ara.",
+        "Nöbet bitince yan yatır (derlenme pozisyonu)."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Bilinç bozuklukları ve ciddi hastalıklar",
+        "yer": "slayt 30–38",
+        "url": "https://ilkyardim.meb.gov.tr/media/h2obhvve/bilin%C3%A7-bozukluklari-ve-ciddi-hastalik-durumunda-ilk-yardim.pdf"
+      }
     },
     {
       "id": "astim",
       "kritik": false,
-      "baslik": "Astım Krizi",
+      "baslik": "Nefes Darlığı / Astım",
       "ornek_sorular": [
         "astım krizi",
         "nefes alamıyorum hırıltı",
         "inhaler",
         "fısfıs",
-        "nefes darlığı"
-      ],
-      "adimlar": [
-        "Kişiyi dik oturt ve sakin kalmasına yardım et.",
-        "Kendi kurtarıcı inhalerini (genellikle mavi) kullanmasına yardım et.",
-        "Birkaç dakikada düzelmiyorsa, konuşamıyorsa veya dudakları morarıyorsa <b>112</b>'yi ara.",
-        "Sıkı giysilerini gevşet; dumanlı veya tozlu ortamdan uzaklaştır."
+        "nefes darlığı",
+        "nefes alamıyorum",
+        "nefes alamıyor",
+        "nefes almakta zorlanıyor",
+        "nefesim daralıyor"
       ],
       "anahtar": [
         "astim",
         "inhaler",
         "hirilti",
-        "fisfis"
-      ]
+        "fisfis",
+        "nefes dar",
+        "nefesim dar",
+        "nefes alami"
+      ],
+      "adimlar": [
+        "Kişiyi sakinleştir ve oturur pozisyona getir.",
+        "Kendi inhaleri varsa kullanmasına yardım et.",
+        "Kötüleşiyorsa veya ilaçtan sonra 5 dakikada düzelmiyorsa <b>112</b>'yi ara.",
+        "Boğazına bir şey kaçtıysa “boğuluyor” yaz. <b>Nefesi durursa “nefes almıyor” yaz.</b>"
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Bilinç bozuklukları ve ciddi hastalıklar",
+        "yer": "slayt 55–59",
+        "url": "https://ilkyardim.meb.gov.tr/media/h2obhvve/bilin%C3%A7-bozukluklari-ve-ciddi-hastalik-durumunda-ilk-yardim.pdf"
+      }
     },
     {
       "id": "seker",
       "kritik": false,
-      "baslik": "Diyabet / Kan Şekeri Düşmesi",
+      "baslik": "Kan Şekeri Düşmesi",
       "ornek_sorular": [
         "şekerim düştü",
         "diyabet krizi",
@@ -272,55 +518,183 @@
         "insülin",
         "kan şekeri düşük"
       ],
-      "adimlar": [
-        "Kişinin bilinci açık ve yutabiliyorsa şekerli bir içecek, meyve suyu veya şeker ver.",
-        "15 dakika bekle; düzelmezse bir kez daha ver.",
-        "<b>Bilinci bulanık veya yutamıyorsa ağızdan hiçbir şey verme</b>, hemen <b>112</b>'yi ara.",
-        "Düzelince kişi bir şeyler yemeli. Diyabet bilgisi HayatNFC profilinde yer alır."
-      ],
       "anahtar": [
-        "seker",
+        "sekerim",
+        "seker has",
+        "sekeri",
+        "seker kri",
         "diyabet",
         "insulin",
         "hipoglis"
-      ]
-    },
-    {
-      "id": "bogulma",
-      "kritik": false,
-      "baslik": "Soluk Yolu Tıkanması (Boğulma)",
-      "ornek_sorular": [
-        "boğazına yemek kaçtı",
-        "boğuluyor",
-        "lokma takıldı",
-        "nefes alamıyor öksüremiyor",
-        "heimlich",
-        "boğazında bir şey kaldı",
-        "çocuk boğuluyor",
-        "yemek boğazında kaldı"
       ],
       "adimlar": [
-        "Kişi öksürebiliyorsa güçlü öksürmeye devam etmesini söyle.",
-        "Öksüremiyor, konuşamıyor veya nefes alamıyorsa <b>112</b>'yi ara.",
-        "Öne eğerek kürek kemiklerinin arasına 5 kez sert vur.",
-        "Geçmezse arkasına geç, ellerini göbeğin üstünde birleştir ve içe-yukarı 5 kez bastır (Heimlich). Dönüşümlü tekrarla.",
-        "Kişi bilincini kaybederse yere yatır ve 112 görevlisinin yönlendirmesiyle kalp masajına başla."
+        "Bilinci açıksa şekerli bir şey ver ve 10–15 dakika bekle.",
+        "<b>Bilinci kapalıysa ağızdan hiçbir şey verme</b>; yan yatır ve <b>112</b>'yi ara.",
+        "İnsülin yapma."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Bilinç bozuklukları ve ciddi hastalıklar",
+        "yer": "slayt 43–47",
+        "url": "https://ilkyardim.meb.gov.tr/media/h2obhvve/bilin%C3%A7-bozukluklari-ve-ciddi-hastalik-durumunda-ilk-yardim.pdf"
+      }
+    },
+    {
+      "id": "karbonmonoksit",
+      "kritik": false,
+      "baslik": "Karbonmonoksit / Gaz / Soba Zehirlenmesi",
+      "ornek_sorular": [
+        "karbonmonoksit zehirlenmesi",
+        "sobadan zehirlendik",
+        "soba zehirlenmesi",
+        "şofben zehirlenmesi",
+        "gazdan zehirlendi",
+        "kombi zehirledi",
+        "şofbenden zehirlendi"
       ],
       "anahtar": [
-        "bogul",
-        "lokma",
-        "heimlich",
-        "takil",
-        "bogazina kac",
-        "bogazina",
-        "bogazinda",
-        "bogazimda kal"
-      ]
+        "karbonmonoksit",
+        "soba",
+        "sofben",
+        "gazdan zehir",
+        "kombi"
+      ],
+      "adimlar": [
+        "Önce kendini koru.",
+        "Pencereleri hemen aç; açılmıyorsa kır.",
+        "Kişiyi hızla temiz havaya çıkar.",
+        "<b>112</b>'yi ara.",
+        "Solunum yoksa kalp masajına başla."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "bakanlik",
+        "ad": "Sağlık Bakanlığı Çankırı İl Sağlık Müdürlüğü (2022)",
+        "yer": "web sayfası",
+        "url": "https://cankirism.saglik.gov.tr/TR-266685/karbonmonoksit-zehirlenmeleri-durumunda-yapilmasi-gerekenler.html"
+      }
+    },
+    {
+      "id": "zehirlenme",
+      "kritik": false,
+      "baslik": "Zehirlenme",
+      "ornek_sorular": [
+        "zehirlendi",
+        "zehirlenme",
+        "çamaşır suyu içti",
+        "deterjan içti",
+        "çok fazla ilaç içti",
+        "ilaç kutusunu yutmuş",
+        "mantardan zehirlendi",
+        "tiner içti",
+        "kimyasal içti",
+        "çocuk pil yuttu",
+        "ilaç yutmuş"
+      ],
+      "anahtar": [
+        "zehir",
+        "camasir suyu",
+        "deterjan",
+        "tiner",
+        "mantar",
+        "fazla ilac",
+        "cok ilac",
+        "ilac kutusu",
+        "pil yut",
+        "ilac yut",
+        "yutmus",
+        "hap ic"
+      ],
+      "adimlar": [
+        "Bu konu için Bakanlık metni henüz yüklenmedi; bu yüzden adım gösterilmiyor.",
+        "<b>Hemen 112</b>'yi ara ve neyin alındığını söyle."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "yok",
+        "ad": "Bakanlık metni bekleniyor (2024 kitabı, Bölüm XIV)",
+        "yer": "",
+        "url": ""
+      },
+      "etiket": "Zehirlenme",
+      "etiket_en": "Poisoning"
+    },
+    {
+      "id": "elektrik",
+      "kritik": false,
+      "baslik": "Elektrik Çarpması",
+      "ornek_sorular": [
+        "elektrik çarptı",
+        "elektrik çarpması",
+        "cereyan çarptı",
+        "prize dokundu çarpıldı",
+        "elektriğe kapıldı",
+        "yıldırım çarptı"
+      ],
+      "anahtar": [
+        "elektrik carp",
+        "elektrige kap",
+        "elektrik akim",
+        "cereyan",
+        "carpildi",
+        "prize",
+        "yildirim carp"
+      ],
+      "adimlar": [
+        "<b>Kişiye dokunmadan önce elektriği kaynağından kes.</b> Yüksek gerilim varsa yaklaşma.",
+        "<b>112</b>'yi ara.",
+        "Yaralıyı yerinden oynatma, yalnız bırakma, sıcak tut.",
+        "Yanığı soğut ve temiz bezle ört.",
+        "Nefes almıyorsa kalp masajına başla."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Yanık, soğuk ve sıcak acilleri",
+        "yer": "slayt 21–29",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_15.yanik-sogukvesicakacillerindeilkyardim1.pdf"
+      },
+      "etiket": "Elektrik çarpması",
+      "etiket_en": "Electric shock"
+    },
+    {
+      "id": "yanik",
+      "kritik": false,
+      "baslik": "Yanık",
+      "ornek_sorular": [
+        "elim yandı",
+        "yanık var",
+        "kaynar su döküldü",
+        "üstüne çay döküldü",
+        "sobaya değdi yandı"
+      ],
+      "anahtar": [
+        "yanik",
+        "elim yan",
+        "kolum yan",
+        "yandi",
+        "kaynar",
+        "haslan"
+      ],
+      "adimlar": [
+        "Önce güvenliği sağla; alev varsa söndür.",
+        "Yanık yeri soğuk suyla soğut. Buz, diş macunu gibi şeyler sürme, kabarcıkları patlatma.",
+        "Temiz, tüy bırakmayan bir bezle ört.",
+        "<b>112</b>'yi ara."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Yanık, soğuk ve sıcak acilleri",
+        "yer": "slayt 4–14",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_15.yanik-sogukvesicakacillerindeilkyardim1.pdf"
+      }
     },
     {
       "id": "kirik",
       "kritik": false,
-      "baslik": "Kırık / Burkulma Şüphesi",
+      "baslik": "Kırık / Çıkık / Burkulma",
       "ornek_sorular": [
         "kolum kırıldı",
         "bacağı kırık olabilir",
@@ -328,35 +702,110 @@
         "düştü kemiği kırıldı",
         "çıkık"
       ],
-      "adimlar": [
-        "Yaralı bölgeyi hareket ettirme; bulduğun pozisyonda destekle.",
-        "Açık yara varsa temiz bir bezle ört, kemiği yerine itmeye çalışma.",
-        "Şişlik için bez sarılı soğuk uygula (buzu doğrudan cilde koyma).",
-        "Şiddetli ağrı, şekil bozukluğu veya baş-boyun-sırt yaralanması şüphesinde <b>112</b>'yi ara; kişiyi kımıldatma."
-      ],
       "anahtar": [
         "kirik",
         "kiril",
         "burk",
         "cikik"
-      ]
+      ],
+      "adimlar": [
+        "Emin değilsen kırık varmış gibi davran. Bölgeyi oynatma, şekil bozukluğunu düzeltmeye veya çıkığı yerine oturtmaya çalışma.",
+        "Kırık veya çıkık şüphesinde <b>112</b>'yi ara veya arat; yiyecek-içecek verme.",
+        "Buzu beze sar, 20 dakikadan uzun tutma. Burkulmada masaj ve sıcak uygulama yapma.",
+        "Burkulmada ağrı artıyorsa sağlık kuruluşuna başvur."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Kırık, çıkık, zorlanma ve burkulma",
+        "yer": "slayt 10–22",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_12.kirikcikikzorlanmaveburkulmalardailkyardim.pdf"
+      }
     },
     {
-      "id": "panik",
+      "id": "kafa",
       "kritik": false,
-      "baslik": "Panik ve Yoğun Kaygı",
+      "baslik": "Baş ve Boyun Yaralanması",
+      "ornek_sorular": [
+        "kafamı çarptım",
+        "başını vurdu",
+        "düştü kafasını çarptı",
+        "kafa travması",
+        "başım çarptı başım dönüyor",
+        "boynu incindi düştü"
+      ],
+      "anahtar": [
+        "kafasi",
+        "kafami",
+        "kafasini",
+        "basini carp",
+        "basimi carp",
+        "basim carp",
+        "basini vur",
+        "basimi vur",
+        "kafa trav"
+      ],
+      "adimlar": [
+        "<b>112</b>'yi ara; bilincini ve nefesini izle.",
+        "Boyun veya omurga yaralanması olabilir: tehlike yoksa hareket ettirme, başını ve boynunu elinle sabit tut.",
+        "Kanama varsa temiz bezle bastır ama aşırı kuvvet uygulama.",
+        "Kusarsa baş, boyun ve omurgayı aynı hizada tutarak yan çevir."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Yaralanmalar",
+        "yer": "slayt 7–16",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_10.yaralanmalar.pdf"
+      }
+    },
+    {
+      "id": "suda_bogulma",
+      "kritik": false,
+      "baslik": "Suda Boğulma",
+      "ornek_sorular": [
+        "denizde boğuluyor",
+        "havuzda biri boğuluyor",
+        "suya düştü yüzme bilmiyor",
+        "sahilde boğulmak üzere biri var",
+        "nehre düştü"
+      ],
+      "anahtar": [
+        "deniz",
+        "havuz",
+        "sahil",
+        "nehir",
+        "nehre",
+        "gole ",
+        "golde ",
+        "suya dus",
+        "suda bog",
+        "yuzme bilm"
+      ],
+      "adimlar": [
+        "Kendini tehlikeye atma; birinden <b>112</b>'yi aramasını iste.",
+        "Mümkünse suya girmeden ip veya tahta gibi bir cisim uzat.",
+        "Sudan çıkan kişi nefes alıyorsa yan yatır, battaniyeyle sıcak tut, yalnız bırakma.",
+        "Nefesi yoksa veya normal değilse temel yaşam desteğine (kalp masajı) başla."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Boğulmalar",
+        "yer": "slayt 8–11",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_11.bogulmalar.pdf"
+      }
+    },
+    {
+      "id": "hizli_nefes",
+      "kritik": false,
+      "baslik": "Hızlı Nefes Alma / Yoğun Kaygı",
       "ornek_sorular": [
         "panik atak",
         "çok korkuyorum",
         "kalbim çok hızlı atıyor kaygı",
         "sakinleşemiyorum",
-        "nefesim daralıyor panik"
-      ],
-      "adimlar": [
-        "Güvenli ve sakin bir yere geç.",
-        "Yavaş nefes al: 4 saniye burnundan al, 6 saniye ağzından ver. Birkaç dakika tekrarla.",
-        "Etrafında gördüğün 5 şeyi say; bu, dikkatini şimdiye getirir.",
-        "Göğüs ağrısı, bayılma hissi veya geçmeyen nefes darlığı varsa bunu panik sanma, <b>112</b>'yi ara."
+        "çok hızlı nefes alıyorum"
       ],
       "anahtar": [
         "panik",
@@ -365,35 +814,334 @@
         "sakinles",
         "endise",
         "stres",
-        "gergin"
-      ]
-    },
-    {
-      "id": "gogus_agrisi",
-      "kritik": false,
-      "baslik": "Göğüs Ağrısı (Kalp Krizi Şüphesi)",
-      "ornek_sorular": [
-        "göğsüm ağrıyor",
-        "kalp krizi geçiriyor",
-        "sol koluma vuran ağrı",
-        "göğsümde baskı var",
-        "kalbim ağrıyor",
-        "göğsü sıkışıyor",
-        "göğsüm sıkışıyor"
+        "gergin",
+        "hizli nefes"
       ],
       "adimlar": [
-        "<b>Hemen 112</b>'yi ara.",
-        "Kişiyi rahat bir pozisyonda oturt, hareket ettirme ve sakin tut.",
-        "Sıkı giysilerini gevşet.",
-        "Bilincini kaybeder ve nefes almazsa 112 görevlisinin yönlendirmesiyle kalp masajına başla."
+        "Kişiye güven ver, sakin bir yerde oturt.",
+        "Burnundan yavaşça nefes alıp ağzından vermesini söyle.",
+        "Göğüs ağrısı veya geçmeyen nefes darlığı varsa <b>112</b>'yi ara."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Bilinç bozuklukları ve ciddi hastalıklar",
+        "yer": "slayt 63–65",
+        "url": "https://ilkyardim.meb.gov.tr/media/h2obhvve/bilin%C3%A7-bozukluklari-ve-ciddi-hastalik-durumunda-ilk-yardim.pdf"
+      }
+    },
+    {
+      "id": "yilan",
+      "kritik": false,
+      "baslik": "Yılan Isırması",
+      "ornek_sorular": [
+        "yılan soktu",
+        "yılan ısırdı"
       ],
       "anahtar": [
-        "gogs",
-        "gogus",
-        "kalp kriz",
-        "sol kol",
-        "kalbim agri"
-      ]
+        "yilan"
+      ],
+      "adimlar": [
+        "<b>112</b>'yi ara. Her yılan ısırığını zehirli kabul et.",
+        "Kişiyi yatır, sakinleştir, hareket ettirme. Takılarını ve sıkı giysilerini çıkar.",
+        "Yarayı temiz bezle ört. <b>Buz koyma, kesme, emme, turnike uygulama.</b>"
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Böcek sokmaları ve hayvan ısırıkları",
+        "yer": "slayt 9–13",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_13.boceksokmalarivehayvanisriklarindailkyardim.pdf"
+      }
+    },
+    {
+      "id": "akrep",
+      "kritik": false,
+      "baslik": "Akrep Sokması",
+      "ornek_sorular": [
+        "akrep soktu"
+      ],
+      "anahtar": [
+        "akrep"
+      ],
+      "adimlar": [
+        "<b>112</b>'yi ara, kişiyi sakinleştir, sokulan bölgeyi oynatma.",
+        "Yeri su ve sabunla yıka, 15 dakika soğuk uygula.",
+        "Kesme, emme."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Böcek sokmaları ve hayvan ısırıkları",
+        "yer": "slayt 24",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_13.boceksokmalarivehayvanisriklarindailkyardim.pdf"
+      }
+    },
+    {
+      "id": "kene",
+      "kritik": false,
+      "baslik": "Kene Isırması",
+      "ornek_sorular": [
+        "kene yapıştı",
+        "kene ısırdı"
+      ],
+      "anahtar": [
+        "kene "
+      ],
+      "adimlar": [
+        "Çıplak elle dokunma, ezme; üzerine alkol, vazelin, benzin sürme, ateş tutma.",
+        "Eldivenle, ince cımbızla cilde en yakın yerinden tutup sıkmadan yukarı çek.",
+        "Çıkarabilsen de çıkaramasan da sağlık kuruluşuna başvur."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Böcek sokmaları ve hayvan ısırıkları",
+        "yer": "slayt 20–22",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_13.boceksokmalarivehayvanisriklarindailkyardim.pdf"
+      }
+    },
+    {
+      "id": "hayvan_isirigi",
+      "kritik": false,
+      "baslik": "Köpek / Hayvan Isırması",
+      "ornek_sorular": [
+        "köpek ısırdı",
+        "kedi ısırdı",
+        "kedi tırmaladı"
+      ],
+      "anahtar": [
+        "kopek",
+        "kedi isir",
+        "kedi tirm"
+      ],
+      "adimlar": [
+        "Yarayı 10–15 dakika su ve sabunla yıka.",
+        "Kanıyorsa temiz bezle bastır, üstünü ört.",
+        "Kuduz ve tetanos için sağlık kuruluşuna başvur. Ciddi yaralanmada <b>112</b>'yi ara."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Böcek sokmaları ve hayvan ısırıkları",
+        "yer": "slayt 6–8",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_13.boceksokmalarivehayvanisriklarindailkyardim.pdf"
+      }
+    },
+    {
+      "id": "sicak",
+      "kritik": false,
+      "baslik": "Sıcak Çarpması",
+      "ornek_sorular": [
+        "sıcak çarptı",
+        "güneş çarptı",
+        "sıcak çarpması"
+      ],
+      "anahtar": [
+        "sicak carp",
+        "gunes carp"
+      ],
+      "adimlar": [
+        "<b>112</b>'yi ara.",
+        "Serin bir yere al, bilincini ve nefesini kontrol et.",
+        "Vücudunu serinlet."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Yanık, soğuk ve sıcak acilleri",
+        "yer": "slayt 48–53",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_15.yanik-sogukvesicakacillerindeilkyardim1.pdf"
+      }
+    },
+    {
+      "id": "donma",
+      "kritik": false,
+      "baslik": "Donma",
+      "ornek_sorular": [
+        "parmakları dondu",
+        "soğuktan dondu",
+        "donma"
+      ],
+      "anahtar": [
+        "dondu",
+        "donma",
+        "donmus"
+      ],
+      "adimlar": [
+        "Sıcak, kapalı bir yere al; ıslak giysilerini değiştir.",
+        "Bölgeyi yavaşça ısıt. Ovma, doğrudan ısıya tutma.",
+        "<b>112</b>'yi ara."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "karsilastirilacak",
+        "ad": "MEB ilk yardım sunumu: Yanık, soğuk ve sıcak acilleri",
+        "yer": "slayt 30–39",
+        "url": "https://eskisehirisg.meb.gov.tr/meb_iys_dosyalar/2025_06/01122933_15.yanik-sogukvesicakacillerindeilkyardim1.pdf"
+      }
+    },
+    {
+      "id": "goz_kulak_burun",
+      "kritik": false,
+      "baslik": "Göze, Kulağa veya Buruna Bir Şey Kaçması",
+      "ornek_sorular": [
+        "gözüme bir şey kaçtı",
+        "kulağına böcek kaçtı",
+        "burnuna boncuk soktu"
+      ],
+      "anahtar": [
+        "gozume",
+        "gozune",
+        "kulagin",
+        "kulagim",
+        "burnuna"
+      ],
+      "adimlar": [
+        "Bu konu için Bakanlık metni henüz yüklenmedi; bu yüzden adım gösterilmiyor.",
+        "Durum acil görünüyorsa <b>112</b>'yi ara."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "yok",
+        "ad": "Bakanlık metni bekleniyor (2024 kitabı, Bölüm XVI)",
+        "yer": "",
+        "url": ""
+      }
+    },
+    {
+      "id": "kendine_zarar",
+      "kritik": true,
+      "baslik": "Hayati Tehlike: 112'yi Ara",
+      "ornek_sorular": [
+        "intihar",
+        "kendime zarar verdim"
+      ],
+      "anahtar": [],
+      "adimlar": [
+        "Sen veya yanındaki biri tehlikedeyse <b>hemen 112</b>'yi ara.",
+        "Bu konu için Bakanlık metni henüz yüklenmedi; bu yüzden adım gösterilmiyor."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "yok",
+        "ad": "Bakanlık metni bekleniyor",
+        "yer": "",
+        "url": ""
+      }
+    },
+    {
+      "id": "deprem",
+      "kritik": false,
+      "baslik": "Deprem / Afet Yönlendirmesi",
+      "ornek_sorular": [
+        "deprem oldu ne yapmalıyım",
+        "her yer sallanıyor",
+        "sarsıntı",
+        "enkaz altındayım",
+        "göçük altında kaldım",
+        "bina yıkıldı",
+        "artçı sarsıntı",
+        "deprem anında ne yapılır"
+      ],
+      "adimlar": [
+        "İçerideysen sarsıntı bitene kadar yerinde kal: <b>Çök, Kapan, Tutun</b>. Başını koru; camdan ve devrilebilecek eşyadan uzak dur.",
+        "Merdivene, çıkışa veya balkona koşma, asansör kullanma. Kibrit ve çakmak yakma, elektrik düğmelerine dokunma.",
+        "Dışarıdaysan dışarıda kal; bina, direk, ağaç ve duvar diplerinden uzaklaş, deniz kıyısından ayrıl.",
+        "Sarsıntı bitince gazı, elektriği ve suyu kapat, acil durum çantanı alıp toplanma alanına git. Hasarlı binaya girme.",
+        "Enkaz altındaysan az hareket et, ağzını ve burnunu bezle kapat, boruya veya duvara vurarak ses ver. Bağırmayı en sona bırak."
+      ],
+      "anahtar": [
+        "deprem",
+        "sarsinti",
+        "sallan",
+        "enkaz",
+        "gocuk",
+        "yikil",
+        "bina cok",
+        "binamiz cok",
+        "ev cok",
+        "evimiz cok"
+      ],
+      "etiket": "Deprem",
+      "etiket_en": "Earthquake",
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "afad",
+        "ad": "AFAD, Deprem Anında Neler Yapmalısınız? (2018)",
+        "yer": "web sayfası",
+        "url": "https://www.afad.gov.tr/deprem-aninda-neler-yapmalisiniz"
+      }
+    },
+    {
+      "id": "yangin",
+      "kritik": false,
+      "baslik": "Yangın",
+      "ornek_sorular": [
+        "yangın çıktı",
+        "her yer duman",
+        "ev yanıyor",
+        "üstüm tutuştu",
+        "ocakta yağ alev aldı"
+      ],
+      "adimlar": [
+        "Yangın ihbar düğmesi varsa bas, <b>112</b>'yi arayıp adresi ve neyin yandığını söyle.",
+        "Kendini tehlikeye atma. Çıkabiliyorsan çık; yangının yayılmaması için kapı ve pencereleri kapat.",
+        "Dumanda eğilerek veya sürünerek ilerle, ağzını ve burnunu ıslak bezle kapat.",
+        "Duman başka odadan geliyorsa kapıyı açma, kapıya dokunma. Çıkamıyorsan dolaba veya yatak altına saklanma, pencereden yardım iste.",
+        "Giysin tutuşursa koşma: <b>dur, yere yat, yuvarlan</b>."
+      ],
+      "anahtar": [
+        "yangin",
+        "duman",
+        "alev",
+        "yaniyor",
+        "tutus"
+      ],
+      "etiket": "Yangın",
+      "etiket_en": "Fire",
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "afad",
+        "ad": "AFAD, Yangın",
+        "yer": "web sayfası",
+        "url": "https://www.afad.gov.tr/afadem/yangin"
+      }
+    },
+    {
+      "id": "sel",
+      "kritik": false,
+      "baslik": "Sel ve Su Baskını",
+      "ornek_sorular": [
+        "sel bastı",
+        "evi su bastı",
+        "sokaklar su altında",
+        "taşkın var"
+      ],
+      "anahtar": [
+        "sel ",
+        "seli ",
+        "sele ",
+        "selde ",
+        "su bask",
+        "su bast",
+        "taskin",
+        "su altinda"
+      ],
+      "adimlar": [
+        "Sel bölgesinden hemen ayrıl, yüksek ve güvenli bir yere çık. Talimat bekleme.",
+        "<b>Sel suyuna yürüyerek veya araçla girme.</b> Aracın bozulursa hemen terk edip yükseğe çık.",
+        "Elektrik kaynaklarından ve kopmuş tellerin değebileceği sulardan uzak dur. Islakken elektrikli eşyaya dokunma.",
+        "Gaz sızıntısı olabilir: elektrikli alet yerine pilli fener kullan.",
+        "Dönüş uyarısı yapılmadan eve dönme. Hayati tehlike varsa <b>112</b>'yi ara."
+      ],
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "afad",
+        "ad": "AFAD, Sel Öncesi, Anı ve Sonrası (2019)",
+        "yer": "web sayfası",
+        "url": "https://www.afad.gov.tr/sel-oncesi-ani-ve-sonrasi-tedbirli-olun-guvende-kalin"
+      }
     },
     {
       "id": "internet",
@@ -425,7 +1173,14 @@
         "arama yapam"
       ],
       "etiket": "İnternet Yok",
-      "etiket_en": "No internet"
+      "etiket_en": "No internet",
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "ekip",
+        "ad": "Ekip metni; resmî kaynak bulunmadı",
+        "yer": "",
+        "url": ""
+      }
     },
     {
       "id": "hayatnfc",
@@ -436,7 +1191,7 @@
         "nasıl kullanılır",
         "nfc bileklik ne işe yarar",
         "profilimi nasıl oluştururum",
-        "kayıt olmak istiyorum",
+        "nasıl kayıt olurum",
         "etiket nasıl okutulur",
         "qr kod",
         "bilgilerimi kim görebilir",
@@ -459,118 +1214,14 @@
         "verilerim"
       ],
       "etiket": "Nasıl çalışır?",
-      "etiket_en": "How it works"
-    },
-    {
-      "id": "suda_bogulma",
-      "kritik": false,
-      "baslik": "Suda Boğulma Tehlikesi",
-      "ornek_sorular": [
-        "denizde boğuluyor",
-        "havuzda biri boğuluyor",
-        "suya düştü yüzme bilmiyor",
-        "sahilde boğulmak üzere biri var",
-        "nehre düştü"
-      ],
-      "anahtar": [
-        "deniz",
-        "havuz",
-        "sahil",
-        "nehir",
-        "gol",
-        "suya",
-        "suda",
-        "yuzme"
-      ],
-      "adimlar": [
-        "Hemen yardım için bağır ve <b>112</b>'yi ara.",
-        "Eğitimin yoksa suya atlama; can simidi, ip, sopa veya yüzen bir cisim uzat ya da at.",
-        "Kişi sudan çıkarılınca nefes alıp almadığını kontrol et.",
-        "Nefes almıyorsa 112 görevlisinin yönlendirmesiyle kalp masajına başla.",
-        "Nefes alıyorsa yan yatır, ıslak giysilerini çıkarıp üşümemesi için ört."
-      ]
-    },
-    {
-      "id": "kafa",
-      "kritik": false,
-      "baslik": "Kafa Çarpması",
-      "ornek_sorular": [
-        "kafamı çarptım",
-        "başını vurdu",
-        "düştü kafasını çarptı",
-        "kafa travması",
-        "başım çarptı başım dönüyor"
-      ],
-      "anahtar": [
-        "kafa",
-        "basini carp",
-        "basimi carp",
-        "basini vur",
-        "travma"
-      ],
-      "adimlar": [
-        "Boyun ağrısı varsa veya düşme ciddiyse kişiyi hareket ettirme, <b>112</b>'yi ara.",
-        "Çarpan bölgeye beze sarılı soğuk uygula.",
-        "Kusma, bilinç bulanıklığı, aşırı uyku hali, şiddetlenen baş ağrısı veya konuşma bozukluğu olursa <b>hemen 112</b>'yi ara.",
-        "İlk saatlerde kişiyi yalnız bırakma ve belirtileri izle."
-      ]
-    },
-    {
-      "id": "sel",
-      "kritik": false,
-      "baslik": "Sel ve Su Baskını",
-      "ornek_sorular": [
-        "sel bastı",
-        "evi su bastı",
-        "sokaklar su altında",
-        "taşkın var",
-        "sel geliyor"
-      ],
-      "anahtar": [
-        "sel",
-        "su bask",
-        "su bast",
-        "taskin",
-        "su altinda"
-      ],
-      "adimlar": [
-        "Hemen yüksek bir yere çık; bodrum ve alt katlardan uzaklaş.",
-        "Akan suya yürüyerek veya araçla girme; 15 cm akan su bile insanı devirebilir.",
-        "Güvenliyse elektriği kapat, ıslak elle elektrikli cihazlara dokunma.",
-        "Mahsur kaldıysan <b>112</b>'yi ara ve yerini görünür bir şeyle belli et."
-      ]
-    },
-    {
-      "id": "hareketsizlik",
-      "kritik": false,
-      "baslik": "Uzun Süre Oturmaya Bağlı Bacak / Kas Ağrısı",
-      "ornek_sorular": [
-        "saatlerdir oturuyorum bacaklarım ağrıyor",
-        "çok oturmaktan bacağım ağrıyor",
-        "uzun süre oturunca belim ve bacaklarım ağrıyor",
-        "bilgisayar başında oturmaktan her yerim tutuldu",
-        "bacaklarım uyuştu oturmaktan",
-        "kaslarım tutuldu"
-      ],
-      "adimlar": [
-        "Bu çoğu zaman acil bir durum değildir; ayağa kalk ve birkaç dakika yürü.",
-        "Her 30–60 dakikada bir mola ver; ayak bileklerini çevir, baldırlarını ve belini nazikçe esnet.",
-        "Su iç ve oturuşunu düzelt: ayakların yere bassın, bacak bacak üstüne uzun süre oturma.",
-        "Tek bacakta şişlik, kızarıklık, sıcaklık veya baldırda geçmeyen ağrı varsa pıhtı belirtisi olabilir; aynı gün doktora başvur.",
-        "Bunlara ani nefes darlığı veya göğüs ağrısı eşlik ederse <b>hemen 112</b>'yi ara."
-      ],
-      "anahtar": [
-        "oturmak",
-        "oturmaktan",
-        "oturunca",
-        "oturuyorum",
-        "hareketsiz",
-        "tutuldu",
-        "uyustu",
-        "bacagim agri",
-        "bacaklarim agri",
-        "bacaklarim cok agri"
-      ]
+      "etiket_en": "How it works",
+      "resmi_metin": null,
+      "kaynak": {
+        "durum": "tanitim",
+        "ad": "HayatNFC",
+        "yer": "",
+        "url": ""
+      }
     }
   ]
 }
