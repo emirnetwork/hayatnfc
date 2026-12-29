@@ -104,3 +104,17 @@ SQL Editor'da `09_etiket_listesi.sql` dosyasını çalıştırın (08'den sonra)
 - Yazılmış ama bağlanmamış etiketleri yönetici aynı bölümdeki **Yazılmış etiketi okut ve ekle** ile listeye ekler.
 - Aktivasyon kartı kaybolursa aynı işlem yeni bir kod üretir, eskisi geçersiz olur.
 - Kişi başka bir etikete geçerse eski etiketi yeniden bağlamak için yine aktivasyon kodu gerekir.
+
+## Google ile giriş
+Sitedeki **Google ile devam et** düğmesi, Supabase'de Google girişi açılana kadar gizlidir; açılınca kendiliğinden görünür. SQL gerekmez.
+
+1. [Google Auth Platform](https://console.cloud.google.com/auth/overview)'da proje açın, **Get started** ile uygulama adını ve e-postayı girin, kitleyi (**Audience**) **External** seçin.
+2. **Clients → Create client → Web application**:
+   - Authorized JavaScript origins: `https://emirnetwork.github.io`
+   - Authorized redirect URIs: `https://gcvzucqqdwdqlqaooaqy.supabase.co/auth/v1/callback`
+3. **Audience → Publish app** deyin.
+4. Supabase'de **Authentication → Sign In / Providers → Google**'ı açıp Client ID ve Client Secret'ı girin, kaydedin.
+
+Client Secret yalnızca Supabase'e girilir; depoya veya sohbete yazmayın.
+İlk kez gelen kişi boş profil formuna yönlenir; açık rıza başlangıçta kapalıdır.
+Aynı doğrulanmış e-postayla açılmış bir hesap varsa Supabase ikisini birleştirir.

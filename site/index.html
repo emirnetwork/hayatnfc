@@ -431,6 +431,11 @@
         <button class="btn btn-primary full" type="submit"><span data-i18n="auth.signupBtn">Hesap oluştur</span> <span aria-hidden="true">→</span></button>
         <p id="signupStatus" class="form-hint" aria-live="polite" data-i18n="auth.signupHint">Kayıt sonrası e-posta doğrulaması istenebilir.</p>
       </form>
+      <div class="google-giris hidden">
+        <div class="or-line"><span data-i18n="auth.or">veya</span></div>
+        <button class="btn google-btn full" type="button"><span data-i18n="auth.google">Google ile devam et</span></button>
+        <p class="form-hint" data-i18n="auth.googleNote">Google'dan yalnızca adını, e-posta adresini ve profil fotoğrafını alırız. Sağlık profilin Google ile paylaşılmaz.</p>
+      </div>
       <p class="auth-switch"><span data-i18n="auth.haveAccount">Zaten hesabın var mı?</span> <button type="button" class="link-btn" data-auth="login" data-i18n="auth.toLogin">Giriş yap</button></p>
     </div>
 
@@ -442,6 +447,11 @@
         <button class="btn btn-primary full" type="submit"><span data-i18n="auth.loginBtn">Giriş yap</span> <span aria-hidden="true">→</span></button>
         <p id="participantLoginStatus" class="form-hint" aria-live="polite"></p>
       </form>
+      <div class="google-giris hidden">
+        <div class="or-line"><span data-i18n="auth.or">veya</span></div>
+        <button class="btn google-btn full" type="button"><span data-i18n="auth.google">Google ile devam et</span></button>
+        <p class="form-hint" data-i18n="auth.googleNote">Google'dan yalnızca adını, e-posta adresini ve profil fotoğrafını alırız. Sağlık profilin Google ile paylaşılmaz.</p>
+      </div>
       <p class="auth-switch"><span data-i18n="auth.noAccount">Hesabın yok mu?</span> <button type="button" class="link-btn" data-auth="signup" data-i18n="auth.toSignup">Kayıt ol</button></p>
     </div>
 
@@ -533,6 +543,7 @@
   </div>
   <form id="profileForm" class="panel form-panel edit-form">
     <p id="editPendingNote" class="pending-tag hidden" data-i18n="pend.editNote">Okuttuğun etiketi unutmadık. Profilini kaydedince hesabına bağlayabileceksin.</p>
+    <p id="editWelcome" class="pending-tag hidden" data-i18n="edit.welcome">Hesabın hazır, sağlık profilin henüz boş. Aşağıdan doldurabilirsin. Açık rıza vermedikçe bilgilerini yetkili görevli dışında kimse görmez.</p>
     <h3 class="edit-sub" data-i18n="edit.basic">Temel bilgiler</h3>
     <p class="form-hint" data-i18n="edit.basicHint">🔒 Bu bilgileri yalnızca yetkili görevli görür. Herkese açmak istersen aşağıdaki "Herkese açık bilgiler" bölümünden seçebilirsin.</p>
     <label><span data-i18n="f.fullName">Ad soyad</span><input name="fullName" required maxlength="100" data-i18n-ph="f.fullNamePh" placeholder="Test Katılımcısı"></label>
