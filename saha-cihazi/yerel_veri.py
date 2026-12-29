@@ -49,6 +49,8 @@ def _baglanti():
     """)
     if "birth_date" not in [r[1] for r in db.execute("pragma table_info(profiller)")]:
         db.execute("alter table profiller add column birth_date text")
+    if "token_hash" not in [r[1] for r in db.execute("pragma table_info(erisim)")]:
+        db.execute("alter table erisim add column token_hash text")
     return db
 
 
@@ -87,12 +89,19 @@ def esitle() -> dict:
         try:
             # 1) Önce bekleyen yerel kayıtları buluta gönder
             # (Gönderim başarısız olursa kayıtlar bekler; yerel kopyanın yenilenmesi yine de yapılır.)
-            bekleyen = db.execute("select no, zaman, islem, participant_id from erisim where gonderildi = 0 order by no").fetchall()
+            bekleyen = db.execute("select no, zaman, islem, participant_id, token_hash from erisim where gonderildi = 0 order by no").fetchall()
             gonderilen, kayit_hatasi = 0, None
             if bekleyen:
                 try:
-                    _istek("access_audit", [{"staff_user_id": None, "participant_id": r["participant_id"],
-                                             "action": r["islem"], "accessed_at": r["zaman"], "kaynak": "saha"} for r in bekleyen], yontem="POST")
+                    kayitlar = [{"staff_user_id": None, "participant_id": r["participant_id"], "action": r["islem"],
+                                 "accessed_at": r["zaman"], "kaynak": "saha", "token_hash": r["token_hash"]} for r in bekleyen]
+                    try:
+                        _istek("access_audit", kayitlar, yontem="POST")
+                    except urllib.error.HTTPError as e:
+                        if e.code != 400:
+                            raise
+                        # 10 SQL öncesi: token_hash sütunu yok, etiketsiz gönder
+                        _istek("access_audit", [{k: v for k, v in r.items() if k != "token_hash"} for r in kayitlar], yontem="POST")
                     db.executemany("update erisim set gonderildi = 1 where no = ?", [(r["no"],) for r in bekleyen])
                     gonderilen = len(bekleyen)
                 except urllib.error.HTTPError as e:
@@ -149,8 +158,8 @@ def etiket_oku(kod: str) -> dict:
         try:
             e = db.execute("select participant_id from etiketler where token_hash = ?", (h,)).fetchone()
             p = db.execute("select * from profiller where id = ?", (e["participant_id"],)).fetchone() if e else None
-            db.execute("insert into erisim (zaman, islem, participant_id) values (?, ?, ?)",
-                       (_simdi(), "cevrimdisi_okundu" if p else "cevrimdisi_bulunamadi", p["id"] if p else None))
+            db.execute("insert into erisim (zaman, islem, participant_id, token_hash) values (?, ?, ?, ?)",
+                       (_simdi(), "cevrimdisi_okundu" if p else "cevrimdisi_bulunamadi", p["id"] if p else None, h))
             og = [dict(r) for r in db.execute("select kategori, baslik, deger, gorunurluk from ogeler where owner_id = ? order by sira",
                                                (p["id"],)).fetchall()] if p else []
             son = db.execute("select deger from meta where anahtar = 'son_esitleme'").fetchone()

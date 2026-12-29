@@ -75,7 +75,7 @@ document.addEventListener('click', e => {
   const scrollBtn = e.target.closest('[data-scroll]');
   const homeLink  = e.target.closest('[data-view-link]');
   if (viewBtn)   {
-    if (viewBtn.dataset.view === 'register') authModu(viewBtn.dataset.authMode || 'signup');
+    if (viewBtn.dataset.view === 'register') authModu(viewBtn.dataset.authMode || 'login');
     showView(viewBtn.dataset.view); return;
   }
   if (scrollBtn) { scrollToSection(scrollBtn.dataset.scroll); return; }
@@ -231,7 +231,7 @@ Object.assign(EN, {
   'staff.title':'Responder panel','staff.lead':'Scan a tag to see only that person’s emergency profile. There is no list of all profiles; every view is written to the access log.',
   'staff.scan':'Read tag',
   'audit.title':'Access log','audit.lead':'Admins only. The last 30 actions and how each was made.','audit.refresh':'Refresh',
-  'audit.time':'Time','audit.action':'Action','audit.method':'Method','audit.staff':'Read by','audit.person':'Person',
+  'audit.time':'Time','audit.action':'Action','audit.method':'Method','audit.staff':'Read by','audit.person':'Person','audit.tag':'Tag ID',
   'tag.mineTitle':'My tag','tag.mineScan':'Scan and link my tag','tag.codePh':'Tag code or link','tag.bind':'Link','tag.cancel':'Cancel my tag (lost)',
   'edit.kicker':'PERSONAL AREA','edit.title':'Edit profile','edit.lead':'Add as much information as you like. For each item, choose a category and who can see it.',
   'edit.basic':'Basic information','edit.basicHint':'🔒 Only authorised responders see this information. To make any of it public, choose it under “Public information” below.','edit.items':'My health information',
@@ -251,7 +251,7 @@ Object.assign(EN, {
   'ip.h3':'If the notification opens a “404” page, the tag still holds the old site address. It must be updated once with an Android phone, under “Move an old tag to the new address”.',
   'ip.h4':'A blank tag shows no notification; it must be prepared first.',
   'nfc.hold':'Hold the NFC tag to the back of the phone','nfc.start':'Start NFC reading','nfc.stop':'Stop scanning',
-  'nfc.read':'Tag read','nfc.code':'Tag code','nfc.serial':'Chip serial number','nfc.content':'Tag content','nfc.or':'or','nfc.open':'Open code',
+  'nfc.read':'Tag read','nfc.code':'Tag code','nfc.tagId':'Tag ID','nfc.serial':'Chip serial number','nfc.content':'Tag content','nfc.or':'or','nfc.open':'Open code',
   'saha.title':'Field device (offline mode)','saha.lead':'While online, this device copies the profiles from the cloud. When the internet is down, tags are read from this copy with the field PIN; the reads are sent to the access log when the internet returns.',
   'saha.pin':'Field PIN','saha.sync':'Sync now',
   'writer.title':'Prepare a new tag (admin)','writer.lead':'Writes a random tag code and this site’s link to a blank NFC tag. The tag holds no health data. Android + Chrome only.',
@@ -352,7 +352,7 @@ const MSG = {
   'm.notFound':['Bu etiket hiçbir aktif profile bağlı değil (yeni, iptal edilmiş veya hiç bağlanmamış).','This tag is not linked to any active profile (new, cancelled or never linked).'],
   'm.newTag':['Bu etiket şu anda bir hesaba bağlı değil (yeni veya iptal edilmiş olabilir). Seninse hesabına kaydedebilirsin.','This tag is not linked to an account right now (it may be new or cancelled). If it is yours, you can register it.'],
   'm.staffFound':['Profil bulundu.','Profile found.'],
-  'm.staffNote':['Bu görüntüleme {u} adına erişim kaydına yazıldı · {d}','This view was written to the access log for {u} · {d}'],
+  'm.staffNote':['👁 işaretliler, kişi açık rıza verdiyse herkese görünür. Bu görüntüleme {u} adına erişim kaydına yazıldı · {d}','Items marked 👁 are public only if the person gave consent. This view was written to the access log for {u} · {d}'],
   'm.publicFound':['Herkese açık acil bilgiler gösteriliyor. Tam profil yalnızca yetkili görevliye açılır.','Showing public emergency information. The full profile opens only for an authorised responder.'],
   'm.needStaff':['Bu kişinin herkese açık bilgisi yok. Tam profil için yetkili görevli girişi gerekir.','This person has no public information. Responder sign-in is required for the full profile.'],
   'm.participant':['Görevli değilsin; yalnızca herkese açık bilgileri görebilirsin. Bu senin etiketinse profiline bağlayabilirsin.','You are not a responder; you can see public information only. If this is your tag, you can link it to your profile.'],
@@ -485,7 +485,7 @@ function yetkiArayuzu() {
   $('#writerPanel').classList.toggle('hidden', !ROL.yonetici);
   sahaPaneliniGuncelle();
 }
-$('#accountBtn').addEventListener('click', () => { if (!OTURUM) authModu('signup'); showView('account'); });
+$('#accountBtn').addEventListener('click', () => { if (!OTURUM) authModu('login'); showView('account'); });
 
 /* ---- Kayıt / giriş ---- */
 function authModu(mod) {
@@ -720,13 +720,13 @@ let KAYITLAR = null;
 async function erisimKayitlariniYukle() {
   const tb = $('#auditRows');
   const { data, error } = await requireClient().rpc('erisim_kayitlari', { p_limit: 30 });
-  if (error) { KAYITLAR = null; tb.innerHTML = `<tr><td colspan="5">${esc(t('audit.fail', { e: error.message }))}</td></tr>`; return; }
+  if (error) { KAYITLAR = null; tb.innerHTML = `<tr><td colspan="6">${esc(t('audit.fail', { e: error.message }))}</td></tr>`; return; }
   KAYITLAR = data; kayitlariCiz();
 }
 function kayitlariCiz() {
   const tb = $('#auditRows');
   if (!KAYITLAR) return;
-  if (!KAYITLAR.length) { tb.innerHTML = `<tr><td colspan="5">${esc(t('audit.empty'))}</td></tr>`; return; }
+  if (!KAYITLAR.length) { tb.innerHTML = `<tr><td colspan="6">${esc(t('audit.empty'))}</td></tr>`; return; }
   const okuyan = r => {
     if (r.gorevli && r.gorevli !== '—') return r.gorevli;
     if (r.islem?.startsWith('cevrimdisi')) return t('audit.saha');
@@ -735,7 +735,7 @@ function kayitlariCiz() {
     return '—';
   };
   const yontem = r => r.kaynak ? t('yontem.' + r.kaynak) : (r.islem?.startsWith('cevrimdisi') ? t('yontem.saha') : '—');
-  tb.innerHTML = KAYITLAR.map(r => `<tr><td>${esc(tarihTR(r.zaman))}</td><td>${esc(MSG['islem.' + r.islem] ? t('islem.' + r.islem) : r.islem)}</td><td>${esc(yontem(r))}</td><td>${esc(okuyan(r))}</td><td>${esc(r.kisi)}</td></tr>`).join('');
+  tb.innerHTML = KAYITLAR.map(r => `<tr><td>${esc(tarihTR(r.zaman))}</td><td>${esc(MSG['islem.' + r.islem] ? t('islem.' + r.islem) : r.islem)}</td><td>${esc(yontem(r))}</td><td>${esc(okuyan(r))}</td><td>${esc(r.kisi)}</td><td>${r.etiket ? `<code>${esc(r.etiket)}</code>` : '—'}</td></tr>`).join('');
 }
 $('#auditRefreshBtn').addEventListener('click', erisimKayitlariniYukle);
 
@@ -795,7 +795,7 @@ async function duzenlemeyiYukle() {
   try { if (!PROFILIM) await profilimiGetir(); }
   catch (err) { say(editStatus, 'acc.loadFail', { e: err.message }, true); return; }
   const p = PROFILIM.profil;
-  $('#editWelcome').classList.toggle('hidden', !!p);
+  $('#editWelcome')?.classList.toggle('hidden', !!p);
   field('fullName').value  = p?.full_name || '';
   field('birthDate').value = p?.birth_date ? tarihGoster(p.birth_date) : '';
   field('bloodType').value = p?.blood_type || 'Bilinmiyor';
@@ -899,12 +899,21 @@ function etiketGoster({ kod, seri, icerik, kaynak }) {
   $('#tagSource').textContent = kaynak;
   $('#tagToken').textContent = kod || t('nfc.codeNone');
   $('#tagSerial').textContent = seri || t('nfc.serialNone');
+  $('#tagId').textContent = '–';
+  etiketKimligi(kod).then(id => { if (id && window.sonEtiket?.kod === kod) $('#tagId').textContent = id; });
   $('#tagContent').textContent = icerik || '–';
   $('#tagProfile').classList.add('hidden'); sonKartCiz = null; aksiyonlar('');
   window.sonEtiket = { kod, seri, icerik, kaynak };
   const m = $('#tagMatch');
   if (kod) { say(m, 'm.searching'); etiketiEslestir(kod, KAYNAK_KODU[kaynak] || null); }
   else say(m, 'm.notFormat', {}, true);
+}
+/** Kısa etiket ID'si; erişim kayıtlarındakiyle aynı (veritabanındaki hayatnfc_etiket_id). */
+async function etiketKimligi(kod) {
+  if (!kod || !crypto.subtle) return null;     // http ile açılan saha cihazında crypto.subtle yoktur
+  const ozet = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(kod)));
+  const h = [...ozet.slice(0, 4)].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  return h.slice(0, 4) + '-' + h.slice(4);
 }
 function etiketiAc(metin, kaynak) { etiketGoster({ kod: etiketKodunuCikar(metin), seri: null, icerik: metin, kaynak }); }
 
@@ -942,7 +951,7 @@ async function cevrimiciEslestir(kod, kaynak) {
     }
     const veri = { profil: r.data.profil, ogeler: r.data.ogeler || eskiAlanlar(r.data.profil) };
     const zaman = new Date();
-    kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML(veri, { not: t('m.staffNote', { u: OTURUM.email, d: tarihTR(zaman) }) }); });
+    kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML(veri, { gorunurlukRozeti: true, not: t('m.staffNote', { u: OTURUM.email, d: tarihTR(zaman) }) }); });
     say(m, 'm.staffFound');
     return;
   }
@@ -954,7 +963,7 @@ async function cevrimiciEslestir(kod, kaynak) {
   const acikProfil = (!r.error && r.data?.bulundu) ? r.data.profil : null;   // 08 SQL: yalnızca kişinin açık rızayla seçtiği alanlar
   const bagliDegil = !r.error && r.data && !r.data.bulundu;
   const gosterilecek = acikProfil || ogeler.length;
-  if (gosterilecek) kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML({ profil: acikProfil, ogeler }, { rozet: t('rozet.public'), herkes: true }); });
+  if (gosterilecek) kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML({ profil: acikProfil, ogeler }, { rozet: t('rozet.public'), gorunurlukRozeti: true, herkes: true }); });
 
   if (bagliDegil) {
     say(m, 'm.newTag');
@@ -1029,7 +1038,7 @@ async function yerelOku(kod) {
     aksiyonlar('');
     if (!d.bulundu) { say(m, 'm.offlineNotFound', { d: tarihTR(d.son_esitleme) }, true); return; }
     const veri = { profil: d.profil, ogeler: d.ogeler || [] };
-    kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML(veri, { rozet: t('rozet.offline'), not: t('m.offlineNote', { d: tarihTR(d.son_esitleme) }) }); });
+    kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML(veri, { gorunurlukRozeti: true, rozet: t('rozet.offline'), not: t('m.offlineNote', { d: tarihTR(d.son_esitleme) }) }); });
     say(m, 'm.offlineFound');
     sahaPaneliniGuncelle();
   } catch (err) { say(m, 'm.offlineFail', { e: err.message }, true); }
