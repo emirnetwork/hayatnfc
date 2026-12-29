@@ -1,6 +1,6 @@
 -- =====================================================================
 -- HayatNFC · Sentetik test verisi (10 kişi)
--- 00–05, 07, 08 ve 09'dan SONRA, yalnızca TEST projesinde çalıştırın. Tekrar çalıştırmak güvenlidir.
+-- kurulum.sql'den SONRA, yalnızca TEST projesinde çalıştırın. Tekrar çalıştırmak güvenlidir.
 --
 -- Bu kişiler gerçek değildir; isimler ve sağlık bilgileri uydurmadır.
 -- Etiket kodları bu dosyada açıkça yazılıdır (depo herkese açık), bu yüzden
