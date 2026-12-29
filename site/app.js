@@ -241,6 +241,13 @@ Object.assign(EN, {
   'edit.add':'Add information','edit.consent':'I understand that I am using test data only.','edit.save':'Save','edit.cancel':'Cancel',
   'nfc.kicker':'NFC READER','nfc.title':'Scan the tag',
   'nfc.lead':'On Android, press “Start NFC reading” in Chrome. On iPhone, just hold the tag near the top of the phone; the link on the tag opens this page in Safari.',
+  'ip.title':'Scanning a tag on iPhone','ip.lead':'On iPhone there is no button to press; the phone reads the tag by itself.',
+  'ip.s1':'Unlock the phone and keep the screen on.','ip.s2':'Hold the top edge of the iPhone against the tag for 1–2 seconds.',
+  'ip.s3':'Tap the notification that appears at the top. The result opens on this site.',
+  'ip.help':'No notification?','ip.h1':'Close the camera and Apple Pay, and turn off Airplane Mode.',
+  'ip.h2':'On iPhone 7, 8 and X, open Control Center and tap the NFC Tag Reader button first.',
+  'ip.h3':'If the notification opens a “404” page, the tag still holds the old site address. It must be updated once with an Android phone, under “Move an old tag to the new address”.',
+  'ip.h4':'A blank tag shows no notification; it must be prepared first.',
   'nfc.hold':'Hold the NFC tag to the back of the phone','nfc.start':'Start NFC reading','nfc.stop':'Stop scanning',
   'nfc.read':'Tag read','nfc.code':'Tag code','nfc.serial':'Chip serial number','nfc.content':'Tag content','nfc.or':'or','nfc.open':'Open code',
   'saha.title':'Field device (offline mode)','saha.lead':'While online, this device copies the profiles from the cloud. When the internet is down, tags are read from this copy with the field PIN; the reads are sent to the access log when the internet returns.',
@@ -329,6 +336,8 @@ const MSG = {
   'tag.cancelDone':['Etiketin iptal edildi; artık okutulsa da profilin görünmez.','Your tag is cancelled; your profile no longer appears when it is scanned.'],
   'tag.cancelFail':['İptal edilemedi: {e}','Could not cancel: {e}'],
   'tag.noNfc':['Bu cihazda NFC ile okuma yok. Etiket kodunu veya bağlantısını yazarak bağlayabilirsin.','No NFC reading on this device. You can link by typing the tag code or link.'],
+  'tag.iphoneMine':['Şimdi iPhone\'un üst kenarını etikete 1–2 saniye yaklaştır ve üstte çıkan bildirime dokun. Site yeniden açılır ve etiketini hesabına bağlama adımı gelir. Bildirim çıkmazsa kamerayı ve Uçak Modu\'nu kapat.','Now hold the top edge of the iPhone against the tag for 1–2 seconds and tap the notification at the top. The site opens again with the step to link the tag to your account. If no notification appears, close the camera and turn off Airplane Mode.'],
+  'tag.iphoneAdd':['iPhone\'un üst kenarını etikete yaklaştır ve üstte çıkan bildirime dokun. Açılan sayfada "Listeye ekle" düğmesine bas.','Hold the top edge of the iPhone against the tag and tap the notification at the top. On the page that opens, press “Add to list”.'],
   'tag.holdMine':['Etiketini telefonun arkasına yaklaştır…','Hold your tag to the back of the phone…'],
   'tag.notOurs':['Bu etiket HayatYanımda biçiminde değil.','This tag is not in HayatYanımda format.'],
   'tag.nfcFail':['NFC başlatılamadı: {e}','Could not start NFC: {e}'],
@@ -355,6 +364,7 @@ const MSG = {
   'btn.newAccount':['Bu benim, hesap oluştur','It is mine, create an account'],
   'btn.haveAccount':['Hesabım var, giriş yap','I have an account, sign in'],
   'btn.bind':['Bu etiketi profilime bağla','Link this tag to my profile'],
+  'btn.addList':['Listeye ekle ve yeni aktivasyon kodu üret','Add to list and create a new activation code'],
   'btn.offlineOpen':['Yerel kopyadan aç','Open from local copy'],
   'rozet.offline':['ÇEVRİMDIŞI','OFFLINE'],
   'saha.notSet':['Çevrimdışı veritabanı modu ayarlı değil (.env içinde SUPABASE_URL, SUPABASE_SERVICE_KEY ve HY_SAHA_PIN gerekli).','Offline database mode is not configured (.env needs SUPABASE_URL, SUPABASE_SERVICE_KEY and HY_SAHA_PIN).'],
@@ -604,7 +614,7 @@ async function hesabiYukle() {
   $('#staffBox').classList.toggle('hidden', !ROL.gorevli);
   $('#auditBox').classList.toggle('hidden', !ROL.yonetici);
   if (ROL.yonetici) erisimKayitlariniYukle();
-  try { await profilimiGetir(); profilimiCiz(); bekleyeniCiz(); }
+  try { await profilimiGetir(); profilimiCiz(); bekleyeniCiz(); onayaKaydir(); }
   catch (err) { say(profileStatus, 'acc.loadFail', { e: err.message }, true); }
 }
 
@@ -781,6 +791,8 @@ const ETIKET_ADRESI = 'https://emirnetwork.github.io/hayatnfc/';
 // (etiketteki ?tag= kodu hangi adreste olursa olsun okunur; bkz. docs/ETIKET_TASIMA.md).
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const KAYNAK_KODU = { 'NFC': 'nfc', 'BAĞLANTI': 'baglanti', 'ELLE': 'elle' };  // erişim kaydındaki "yöntem"
+// iPhone'da hiçbir tarayıcı Web NFC desteklemez; etiketi telefonun kendisi okur ve bağlantıyı (?tag=) açar.
+const IPHONE = /iPhone/.test(navigator.userAgent) && !('NDEFReader' in window);
 let nfcAbort = null;      // tarama durdurma kontrolü
 let yaziliyor = false;    // yazma sırasında okumaları yok say
 let sonKartCiz = null;    // dil değişince etiket sonucunu yeniden çizmek için
@@ -845,7 +857,13 @@ async function cevrimiciEslestir(kod, kaynak) {
     if (r.error && /PGRST202|schema cache|p_kaynak/i.test(r.error.message + (r.error.code || '')))
       r = await supabaseClient.rpc('etiket_oku', { p_token: kod });          // 04 SQL öncesi sürüm
     if (r.error) throw r.error;
-    if (!r.data.bulundu) { say(m, 'm.notFound', {}, true); return; }
+    if (!r.data.bulundu) {
+      // Görevlinin de kendi etiketi olabilir; yönetici ayrıca etiketi listeye ekleyebilir
+      say(m, 'm.notFound', {}, true);
+      aksiyonlar(`<button class="btn btn-primary" type="button" data-bagla="1">${esc(t('btn.bind'))}</button>` +
+        (ROL.yonetici ? `<button class="btn btn-ghost" type="button" data-listele="1">${esc(t('btn.addList'))}</button>` : ''));
+      return;
+    }
     const veri = { profil: r.data.profil, ogeler: r.data.ogeler || eskiAlanlar(r.data.profil) };
     const zaman = new Date();
     kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML(veri, { not: t('m.staffNote', { u: OTURUM.email, d: tarihTR(zaman) }) }); });
@@ -889,7 +907,13 @@ $('#tagActions').addEventListener('click', e => {
   const kod = window.sonEtiket?.kod; if (!kod) return;
   const kaydet = e.target.closest('[data-kaydet]');
   if (kaydet) { bekleyeniYaz(kod); authModu(kaydet.dataset.kaydet); showView('register'); return; }
-  if (e.target.closest('[data-bagla]')) { bekleyeniYaz(kod); showView('profile'); }
+  if (e.target.closest('[data-bagla]')) { bekleyeniYaz(kod); onayaGit = true; showView('profile'); return; }
+  const listele = e.target.closest('[data-listele]');
+  if (listele) {
+    listele.disabled = true;   // her basış yeni kod üretir ve öncekini geçersiz kılar
+    $('#writerPanel').open = true;
+    yazilmisEtiketiEkle(kod).then(() => $('#registerStatus').scrollIntoView({ block: 'center', behavior: 'smooth' }));
+  }
 });
 
 /* ---------- Saha cihazı: çevrimdışı veritabanı modu ----------
@@ -981,6 +1005,22 @@ function bekleyeniSil() {
   try { localStorage.removeItem(BEKLEYEN); } catch {}
   bekleyeniCiz();
 }
+// iPhone: "Etiketimi okut ve bağla"ya basan kişinin etiketi yeni sekmede açılır.
+// Bu işaret, 10 dakika içinde okutulan etiketi doğrudan bağlama onayına götürür.
+const BAGLAMA_NIYETI = 'hayatnfc-baglama-niyeti', NIYET_SURESI = 10 * 60 * 1000;
+function baglamaNiyetiYaz() { try { localStorage.setItem(BAGLAMA_NIYETI, String(Date.now())); } catch {} }
+function baglamaNiyetiAl() {
+  try {
+    const z = Number(localStorage.getItem(BAGLAMA_NIYETI));
+    localStorage.removeItem(BAGLAMA_NIYETI);
+    return !!z && Date.now() - z < NIYET_SURESI;
+  } catch { return false; }
+}
+let onayaGit = false;   // Hesabım yüklenince bağlama onayı ekrana gelsin (küçük ekranda aşağıda kalıyor)
+function onayaKaydir() {
+  if (onayaGit && bekleyenEtiket()) $('#pendingTag').scrollIntoView({ block: 'center' });
+  onayaGit = false;
+}
 function bekleyeniCiz() {
   const kod = bekleyenEtiket(), profilVar = !!PROFILIM?.profil;
   $('#pendingTag').classList.toggle('hidden', !kod);
@@ -1063,12 +1103,21 @@ async function tekEtiketOku(el, okununca) {
     say(el, 'tag.holdMine');
   } catch (err) { say(el, 'tag.nfcFail', { e: err.message }, true); }
 }
-$('#myTagScanBtn').addEventListener('click', () => tekEtiketOku($('#myTagStatus'), etiketiBeklemeyeAl));
+$('#myTagScanBtn').addEventListener('click', () => {
+  if (IPHONE) { baglamaNiyetiYaz(); say($('#myTagStatus'), 'tag.iphoneMine'); return; }
+  tekEtiketOku($('#myTagStatus'), etiketiBeklemeyeAl);
+});
 
 /* ---- NFC okuma / yazma ---- */
 function nfcDestekDurumu() {
   const el = $('#nfcSupport'), btn = $('#scanBtn'), wbtn = $('#writeTagBtn');
   $('#tagBaseUrl').textContent = ETIKET_ADRESI + '?tag=…';
+  if (IPHONE) {   // çalışmayan düğme yerine adımları göster
+    $('#iphoneSteps').classList.remove('hidden');
+    ['#nfcHold', '#nfcSupport', '#scanBtn'].forEach(x => $(x).classList.add('hidden'));
+    wbtn.disabled = $('#migrateTagBtn').disabled = true;
+    return;
+  }
   if (!window.isSecureContext) { say(el, 'nfc.needHttps', {}, true); btn.disabled = wbtn.disabled = $('#migrateTagBtn').disabled = true; return; }
   if (!('NDEFReader' in window)) { say(el, 'nfc.noSupport'); btn.disabled = wbtn.disabled = $('#migrateTagBtn').disabled = true; return; }
   say(el, 'nfc.ok');
@@ -1123,7 +1172,10 @@ async function yazilmisEtiketiEkle(kod) {
   try { await etiketiListeyeEkle(kod); say(el, 'reg.done', { k: kod }); }
   catch (err) { say(el, 'reg.fail', { e: err.message }, true); }
 }
-$('#registerTagScanBtn').addEventListener('click', () => tekEtiketOku($('#registerStatus'), yazilmisEtiketiEkle));
+$('#registerTagScanBtn').addEventListener('click', () => {
+  if (IPHONE) { say($('#registerStatus'), 'tag.iphoneAdd'); return; }
+  tekEtiketOku($('#registerStatus'), yazilmisEtiketiEkle);
+});
 $('#registerTagForm').addEventListener('submit', e => {
   e.preventDefault();
   const kod = etiketKodunuCikar(new FormData(e.target).get('kod'));
@@ -1224,7 +1276,7 @@ if (supabaseClient) {
    ------------------------------------------------------------- */
 (async function acilis() {
   try { if (localStorage.getItem('hayatnfc-lang') === 'en') applyLang('en'); } catch {}
-  say($('#scanStatus'), 'nfc.idle');
+  if (!IPHONE) say($('#scanStatus'), 'nfc.idle');
   nfcDestekDurumu();
   await oturumuYenile();
   const params = new URLSearchParams(location.search);
@@ -1236,9 +1288,16 @@ if (supabaseClient) {
     if (OTURUM) showView('profile', { scroll: false });
     else { authModu('login'); say(loginStatus, 'pend.login'); showView('register', { scroll: false }); }
   } else if (params.get('tag')) {
-    showView('nfc', { scroll: false });
-    etiketiAc(params.get('tag'), 'BAĞLANTI');
-    say($('#scanStatus'), 'nfc.fromLink');
+    const kod = etiketKodunuCikar(params.get('tag'));
+    if (baglamaNiyetiAl() && OTURUM && kod) {
+      bekleyeniYaz(kod); onayaGit = true;
+      history.replaceState(null, '', location.pathname);
+      showView('profile', { scroll: false });
+    } else {
+      showView('nfc', { scroll: false });
+      etiketiAc(params.get('tag'), 'BAĞLANTI');
+      say($('#scanStatus'), 'nfc.fromLink');
+    }
   } else if (params.get('demo')) {
     scrollToSection('demo');
   } else if (['register', 'profile', 'edit', 'responder', 'nfc'].includes(hash)) {

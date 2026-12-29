@@ -575,7 +575,26 @@
   </div>
   <div class="panel nfc-reader">
     <div class="reader-icon" aria-hidden="true"><span></span>⌁</div>
-    <h3 data-i18n="nfc.hold">NFC etiketini telefonun arkasına yaklaştır</h3>
+    <!-- Yalnızca iPhone: Safari'de NFC düğmesi çalışamaz, etiketi telefonun kendisi okur -->
+    <div id="iphoneSteps" class="iphone-steps hidden">
+      <h3 data-i18n="ip.title">iPhone ile etiket okutma</h3>
+      <p class="form-hint" data-i18n="ip.lead">iPhone'da basılacak bir düğme yok; etiketi telefonun kendisi okur.</p>
+      <ol>
+        <li data-i18n="ip.s1">Telefonun kilidini aç, ekran açık kalsın.</li>
+        <li data-i18n="ip.s2">iPhone'un üst kenarını etikete 1–2 saniye yaklaştır.</li>
+        <li data-i18n="ip.s3">Üstte çıkan bildirime dokun. Sonuç bu sitede açılır.</li>
+      </ol>
+      <details>
+        <summary data-i18n="ip.help">Bildirim çıkmıyor mu?</summary>
+        <ul>
+          <li data-i18n="ip.h1">Kamerayı ve Apple Pay'i kapat, Uçak Modu'nu kapat.</li>
+          <li data-i18n="ip.h2">iPhone 7, 8 ve X'te önce Denetim Merkezi'ni açıp NFC Etiket Okuyucu düğmesine dokun.</li>
+          <li data-i18n="ip.h3">Bildirim "404" sayfası açıyorsa etikette eski site adresi yazılıdır. Bir Android telefonla, "Eski etiketi yeni adrese taşı" bölümünden bir kez güncellenmelidir.</li>
+          <li data-i18n="ip.h4">Boş etikette bildirim çıkmaz; önce etiketin hazırlanması gerekir.</li>
+        </ul>
+      </details>
+    </div>
+    <h3 id="nfcHold" data-i18n="nfc.hold">NFC etiketini telefonun arkasına yaklaştır</h3>
     <p id="nfcSupport" class="form-hint"></p>
     <div class="nfc-actions">
       <button id="scanBtn" class="btn btn-primary" type="button" data-i18n="nfc.start">NFC okumayı başlat</button>
