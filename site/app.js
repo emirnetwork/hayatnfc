@@ -222,6 +222,8 @@ Object.assign(EN, {
   'auth.haveAccount':'Already have an account?','auth.toLogin':'Sign in',
   'auth.loginTitle':'Sign in','auth.loginSub':'Responder accounts go straight to the responder panel after signing in.',
   'auth.loginBtn':'Sign in','auth.noAccount':'No account yet?','auth.toSignup':'Create one',
+  'auth.or':'or','auth.google':'Continue with Google','auth.googleNote':'We receive only your name, email address and profile photo from Google. Your health profile is not shared with Google.',
+  'edit.welcome':'Your account is ready and your health profile is still empty. You can fill it in below. Unless you give explicit consent, nobody except authorised responders sees your information.',
   'auth.note':'The verification link is sent to your email; sign in after verifying. Creating an account saves no health data; you fill in your profile separately.',
   'acc.kicker':'MY ACCOUNT','acc.title':'My account','acc.edit':'Edit profile','acc.logout':'Sign out',
   'acc.profileTitle':'My health profile','acc.profileSub':'This is exactly how it looks when your tag is scanned.',
@@ -280,6 +282,10 @@ const MSG = {
   'login.verifyFirst':['Önce e-postanı doğrula, sonra yeniden giriş yap.','Verify your email first, then sign in again.'],
   'login.ok':['Giriş başarılı.','Signed in.'],
   'login.fail':['Giriş yapılamadı: {e}','Could not sign in: {e}'],
+  'google.wait':['Google sayfasına yönlendiriliyorsun…','Taking you to Google…'],
+  'google.cancel':['Google ile giriş tamamlanmadı. Yeniden deneyebilir ya da e-posta ve parolanla girebilirsin.','Google sign-in was not completed. Try again, or sign in with your email and password.'],
+  'google.fail':['Google ile giriş yapılamadı: {e}','Could not sign in with Google: {e}'],
+  'google.noSession':['oturum açılamadı','no session was created'],
   'logout.done':['Oturum kapatıldı.','Signed out.'],
   'acc.noProfile':['Henüz sağlık profilin yok. Düzenle sayfasından oluşturabilirsin.','You have no health profile yet. Create one on the edit page.'],
   'acc.create':['Profilimi oluştur','Create my profile'],
@@ -449,6 +455,9 @@ $$('.lang-btn').forEach(b => b.addEventListener('click', () => applyLang(b.datas
 const SUPABASE_URL = 'https://gcvzucqqdwdqlqaooaqy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ug_reIhOvpfRIRk7YeYpvQ_xgcg2ve9';
 
+// Google'dan dönüş bilgisi (#access_token=… veya #error=…). İstemci adresi temizlemeden ÖNCE okunmalı.
+const DONUS = new URLSearchParams(location.hash.slice(1) || location.search);
+
 // CDN yüklenemezse tanıtım sayfası yine çalışsın diye istemci korumalı oluşturulur
 const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 function requireClient() { if (!supabaseClient) throw new Error(t('err.noLib')); return supabaseClient; }
@@ -518,6 +527,15 @@ signupForm.addEventListener('submit', async e => {
   finally { btn.disabled = false; }
 });
 
+/** Giriş yapmadan önce bir etiket okutulduysa onu açar. */
+function girisOncesiEtiketiAc() {
+  const kod = sessionStorage.getItem('bekleyenEtiket');
+  sessionStorage.removeItem('bekleyenEtiket');
+  if (!kod || bekleyenEtiket()) return false;
+  showView('nfc'); etiketiAc(kod, 'BAĞLANTI');
+  return true;
+}
+
 // Tek giriş formu: görevli hesapları otomatik olarak görevli paneline (Hesabım) gider
 loginForm.addEventListener('submit', async e => {
   e.preventDefault();
@@ -530,13 +548,70 @@ loginForm.addEventListener('submit', async e => {
     if (!data.user?.email_confirmed_at) { await client.auth.signOut(); throw new Error(t('login.verifyFirst')); }
     await oturumuYenile();
     say(loginStatus, 'login.ok'); loginForm.reset();
-    const bekleyen = sessionStorage.getItem('bekleyenEtiket');
-    sessionStorage.removeItem('bekleyenEtiket');
-    if (bekleyen && !bekleyenEtiket()) { showView('nfc'); etiketiAc(bekleyen, 'BAĞLANTI'); }
-    else showView('profile');
+    if (!girisOncesiEtiketiAc()) showView('profile');
   } catch (err) { say(loginStatus, 'login.fail', { e: err.message }, true); }
   finally { btn.disabled = false; }
 });
+
+/* ---- Google ile giriş ----
+   Düğme yalnızca Supabase'de Google girişi açıksa görünür (Authentication → Sign In / Providers → Google).
+   Aynı doğrulanmış e-postayla açılmış hesap varsa Supabase ikisini birleştirir; profil ve rol korunur. */
+const GOOGLE_BEKLIYOR = 'hayatnfc-google';
+
+async function googleDugmesiniHazirla() {
+  // Saha cihazı gibi başka adreslerde gösterme: Google girişi canlı siteye döner
+  if (!supabaseClient || !SITE_URL.startsWith(ETIKET_ADRESI)) return;
+  try {
+    const r = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+    const acik = r.ok && (await r.json()).external?.google === true;
+    $$('.google-giris').forEach(el => el.classList.toggle('hidden', !acik));
+  } catch {}   // ayar okunamazsa düğme gizli kalır, e-posta ile giriş çalışır
+}
+const googleDugmeleri = kapali => $$('.google-btn').forEach(b => { b.disabled = kapali; });
+
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('.google-btn');
+  if (!btn) return;
+  const el = btn.closest('#signupPane') ? signupStatus : loginStatus;
+  googleDugmeleri(true); say(el, 'google.wait');
+  try {
+    sessionStorage.setItem(GOOGLE_BEKLIYOR, '1');
+    const { error } = await requireClient().auth.signInWithOAuth({
+      provider: 'google', options: { redirectTo: SITE_URL, queryParams: { prompt: 'select_account' } }
+    });
+    if (error) throw error;
+  } catch (err) {
+    sessionStorage.removeItem(GOOGLE_BEKLIYOR);
+    say(el, 'google.fail', { e: err.message }, true); googleDugmeleri(false);
+  }
+});
+// Google sayfasından tarayıcının geri tuşuyla dönülürse düğme yeniden kullanılabilsin
+window.addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  sessionStorage.removeItem(GOOGLE_BEKLIYOR);
+  googleDugmeleri(false); status(loginStatus, ''); status(signupStatus, '');
+});
+
+/** Google'dan dönüldüyse doğru ekranı açar ve true döner. */
+async function googleDonusu() {
+  const bekliyordu = sessionStorage.getItem(GOOGLE_BEKLIYOR);
+  sessionStorage.removeItem(GOOGLE_BEKLIYOR);
+  if (!bekliyordu || !(DONUS.has('access_token') || DONUS.has('error'))) return false;
+  history.replaceState(null, '', location.pathname);
+  if (DONUS.has('error') || !OTURUM) {
+    const vazgecti = DONUS.get('error') === 'access_denied' && !DONUS.get('error_code');
+    authModu('login'); showView('register', { scroll: false });
+    if (vazgecti) say(loginStatus, 'google.cancel', {}, true);
+    else say(loginStatus, 'google.fail', { e: DONUS.get('error_description') || t('google.noSession') }, true);
+    return true;
+  }
+  if (girisOncesiEtiketiAc()) return true;
+  // İlk kez gelenin profili yoktur: açık rıza seçiminin de olduğu profil formuna gider
+  let yeni = false;
+  if (!ROL.gorevli) { try { await profilimiGetir(); yeni = !PROFILIM.profil; } catch {} }
+  showView(yeni ? 'edit' : 'profile', { scroll: false });
+  return true;
+}
 
 $('#profileLogoutBtn').addEventListener('click', async () => {
   if (supabaseClient) await supabaseClient.auth.signOut();
@@ -845,6 +920,7 @@ async function duzenlemeyiYukle() {
   try { if (!PROFILIM) await profilimiGetir(); }
   catch (err) { say(editStatus, 'acc.loadFail', { e: err.message }, true); return; }
   const p = PROFILIM.profil;
+  $('#editWelcome')?.classList.toggle('hidden', !!p);
   field('fullName').value  = p?.full_name || '';
   field('birthDate').value = p?.birth_date ? tarihGoster(p.birth_date) : '';
   field('bloodType').value = p?.blood_type || 'Bilinmiyor';
@@ -1421,7 +1497,9 @@ if (supabaseClient) {
   try { if (localStorage.getItem('hayatnfc-lang') === 'en') applyLang('en'); } catch {}
   if (!IPHONE) say($('#scanStatus'), 'nfc.idle');
   nfcDestekDurumu();
+  googleDugmesiniHazirla();
   await oturumuYenile();
+  if (await googleDonusu()) return;
   const params = new URLSearchParams(location.search);
   const hash = location.hash.replace('#', '');
   const kaydet = params.get('kaydet');

@@ -130,3 +130,17 @@ SQL Editor'da `11_profil_fotografi.sql` dosyasını çalıştırın (10'dan sonr
 
 **Kendi sunucusuna taşırken:** kovadaki klasörleri olduğu gibi kopyalayın, `foto_yolu` değerleri değişmez. Dosyayı verecek
 sunucu, izin için `hayatnfc_foto_gorebilir(yol)` fonksiyonunu çağırabilir; `storage.` ile başlayan politikalar yalnızca Supabase içindir.
+
+## 11) Google ile giriş
+Sitedeki **Google ile devam et** düğmesi, Supabase'de Google girişi açılana kadar gizlidir; açılınca kendiliğinden görünür. SQL gerekmez.
+
+1. [Google Auth Platform](https://console.cloud.google.com/auth/overview)'da proje açın, **Get started** ile uygulama adını ve e-postayı girin, kitleyi (**Audience**) **External** seçin.
+2. **Clients → Create client → Web application**:
+   - Authorized JavaScript origins: `https://emirnetwork.github.io`
+   - Authorized redirect URIs: `https://gcvzucqqdwdqlqaooaqy.supabase.co/auth/v1/callback`
+3. **Audience → Publish app** deyin.
+4. Supabase'de **Authentication → Sign In / Providers → Google**'ı açıp Client ID ve Client Secret'ı girin, kaydedin.
+
+Client Secret yalnızca Supabase'e girilir; depoya veya sohbete yazmayın.
+İlk kez gelen kişi boş profil formuna yönlenir; açık rıza başlangıçta kapalıdır.
+Aynı doğrulanmış e-postayla açılmış bir hesap varsa Supabase ikisini birleştirir.
