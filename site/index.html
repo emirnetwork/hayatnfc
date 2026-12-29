@@ -140,7 +140,7 @@
           <span class="step-no">1</span>
           <h3 data-i18n="how.s1t">Profilini oluştur</h3>
           <p data-i18n="how.s1p">E-posta ile hesap aç, doğrula ve sağlık profilini ayrı ekranda doldur. Bilgilerin yalnızca senin hesabına bağlı kayıtta tutulur.</p>
-          <button class="text-link" data-view="register"><span data-i18n="how.s1cta">Hesap oluştur</span> →</button>
+          <button class="text-link" data-view="register" data-auth-mode="signup"><span data-i18n="how.s1cta">Hesap oluştur</span> →</button>
         </li>
         <li class="step">
           <span class="step-no">2</span>
@@ -403,7 +403,7 @@
         <p data-i18n="cta.lead">Test verisiyle hesap aç, sağlık profilini kaydet ve akışı uçtan uca incele.</p>
       </div>
       <div class="cta-actions">
-        <button class="btn btn-light" data-view="register"><span data-i18n="cta.btn1">Hesap oluştur</span> →</button>
+        <button class="btn btn-light" data-view="register" data-auth-mode="signup"><span data-i18n="cta.btn1">Hesap oluştur</span> →</button>
         <button class="btn btn-outline-light" data-scroll="demo" data-i18n="cta.btn2">Örnek profil</button>
       </div>
     </div>
@@ -418,12 +418,12 @@
 </section>
 
 <!-- =========================================================
-     KAYIT / GİRİŞ  (önce kayıt; "Zaten hesabım var" ile giriş)
+     KAYIT / GİRİŞ  (önce giriş; "Hesabın yok mu? Kayıt ol" ile kayıt)
      Giriş yapan hesap görevliyse otomatik olarak görevli paneli açılır.
      ========================================================= -->
 <section id="register" class="view wrap" aria-label="Kayıt ve giriş">
   <div class="auth-wrap">
-    <div id="signupPane" class="panel form-panel auth-card">
+    <div id="signupPane" class="panel form-panel auth-card hidden">
       <div class="panel-heading"><span class="panel-icon" aria-hidden="true">＋</span><div><h3 data-i18n="auth.signupTitle">Hesap oluştur</h3><p data-i18n="auth.signupSub">Önce hesabını aç, sonra sağlık profilini doldur.</p></div></div>
       <form id="signupForm">
         <label><span data-i18n="f.email">E-posta</span><input name="email" type="email" required autocomplete="email" data-i18n-ph="f.emailNewPh" placeholder="ornek@eposta.com"></label>
@@ -434,7 +434,7 @@
       <p class="auth-switch"><span data-i18n="auth.haveAccount">Zaten hesabın var mı?</span> <button type="button" class="link-btn" data-auth="login" data-i18n="auth.toLogin">Giriş yap</button></p>
     </div>
 
-    <div id="loginPane" class="panel form-panel auth-card hidden">
+    <div id="loginPane" class="panel form-panel auth-card">
       <div class="panel-heading"><span class="panel-icon" aria-hidden="true">↪</span><div><h3 data-i18n="auth.loginTitle">Giriş yap</h3><p data-i18n="auth.loginSub">Görevli hesapları giriş sonrası doğrudan görevli paneline yönlenir.</p></div></div>
       <form id="participantLoginForm">
         <label><span data-i18n="f.email">E-posta</span><input name="email" type="email" required autocomplete="username" data-i18n-ph="f.emailPh" placeholder="Kayıtlı e-posta adresin"></label>
@@ -475,7 +475,7 @@
       <div class="dashboard-top"><div><h3 data-i18n="audit.title">Erişim kayıtları</h3><p data-i18n="audit.lead">Yalnızca yöneticiler görür. Son 30 işlem ve hangi yolla yapıldığı.</p></div>
         <button id="auditRefreshBtn" class="btn btn-ghost" type="button" data-i18n="audit.refresh">Yenile</button></div>
       <div class="table-wrap"><table class="audit-table"><thead><tr>
-        <th data-i18n="audit.time">Zaman</th><th data-i18n="audit.action">İşlem</th><th data-i18n="audit.method">Yöntem</th><th data-i18n="audit.staff">Okuyan</th><th data-i18n="audit.person">Kişi</th>
+        <th data-i18n="audit.time">Zaman</th><th data-i18n="audit.action">İşlem</th><th data-i18n="audit.method">Yöntem</th><th data-i18n="audit.staff">Okuyan</th><th data-i18n="audit.person">Kişi</th><th data-i18n="audit.tag">Etiket ID</th>
       </tr></thead><tbody id="auditRows"></tbody></table></div>
     </div>
   </div>
@@ -602,14 +602,15 @@
     </div>
     <div id="tagResult" class="tag-result hidden" aria-live="polite">
       <div class="tag-result-head"><strong data-i18n="nfc.read">Etiket okundu</strong><span id="tagSource" class="tag">NFC</span></div>
-      <div class="record-details">
-        <div class="detail"><small data-i18n="nfc.code">Etiket kodu</small><span id="tagToken">–</span></div>
-        <div class="detail"><small data-i18n="nfc.serial">Çip seri numarası</small><span id="tagSerial">–</span></div>
-        <div class="detail"><small data-i18n="nfc.content">Etiketteki içerik</small><span id="tagContent">–</span></div>
-      </div>
       <p id="tagMatch" class="form-hint"></p>
       <div id="tagProfile" class="tag-profile hidden"></div>
       <div id="tagActions" class="nfc-actions hidden"></div>
+      <div class="record-details">
+        <div class="detail"><small data-i18n="nfc.code">Etiket kodu</small><span id="tagToken">–</span></div>
+        <div class="detail"><small data-i18n="nfc.tagId">Etiket ID</small><span id="tagId">–</span></div>
+        <div class="detail"><small data-i18n="nfc.serial">Çip seri numarası</small><span id="tagSerial">–</span></div>
+        <div class="detail"><small data-i18n="nfc.content">Etiketteki içerik</small><span id="tagContent">–</span></div>
+      </div>
     </div>
     <div class="or-line"><span data-i18n="nfc.or">veya</span></div>
     <form id="manualTagForm" class="manual-tag">
