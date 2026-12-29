@@ -423,6 +423,7 @@ textarea{resize:vertical}
 .account-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--ink)!important;border-radius:999px!important;padding:6px 14px 6px 6px!important}
 .account-btn .person-ic{width:28px;height:28px;border-radius:50%;background:var(--ink);padding:5px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;flex:none}
 .account-btn.signed-in .person-ic{background:var(--teal)}
+.account-photo{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none}
 .account-btn.active,.account-btn:hover{border-color:var(--ink)!important}
 
 /* ---------- Kayıt / giriş ---------- */

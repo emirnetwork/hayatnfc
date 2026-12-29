@@ -491,6 +491,7 @@ async function oturumuYenile() {
 function yetkiArayuzu() {
   $('#accountLabel').textContent = OTURUM ? t('nav.me') : t('nav.signin');
   $('#accountBtn').classList.toggle('signed-in', !!OTURUM);
+  menuFotosunuYukle();
   $('#writerPanel').classList.toggle('hidden', !ROL.yonetici);
   gizliIdCiz();   // oturum kapanınca gizli ID ekranda kalmasın
   sahaPaneliniGuncelle();
@@ -681,6 +682,26 @@ function fotoCiz(el, adres) {
   const img = new Image(); img.alt = t('foto.alt'); img.src = adres;
   el.replaceChildren(img); el.classList.remove('bos');
 }
+/** Üst menüdeki "Hesabım" düğmesi: fotoğraf varsa kişi simgesinin yerine geçer, yoksa veya açılamazsa simge kalır. */
+let menuYolu = null;
+function menuFotosu(yol) {
+  yol = (OTURUM && yol) || null;
+  if (yol === menuYolu) return;
+  menuYolu = yol;
+  const img = $('#accountPhoto'), goster = v => { img.classList.toggle('hidden', !v); $('#accountBtn .person-ic').classList.toggle('hidden', v); };
+  if (!yol) { goster(false); img.removeAttribute('src'); return; }
+  fotoIndir(yol)
+    .then(adres => { if (menuYolu === yol) { img.src = adres; goster(true); } })
+    .catch(() => { if (menuYolu === yol) { menuYolu = null; goster(false); } });
+}
+async function menuFotosunuYukle() {
+  const kisi = OTURUM?.id;
+  if (!kisi) { menuFotosu(null); return; }
+  try {
+    const { data, error } = await supabaseClient.from('participant_profiles').select('foto_yolu').eq('id', kisi).maybeSingle();
+    if (!error && OTURUM?.id === kisi) menuFotosu(data?.foto_yolu);
+  } catch {}
+}
 /** Çizilmiş karttaki fotoğraf yerini doldurur. Kart fotoğrafı beklemez; açılamazsa yer kaldırılır. */
 function fotolariDoldur(kok) {
   $$('.profil-foto[data-yol]', kok).forEach(el => fotoIndir(el.dataset.yol)
@@ -741,6 +762,7 @@ async function profilimiGetir() {
   const r = await supabaseClient.from('profile_items').select('kategori,baslik,deger,gorunurluk,sira').eq('owner_id', OTURUM.id).order('sira');
   if (r.error) { eski = true; ogeler = p ? eskiAlanlar(p) : []; } else ogeler = r.data;
   PROFILIM = { profil: p, ogeler, eski };
+  menuFotosu(p?.foto_yolu);
 }
 
 async function hesabiYukle() {
