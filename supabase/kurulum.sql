@@ -4,7 +4,7 @@
 -- Yeni ve boş bir Supabase projesinde SQL Editor → New query içine
 -- bu dosyanın tamamını yapıştırıp Run deyin. Başka dosya gerekmez.
 --
--- Bu dosya, eski 00–11 numaralı dosyaların sırayla çalıştırılmasıyla
+-- Bu dosya, eski 00–13 numaralı dosyaların sırayla çalıştırılmasıyla
 -- oluşan son durumun aynısını kurar (29.12.2026). Eski dosyalar
 -- supabase/gecmis/ klasöründe geçmiş için duruyor; yeni kurulumda çalıştırmayın.
 --
@@ -32,6 +32,13 @@ CREATE TABLE public.access_audit (
     accessed_at timestamp with time zone DEFAULT now() NOT NULL,
     kaynak text,
     token_hash text
+);
+
+CREATE TABLE public.etiket_kodlari (
+    token_hash text NOT NULL,
+    kod text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT etiket_kodlari_pkey PRIMARY KEY (token_hash)
 );
 
 CREATE TABLE public.nfc_tags (
@@ -171,6 +178,18 @@ CREATE FUNCTION public.hayatnfc_etiket_id(p_token_hash text) RETURNS text
     SET search_path TO 'pg_catalog', 'public'
     AS $$ select upper(left(p_token_hash, 4) || '-' || substr(p_token_hash, 5, 4)) $$;
 
+CREATE FUNCTION public.hayatnfc_kod_kaydet(p_token text) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+declare
+  v_hash text := etiket_hash(p_token);
+begin
+  insert into etiket_kodlari (token_hash, kod) values (v_hash, p_token)
+  on conflict (token_hash) do nothing;
+  return v_hash;
+end $$;
+
 CREATE FUNCTION public.hayatnfc_foto_gorebilir(p_yol text) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public'
@@ -244,7 +263,7 @@ begin
   return new;
 end $$;
 
-CREATE FUNCTION public.erisim_kayitlari(p_limit integer DEFAULT 30) RETURNS TABLE(zaman timestamp with time zone, islem text, gorevli text, kisi text, kaynak text, etiket text)
+CREATE FUNCTION public.erisim_kayitlari(p_limit integer DEFAULT 30) RETURNS TABLE(zaman timestamp with time zone, islem text, gorevli text, kisi text, kaynak text, etiket text, kod text)
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public'
     AS $$
@@ -257,10 +276,12 @@ begin
            coalesce(u.email, '—')::text,
            coalesce(p.full_name, '—')::text,
            a.kaynak,
-           hayatnfc_etiket_id(a.token_hash)
+           hayatnfc_etiket_id(a.token_hash),
+           k.kod
       from access_audit a
       left join auth.users u on u.id = a.staff_user_id
       left join participant_profiles p on p.id = a.participant_id
+      left join etiket_kodlari k on k.token_hash = a.token_hash
      order by a.accessed_at desc
      limit least(greatest(p_limit, 1), 200);
 end $$;
@@ -329,7 +350,7 @@ begin
   do update set token_hash = excluded.token_hash, is_active = true, created_at = now();
 
   insert into access_audit (staff_user_id, participant_id, action, token_hash)
-  values (null, v_uid, 'etiket_baglandi', v_hash);
+  values (null, v_uid, 'etiket_baglandi', hayatnfc_kod_kaydet(p_token));
 
   return json_build_object('durum', 'baglandi');
 end $_$;
@@ -365,7 +386,7 @@ begin
   if not gorevli_mi() and not (p.acik_ad or p.acik_dogum or p.acik_kan)
      and not exists (select 1 from profile_items where owner_id = p.id and gorunurluk = 'herkes') then
     insert into access_audit (staff_user_id, participant_id, action, kaynak, token_hash)
-    values (null, p.id, 'herkese_acik_okundu', hayatnfc_kaynak(p_kaynak), etiket_hash(p_token));
+    values (null, p.id, 'herkese_acik_okundu', hayatnfc_kaynak(p_kaynak), hayatnfc_kod_kaydet(p_token));
   end if;
   return json_build_object('yol', p.foto_yolu, 'gorunurluk', case when p.acik_foto then 'herkes' else 'gorevli' end);
 end $_$;
@@ -409,7 +430,7 @@ begin
   -- Gerçekten bir bilgi gösterildiyse erişim kaydına yaz
   if v_profil <> '{}'::jsonb or json_array_length(v_ogeler) > 0 then
     insert into access_audit (staff_user_id, participant_id, action, kaynak, token_hash)
-    values (null, v_pid, 'herkese_acik_okundu', hayatnfc_kaynak(p_kaynak), etiket_hash(p_token));
+    values (null, v_pid, 'herkese_acik_okundu', hayatnfc_kaynak(p_kaynak), hayatnfc_kod_kaydet(p_token));
   end if;
 
   return json_build_object('bulundu', true, 'profil', nullif(v_profil, '{}'::jsonb), 'ogeler', v_ogeler);
@@ -448,7 +469,7 @@ begin
 
   if v_pid is null then
     insert into access_audit (staff_user_id, participant_id, action, kaynak, token_hash)
-    values (auth.uid(), null, 'etiket_bulunamadi', hayatnfc_kaynak(p_kaynak), etiket_hash(p_token));
+    values (auth.uid(), null, 'etiket_bulunamadi', hayatnfc_kaynak(p_kaynak), hayatnfc_kod_kaydet(p_token));
     return json_build_object('bulundu', false);
   end if;
 
@@ -458,7 +479,7 @@ begin
     from participant_profiles where id = v_pid;
 
   insert into access_audit (staff_user_id, participant_id, action, kaynak, token_hash)
-  values (auth.uid(), v_pid, 'etiket_okundu', hayatnfc_kaynak(p_kaynak), etiket_hash(p_token));
+  values (auth.uid(), v_pid, 'etiket_okundu', hayatnfc_kaynak(p_kaynak), hayatnfc_kod_kaydet(p_token));
 
   return json_build_object('bulundu', true, 'profil', v_profil,
                            'ogeler', hayatnfc_ogeler(v_pid, false));
@@ -559,10 +580,11 @@ CREATE TRIGGER hayatnfc_riza_zamani BEFORE INSERT OR UPDATE ON public.participan
 
 -- =====================================================================
 -- 5) Satır güvenliği (RLS) ve politikalar
--- nfc_tags, access_audit, staff_roles ve uretilen_etiketler bilerek politikasızdır: onlara yalnızca fonksiyonlar erişir.
+-- nfc_tags, access_audit, staff_roles, uretilen_etiketler ve etiket_kodlari bilerek politikasızdır: onlara yalnızca fonksiyonlar erişir.
 -- =====================================================================
 
 ALTER TABLE public.access_audit ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.etiket_kodlari ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.nfc_tags ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.participant_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profile_items ENABLE ROW LEVEL SECURITY;
@@ -583,7 +605,7 @@ CREATE POLICY hayatnfc_kendi_profilini_gunceller ON public.participant_profiles 
 -- Supabase yeni nesnelere varsayılan olarak anon/authenticated izni verir; önce hepsi kapatılır, sonra yalnızca gerekenler açılır.
 -- =====================================================================
 
-revoke all on public.access_audit, public.nfc_tags, public.participant_profiles, public.profile_items, public.staff_roles, public.uretilen_etiketler from anon, authenticated;
+revoke all on public.access_audit, public.etiket_kodlari, public.nfc_tags, public.participant_profiles, public.profile_items, public.staff_roles, public.uretilen_etiketler from anon, authenticated;
 revoke all on all functions in schema public from public, anon, authenticated;
 revoke all on all sequences in schema public from anon, authenticated;
 
@@ -623,6 +645,8 @@ REVOKE ALL ON FUNCTION public.hayatnfc_aktivasyon_hash(p_token_hash text, p_kod 
 GRANT ALL ON FUNCTION public.hayatnfc_aktivasyon_hash(p_token_hash text, p_kod text) TO service_role;
 REVOKE ALL ON FUNCTION public.hayatnfc_etiket_id(p_token_hash text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.hayatnfc_etiket_id(p_token_hash text) TO service_role;
+REVOKE ALL ON FUNCTION public.hayatnfc_kod_kaydet(p_token text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.hayatnfc_kod_kaydet(p_token text) TO service_role;
 REVOKE ALL ON FUNCTION public.hayatnfc_foto_gorebilir(p_yol text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.hayatnfc_foto_gorebilir(p_yol text) TO anon;
 GRANT ALL ON FUNCTION public.hayatnfc_foto_gorebilir(p_yol text) TO authenticated;
@@ -654,6 +678,7 @@ GRANT ALL ON TABLE public.access_audit TO service_role;
 GRANT ALL ON SEQUENCE public.access_audit_id_seq TO anon;
 GRANT ALL ON SEQUENCE public.access_audit_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.access_audit_id_seq TO service_role;
+GRANT ALL ON TABLE public.etiket_kodlari TO service_role;
 GRANT ALL ON TABLE public.nfc_tags TO service_role;
 GRANT ALL ON TABLE public.participant_profiles TO service_role;
 GRANT SELECT,INSERT,UPDATE ON TABLE public.participant_profiles TO authenticated;

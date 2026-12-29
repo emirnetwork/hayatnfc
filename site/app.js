@@ -192,7 +192,7 @@ const EN = {
   'trust.c1t':'Two-layer access','trust.c1p':'Basic emergency info and the full health profile are separate. Scanning a tag alone does not open the full profile.',
   'trust.c2t':'Responder verification','trust.c2p':'Responder roles are assigned only by an administrator. Users cannot give themselves a role.',
   'trust.c3t':'Row-level security','trust.c3p':'Thanks to Supabase RLS policies, each user can read and update only their own record.',
-  'trust.c4t':'No data on the tag','trust.c4p':'The tag holds a random key, not health data. The database stores only a SHA-256 hash of that key.',
+  'trust.c4t':'No data on the tag','trust.c4p':'The tag holds a random key, not health data. The key is not shown on the public screen; in the access log only an administrator can see it.',
   'trust.c5t':'Access log','trust.c5p':'Responder views are designed to be written to the access_audit table.',
   'trust.c6t':'Explicit consent & KVKK','trust.c6p':'The data is only what the person saves themselves. Guardian consent, KVKK and a security review are required before real use.',
   'who.kicker':'WHO IT IS FOR','who.title':'For anyone whose condition must speak when they cannot.',
@@ -231,7 +231,7 @@ Object.assign(EN, {
   'staff.title':'Responder panel','staff.lead':'Scan a tag to see only that person’s emergency profile. There is no list of all profiles; every view is written to the access log.',
   'staff.scan':'Read tag',
   'audit.title':'Access log','audit.lead':'Admins only. The last 30 actions and how each was made.','audit.refresh':'Refresh',
-  'audit.time':'Time','audit.action':'Action','audit.method':'Method','audit.staff':'Read by','audit.person':'Person','audit.tag':'Tag ID',
+  'audit.time':'Time','audit.action':'Action','audit.method':'Method','audit.staff':'Read by','audit.person':'Person','audit.tag':'Tag ID','audit.code':'Secret ID',
   'tag.mineTitle':'My tag','tag.mineScan':'Scan and link my tag','tag.codePh':'Tag code or link','tag.bind':'Link','tag.cancel':'Cancel my tag (lost)',
   'edit.kicker':'PERSONAL AREA','edit.title':'Edit profile','edit.lead':'Add as much information as you like. For each item, choose a category and who can see it.',
   'edit.basic':'Basic information','edit.basicHint':'🔒 Only authorised responders see this information. To make any of it public, choose it under “Public information” below.','edit.items':'My health information',
@@ -254,7 +254,7 @@ Object.assign(EN, {
   'ip.h3':'If the notification opens a “404” page, the tag still holds the old site address. It must be updated once with an Android phone, under “Move an old tag to the new address”.',
   'ip.h4':'A blank tag shows no notification; it must be prepared first.',
   'nfc.hold':'Hold the NFC tag to the back of the phone','nfc.start':'Start NFC reading','nfc.stop':'Stop scanning',
-  'nfc.read':'Tag read','nfc.code':'Tag code','nfc.tagId':'Tag ID','nfc.serial':'Chip serial number','nfc.content':'Tag content','nfc.or':'or','nfc.open':'Open code',
+  'nfc.read':'Tag read','nfc.code':'Secret ID','nfc.tagId':'Tag ID','nfc.serial':'Chip serial number','nfc.content':'Tag content','nfc.or':'or','nfc.open':'Open code',
   'saha.title':'Field device (offline mode)','saha.lead':'While online, this device copies the profiles from the cloud. When the internet is down, tags are read from this copy with the field PIN; the reads are sent to the access log when the internet returns.',
   'saha.pin':'Field PIN','saha.sync':'Sync now',
   'writer.title':'Prepare a new tag (admin)','writer.lead':'Writes a random tag code and this site’s link to a blank NFC tag. The tag holds no health data. Android + Chrome only.',
@@ -401,7 +401,7 @@ const MSG = {
   'nfc.fromLink':['Etiket bağlantısı ile açıldı.','Opened from a tag link.'],
   'nfc.codeOk':['Kod alındı.','Code received.'],
   'nfc.serialNone':['Okunamadı (iPhone veya elle giriş)','Not available (iPhone or manual entry)'],
-  'nfc.codeNone':['Bulunamadı','Not found'],
+
   'w.hold':['Boş etiketi telefonun arkasına yaklaştır ve yazma bitene kadar sabit tut…','Hold the blank tag to the back of the phone until writing finishes…'],
   'w.done':['Etikete yazıldı ve listeye eklendi. Etiket kodu: {k}. Aktivasyon kodu aşağıda; sahibi etiketi bu kodla kendi hesabına bağlar.','Tag written and added to the list. Code: {k}. The activation code is below; the owner uses it to link the tag to their account.'],
   'w.noList':['Etikete yazıldı ama listeye eklenemedi: {e} Aşağıdan etiketi okutup yeniden ekle; eklenmeden kimse bağlayamaz.','Tag written, but it could not be added to the list: {e} Scan and add it below; no one can link it until then.'],
@@ -492,6 +492,7 @@ function yetkiArayuzu() {
   $('#accountLabel').textContent = OTURUM ? t('nav.me') : t('nav.signin');
   $('#accountBtn').classList.toggle('signed-in', !!OTURUM);
   $('#writerPanel').classList.toggle('hidden', !ROL.yonetici);
+  gizliIdCiz();   // oturum kapanınca gizli ID ekranda kalmasın
   sahaPaneliniGuncelle();
 }
 $('#accountBtn').addEventListener('click', () => { if (!OTURUM) authModu('login'); showView('account'); });
@@ -783,13 +784,13 @@ let KAYITLAR = null;
 async function erisimKayitlariniYukle() {
   const tb = $('#auditRows');
   const { data, error } = await requireClient().rpc('erisim_kayitlari', { p_limit: 30 });
-  if (error) { KAYITLAR = null; tb.innerHTML = `<tr><td colspan="6">${esc(t('audit.fail', { e: error.message }))}</td></tr>`; return; }
+  if (error) { KAYITLAR = null; tb.innerHTML = `<tr><td colspan="7">${esc(t('audit.fail', { e: error.message }))}</td></tr>`; return; }
   KAYITLAR = data; kayitlariCiz();
 }
 function kayitlariCiz() {
   const tb = $('#auditRows');
   if (!KAYITLAR) return;
-  if (!KAYITLAR.length) { tb.innerHTML = `<tr><td colspan="6">${esc(t('audit.empty'))}</td></tr>`; return; }
+  if (!KAYITLAR.length) { tb.innerHTML = `<tr><td colspan="7">${esc(t('audit.empty'))}</td></tr>`; return; }
   const okuyan = r => {
     if (r.gorevli && r.gorevli !== '—') return r.gorevli;
     if (r.islem?.startsWith('cevrimdisi')) return t('audit.saha');
@@ -798,7 +799,7 @@ function kayitlariCiz() {
     return '—';
   };
   const yontem = r => r.kaynak ? t('yontem.' + r.kaynak) : (r.islem?.startsWith('cevrimdisi') ? t('yontem.saha') : '—');
-  tb.innerHTML = KAYITLAR.map(r => `<tr><td>${esc(tarihTR(r.zaman))}</td><td>${esc(MSG['islem.' + r.islem] ? t('islem.' + r.islem) : r.islem)}</td><td>${esc(yontem(r))}</td><td>${esc(okuyan(r))}</td><td>${esc(r.kisi)}</td><td>${r.etiket ? `<code>${esc(r.etiket)}</code>` : '—'}</td></tr>`).join('');
+  tb.innerHTML = KAYITLAR.map(r => `<tr><td>${esc(tarihTR(r.zaman))}</td><td>${esc(MSG['islem.' + r.islem] ? t('islem.' + r.islem) : r.islem)}</td><td>${esc(yontem(r))}</td><td>${esc(okuyan(r))}</td><td>${esc(r.kisi)}</td><td>${r.etiket ? `<code>${esc(r.etiket)}</code>` : '—'}</td><td>${r.kod ? `<code>${esc(r.kod)}</code>` : '—'}</td></tr>`).join('');
 }
 $('#auditRefreshBtn').addEventListener('click', erisimKayitlariniYukle);
 
@@ -1025,16 +1026,29 @@ function kayitMetni(r) {
 function kartiGoster(ciz) { sonKartCiz = () => { ciz(); fotolariDoldur($('#tagProfile')); }; sonKartCiz(); $('#tagProfile').classList.remove('hidden'); }
 function aksiyonlar(html) { const a = $('#tagActions'); a.innerHTML = html; a.classList.toggle('hidden', !html); }
 
+/**
+ * Gizli ID (etiketin uzun kodu) yalnızca görevli görünümünde ve bir kez yazılır.
+ * "Etiketteki içerik" satırında kodun yerine … gelir; geriye bir şey kalmıyorsa satır gizlenir.
+ */
+function gizliIdCiz() {
+  const { kod, icerik, sahaGorevlisi } = window.sonEtiket || {};
+  const goster = !!kod && ((!!OTURUM && ROL.gorevli) || !!sahaGorevlisi);
+  $('#tagTokenRow').classList.toggle('hidden', !goster);
+  $('#tagToken').textContent = goster ? kod : '–';
+  const kalan = !kod ? (icerik || '–') : String(icerik || '').includes(kod) ? icerik.replaceAll(kod, '…') : '';
+  $('#tagContentRow').classList.toggle('hidden', !kalan || kalan === '…');
+  $('#tagContent').textContent = kalan || '–';
+}
+
 function etiketGoster({ kod, seri, icerik, kaynak }) {
   $('#tagResult').classList.remove('hidden');
   $('#tagSource').textContent = kaynak;
-  $('#tagToken').textContent = kod || t('nfc.codeNone');
   $('#tagSerial').textContent = seri || t('nfc.serialNone');
   $('#tagId').textContent = '–';
   etiketKimligi(kod).then(id => { if (id && window.sonEtiket?.kod === kod) $('#tagId').textContent = id; });
-  $('#tagContent').textContent = icerik || '–';
   $('#tagProfile').classList.add('hidden'); sonKartCiz = null; aksiyonlar('');
   window.sonEtiket = { kod, seri, icerik, kaynak };
+  gizliIdCiz();
   const m = $('#tagMatch');
   if (kod) { say(m, 'm.searching'); etiketiEslestir(kod, KAYNAK_KODU[kaynak] || null); }
   else say(m, 'm.notFormat', {}, true);
@@ -1170,6 +1184,7 @@ async function yerelOku(kod) {
     const d = await r.json();
     if (!r.ok) { if (r.status === 403) sahaPin = null; status(m, d.detail || t('m.offlineRead'), true); return; }
     aksiyonlar('');
+    if (window.sonEtiket?.kod === kod) { window.sonEtiket.sahaGorevlisi = true; gizliIdCiz(); }   // PIN'i yalnızca görevli bilir
     if (!d.bulundu) { say(m, 'm.offlineNotFound', { d: tarihTR(d.son_esitleme) }, true); return; }
     const veri = { profil: d.profil, ogeler: d.ogeler || [] };
     kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML(veri, { gorunurlukRozeti: true, rozet: t('rozet.offline'), not: t('m.offlineNote', { d: tarihTR(d.son_esitleme) }) }); });
@@ -1475,7 +1490,6 @@ document.addEventListener('hayatnfc:lang', () => {
   if (sonKartCiz) sonKartCiz();
   if ($('#edit').classList.contains('active')) listeyiCiz(ogeleriTopla());
   const chip = $('#roleChip'); chip.textContent = ROL.yonetici ? t('role.admin') : t('role.staff');
-  if (window.sonEtiket && !window.sonEtiket.kod) $('#tagToken').textContent = t('nfc.codeNone');
 });
 
 if (supabaseClient) {
