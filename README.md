@@ -1,4 +1,4 @@
-# HayatNFC · Hayat Yanımda
+# HayatYanımda
 
 **İklim krizi ve afetlere dayanıklı 2053 gençliği için NFC acil sağlık kimliği ve internetsiz çalışan yapay zekâ destekli acil durum asistanı.**
 
@@ -11,10 +11,10 @@ Ekip: Emir Yılmaz · Kenan Ünal · Arda Kadir Bayar
 Deprem, sel ve yangın gibi afetlerde internet ve mobil şebeke kesilebilir. Kişi bilincini kaybettiğinde veya panik hâlindeyken kan grubu, alerji ve kronik hastalık bilgisi müdahale ekibine ulaşamaz.
 
 ## Çözüm
-- **HayatNFC:** Bileklik, kart, anahtarlık veya etikete yerleştirilen pilsiz NFC çip ve QR kod. Görevli telefonuyla okutur, uygulama gerekmez.
-- **Hayat Yanımda:** Acil anda adım adım yönlendirme veren yapay zekâ asistanı. İnternet varken de yokken de çalışır.
+- **HayatYanımda:** Bileklik, kart, anahtarlık veya etikete yerleştirilen pilsiz NFC çip. Görevli telefonuyla okutur, uygulama gerekmez.
+- **Hayat Yanımda AI:** Acil anda adım adım yönlendirme veren yapay zekâ asistanı. İnternet varken de yokken de çalışır.
 
-## Hayat Yanımda nasıl çalışır?
+## Hayat Yanımda AI nasıl çalışır?
 
 ```
 Kullanıcı sorusu
@@ -42,14 +42,14 @@ Ne kurmak istiyorsanız yalnızca o klasöre bakmanız yeterli:
 
 | Klasör | Ne var? | Kurulum |
 |---|---|---|
-| [`site/`](site/) | HayatNFC web sitesi ve Hayat Yanımda sohbet arayüzü. GitHub Pages'te yayınlanır; `main`'e her push'ta otomatik güncellenir | Kurulum gerekmez |
+| [`site/`](site/) | HayatYanımda web sitesi ve Hayat Yanımda AI sohbet arayüzü. GitHub Pages'te yayınlanır; `main`'e her push'ta otomatik güncellenir | Kurulum gerekmez |
 | [`saha-cihazi/`](saha-cihazi/) | Raspberry Pi / Ubuntu sunucusu: siteyi internetsiz yayınlar, yerel yapay zekâ (RAG) ve çevrimdışı veritabanı | [`saha-cihazi/KURULUM.md`](saha-cihazi/KURULUM.md) |
 | [`supabase/`](supabase/) | Veritabanı SQL dosyaları (00–09) | [`supabase/KURULUM.md`](supabase/KURULUM.md) |
 | [`docs/`](docs/) | Ek rehberler (ör. eski etiketleri yeni adrese taşıma) | |
 
 ```
 site/
-├── index.html, app.js, style.css   # HayatNFC sitesi
+├── index.html, app.js, style.css   # HayatYanımda sitesi
 ├── bilgi_tabani.json                # TEK bilgi tabanı (site ve saha cihazı ortak kullanır)
 ├── hayat-yanimda.js                 # sohbet arayüzü
 └── hy-motor.js                      # tarayıcı içi arama (sunucusuz yedek)
@@ -85,7 +85,7 @@ Ayrıntılar için [`saha-cihazi/KURULUM.md`](saha-cihazi/KURULUM.md).
 
 ## Sürdürülebilirlik
 - **Çevresel:** Pilsiz pasif çip (şarj ve pil atığı yok), düşük enerjili yerel sunucu (Raspberry Pi 5).
-- **Sosyal:** Uygulama gerekmez, QR yedeği ile her telefonda çalışır, gençlere özel Türkçe rehber.
+- **Sosyal:** Uygulama gerekmez, etiketteki bağlantı telefonun tarayıcısında açılır, gençlere özel Türkçe rehber.
 - **BM Sürdürülebilir Kalkınma Amaçları:** SKA 3 (Sağlık), SKA 11.5 (Afet kayıplarını azaltma), SKA 13.1 (İklim kaynaklı afetlere dayanıklılık), SKA 9 ve SKA 17.
 
 ## Önemli not

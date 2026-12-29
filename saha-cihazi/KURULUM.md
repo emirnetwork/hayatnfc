@@ -1,8 +1,8 @@
-# Hayat Yanımda — Raspberry Pi 5 Offline Kurulum
+# Hayat Yanımda AI — Raspberry Pi 5 Offline Kurulum
 
 `saha-cihazi/` klasörü Pi'yi internetsiz çalışan bir "acil durum istasyonu"na çevirir:
-Pi kendi Wi-Fi ağını yayınlar, telefonlar bu ağa bağlanıp HayatNFC sitesini ve
-Hayat Yanımda asistanını internet olmadan kullanır.
+Pi kendi Wi-Fi ağını yayınlar, telefonlar bu ağa bağlanıp HayatYanımda sitesini ve
+Hayat Yanımda AI asistanını internet olmadan kullanır.
 
 ## 0. VirtualBox + Ubuntu Server ile kurulum (hızlı yol)
 
@@ -38,7 +38,7 @@ Telefonla bağlanacaksanız telefon ve bilgisayar aynı Wi-Fi'de olmalı. Hackat
 |---|---|
 | `server.py` | Yerel sunucu: siteyi yayınlar ve `/api/chat` ile soruları cevaplar |
 | `../site/bilgi_tabani.json` | İlk yardım kayıtları ve kaynakları. Pi ve canlı site aynı dosyayı kullanır; yeni konu buraya eklenir |
-| `../site/` | HayatNFC sitesi + `hayat-yanimda.js` (chatbot) + `hy-motor.js` (tarayıcı içi arama) |
+| `../site/` | HayatYanımda sitesi + `hayat-yanimda.js` (chatbot) + `hy-motor.js` (tarayıcı içi arama) |
 | `test_sorular.py` | Eşleştirme kalitesini test eder |
 | `requirements.txt` | Gerekli Python paketleri |
 | `kur.sh` / `calistir.sh` | Tek komutla kurulum / sunucuyu başlatma |
