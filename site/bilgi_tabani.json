@@ -1160,7 +1160,7 @@
         "Acil çağrı için <b>112</b>'yi yine de dene; acil aramalar başka operatörün şebekesi üzerinden de bağlanabilir.",
         "Arama geçmiyorsa kısa SMS gönder; SMS kesintide daha kolay iletilebilir.",
         "Şarjı koru: ekran parlaklığını azalt, gereksiz uygulamaları kapat.",
-        "HayatNFC etiketin internet olmadan da görevliye seni tanıtmanın yolu; etiketi görünür tut.",
+        "HayatYanımda etiketin internet olmadan da görevliye seni tanıtmanın yolu; etiketi görünür tut.",
         "Önceden belirlenen afet toplanma alanına git."
       ],
       "anahtar": [
@@ -1185,9 +1185,10 @@
     {
       "id": "hayatnfc",
       "kritik": false,
-      "baslik": "HayatNFC Nasıl Çalışır?",
+      "baslik": "HayatYanımda Nasıl Çalışır?",
       "ornek_sorular": [
         "hayatnfc nedir",
+        "hayatyanımda nedir",
         "nasıl kullanılır",
         "nfc bileklik ne işe yarar",
         "profilimi nasıl oluştururum",
@@ -1200,7 +1201,7 @@
       "adimlar": [
         "<b>Hesap / Giriş</b> bölümünden hesap aç ve <b>Sağlık Profilim</b> ekranında bilgilerini kaydet.",
         "Bileklik, kart, anahtarlık veya çanta etiketini her gün yanında taşı.",
-        "Acil durumda görevli telefonunu etikete dokundurur veya QR kodu tarar.",
+        "Acil durumda görevli telefonunu etikete dokundurur.",
         "Tam profil yalnızca yetkili görevli hesabına açılır; etiketin kendisi sağlık verisi taşımaz."
       ],
       "anahtar": [
@@ -1218,7 +1219,7 @@
       "resmi_metin": null,
       "kaynak": {
         "durum": "tanitim",
-        "ad": "HayatNFC",
+        "ad": "HayatYanımda",
         "yer": "",
         "url": ""
       }
