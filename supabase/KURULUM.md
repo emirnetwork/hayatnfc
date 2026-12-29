@@ -12,11 +12,11 @@ Ekipte herkes kendi ücretsiz Supabase projesini açıp bu iki dosyayla aynı te
 
 ## Canlı projede değişiklik yapmak
 Canlı projeyi `kurulum.sql` ile **yeniden kurmayın**. Yeni bir değişiklik gerektiğinde:
-1. Değişikliği `gecmis/` klasörüne sıradaki numarayla küçük bir dosya olarak ekleyin (ör. `14_....sql`) ve canlıda çalıştırın.
+1. Değişikliği `gecmis/` klasörüne sıradaki numarayla küçük bir dosya olarak ekleyin (ör. `15_....sql`) ve canlıda çalıştırın.
 2. Aynı değişikliği `kurulum.sql` içine de işleyin, böylece yeni kurulumlar da aynı sonuca ulaşır.
 
-`gecmis/` klasöründeki 00–13 dosyaları canlı projenin bugüne kadarki adımlarıdır; yeni kurulumda çalıştırmayın.
-`kurulum.sql`, 00–11'in sırayla çalıştırılmasıyla oluşan sonucun aynısını kurar (29.12.2026'da yerel bir Supabase kopyasında karşılaştırıldı). 13 de ayrıca işlendi.
+`gecmis/` klasöründeki 00–14 dosyaları canlı projenin bugüne kadarki adımlarıdır; yeni kurulumda çalıştırmayın.
+`kurulum.sql`, 00–11'in sırayla çalıştırılmasıyla oluşan sonucun aynısını kurar (29.12.2026'da yerel bir Supabase kopyasında karşılaştırıldı). 13 ve 14 de ayrıca işlendi.
 
 ## Görevli ve yönetici atama
 Görevli olacak kişi önce sitede normal hesap açıp e-postasını doğrulamalı. Sonra SQL Editor'de:

@@ -706,7 +706,8 @@ drop policy if exists hayatnfc_foto_izinli_gorur on storage.objects;
 create policy hayatnfc_foto_izinli_gorur on storage.objects
   for select to anon, authenticated
   using (bucket_id = 'profil-fotograflari'
-         and storage.operation() in ('storage.object.get_authenticated', 'object.get_authenticated')
+         and storage.operation() in ('storage.object.get_authenticated', 'object.get_authenticated',
+                                     'storage.object.get_authenticated_info', 'object.get_authenticated_info')
          and public.hayatnfc_foto_gorebilir(name));
 
 drop policy if exists hayatnfc_foto_kendi_yukler on storage.objects;
