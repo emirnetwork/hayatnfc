@@ -533,6 +533,23 @@
   </div>
   <form id="profileForm" class="panel form-panel edit-form">
     <p id="editPendingNote" class="pending-tag hidden" data-i18n="pend.editNote">Okuttuğun etiketi unutmadık. Profilini kaydedince hesabına bağlayabileceksin.</p>
+    <div id="photoEdit">
+      <h3 class="edit-sub" data-i18n="edit.photo">Profil fotoğrafı (isteğe bağlı)</h3>
+      <div class="foto-duzenle">
+        <div id="photoPreview" class="profil-foto bos"></div>
+        <div class="foto-secenek">
+          <div class="foto-dugme">
+            <button id="photoPickBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="edit.photoPick">Fotoğraf seç</button>
+            <button id="photoRemoveBtn" class="link-btn hidden" type="button" data-i18n="edit.photoRemove">Fotoğrafı kaldır</button>
+          </div>
+          <input id="photoInput" type="file" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
+          <label><span data-i18n="edit.photoWho">Fotoğrafı kim görebilir</span><select name="fotoGorunurluk"><option value="gorevli" data-i18n="edit.photoStaff">🔒 Görevli</option><option value="herkes" data-i18n="edit.photoPublic">👁 Herkes</option></select></label>
+        </div>
+      </div>
+      <p id="photoStatus" class="form-hint" aria-live="polite"></p>
+      <p class="form-hint" data-i18n="edit.photoHint">Yüzünün net göründüğü bir fotoğraf seç. Yüklenmeden önce bu cihazda küçültülür, çekildiği yer bilgisi silinir. "Herkes" seçersen, aşağıda açık rıza verdiğinde etiketini okutan herkes görür.</p>
+    </div>
+
     <h3 class="edit-sub" data-i18n="edit.basic">Temel bilgiler</h3>
     <p class="form-hint" data-i18n="edit.basicHint">🔒 Bu bilgileri yalnızca yetkili görevli görür. Herkese açmak istersen aşağıdaki "Herkese açık bilgiler" bölümünden seçebilirsin.</p>
     <label><span data-i18n="f.fullName">Ad soyad</span><input name="fullName" required maxlength="100" data-i18n-ph="f.fullNamePh" placeholder="Test Katılımcısı"></label>
@@ -547,7 +564,7 @@
     <button id="addItemBtn" class="btn btn-ghost add-item" type="button"><span aria-hidden="true">＋</span> <span data-i18n="edit.add">Bilgi ekle</span></button>
 
     <h3 class="edit-sub" data-i18n="edit.public">Herkese açık bilgiler (isteğe bağlı)</h3>
-    <label class="consent"><input type="checkbox" name="acikRiza"><span data-i18n="edit.publicConsent">Aşağıda seçtiğim bilgilerin ve "Herkes" olarak işaretlediğim sağlık bilgilerimin, etiketimi okutan herkese giriş yapmadan gösterilmesine açık rıza veriyorum.</span></label>
+    <label class="consent"><input type="checkbox" name="acikRiza"><span data-i18n="edit.publicConsent">Aşağıda seçtiğim bilgilerin ve "Herkes" olarak işaretlediğim fotoğrafımın ve sağlık bilgilerimin, etiketimi okutan herkese giriş yapmadan gösterilmesine açık rıza veriyorum.</span></label>
     <fieldset id="publicFields" class="public-fields" disabled>
       <label class="consent"><input type="checkbox" name="acikAd"><span data-i18n="edit.publicName">Adım ve soyadımın ilk harfi (ör. Ayşe Y****)</span></label>
       <label class="consent"><input type="checkbox" name="acikDogum"><span data-i18n="edit.publicBirth">Doğum tarihim</span></label>

@@ -14,7 +14,8 @@ Supabase panelinde **SQL Editor → New query** açın. Dosyaları sırayla yap�
 | 7 | `08_acik_riza.sql` | Herkese açık bilgileri isteğe bağlı ve açık rızaya bağlı yapar (bkz. bölüm 6) |
 | 8 | `09_etiket_listesi.sql` | Yalnızca sizin ürettiğiniz etiketlerin, aktivasyon koduyla bağlanmasını sağlar (bkz. bölüm 8) |
 | 9 | `10_erisim_etiket_id.sql` | Erişim kayıtlarına hangi etiketin okutulduğunu ekler (bkz. bölüm 9) |
-| 10 | `06_sentetik_veri.sql` | **Yalnızca test projesinde:** 10 kişilik uydurma veri ve `sentetik_etiket_01` … `10` etiketleri |
+| 10 | `11_profil_fotografi.sql` | Hesaplara profil fotoğrafı ekler (bkz. bölüm 10) |
+| 11 | `06_sentetik_veri.sql` | **Yalnızca test projesinde:** 10 kişilik uydurma veri ve `sentetik_etiket_01` … `10` etiketleri |
 
 Hepsi tekrar çalıştırılabilir; yalnızca 04 veya 05'i yeniden çalıştırırsanız ardından 08'i, 01'i yeniden çalıştırırsanız ardından 09'u da yeniden çalıştırın. 01, 04, 05, 08 veya 09'dan sonra en son 10'u da yeniden çalıştırın. Sonuç ekranında:
 - 0. dosyanın sonunda 4 tablo adı listelenmeli.
@@ -23,6 +24,7 @@ Hepsi tekrar çalıştırılabilir; yalnızca 04 veya 05'i yeniden çalıştır�
 - `08_acik_riza.sql` sonunda `acik` ile başlayan 5 sütun listelenmeli.
 - `09_etiket_listesi.sql` sonunda 2 fonksiyon listelenmeli.
 - `10_erisim_etiket_id.sql` sonunda `token_hash` sütunu listelenmeli.
+- `11_profil_fotografi.sql` sonunda 4 politika listelenmeli.
 - `06_sentetik_veri.sql` sonunda 10 sentetik kişi listelenmeli.
 
 Ekipte herkes kendi ücretsiz Supabase projesini açıp bu dosyaları tablodaki sırayla çalıştırarak aynı test ortamını kurabilir.
@@ -114,3 +116,17 @@ SQL Editor'da `10_erisim_etiket_id.sql` dosyasını çalıştırın (09'dan sonr
 - ID, etiket kodunun hash'inden üretilir. Aynı ID etiket okutulunca ekranda da yazar, böylece kayıt ile eldeki etiket eşleştirilebilir.
 - Etiket kodunun kendisi yine saklanmaz ve ID'den bulunamaz.
 - Dosya çalıştırılmadan önceki kayıtlarda bu sütun boş (`—`) kalır.
+
+## 10) Profil fotoğrafı
+
+SQL Editor'da `11_profil_fotografi.sql` dosyasını çalıştırın (10'dan sonra), ardından yeni site dosyalarını yayınlayın.
+
+- Fotoğraf tarayıcıda en fazla 512 piksellik JPEG'e küçültülür; konum gibi ek bilgiler silinir. Sunucu JPEG dışını ve 512 KB üstünü reddeder.
+- Dosya, Storage'daki gizli `profil-fotograflari` kovasında `<kişi kimliği>/<rastgele ad>.jpg` olarak durur. Veritabanında yalnızca bu yol saklanır.
+- Başlangıçta yalnızca görevli görür: etiketi okuttuktan sonraki 10 dakika içinde. "Herkes" seçilirse ayrıca açık rıza gerekir.
+- Rıza geri alınınca veya fotoğraf silinince erişim hemen kapanır.
+- Saha cihazı (çevrimdışı mod) fotoğrafları kopyalamaz.
+- Bir hesabı silmeden önce Storage'daki klasörünü de silin; dosyalar hesapla birlikte kendiliğinden silinmez.
+
+**Kendi sunucusuna taşırken:** kovadaki klasörleri olduğu gibi kopyalayın, `foto_yolu` değerleri değişmez. Dosyayı verecek
+sunucu, izin için `hayatnfc_foto_gorebilir(yol)` fonksiyonunu çağırabilir; `storage.` ile başlayan politikalar yalnızca Supabase içindir.
