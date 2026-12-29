@@ -234,8 +234,11 @@ Object.assign(EN, {
   'edit.kicker':'PERSONAL AREA','edit.title':'Edit profile','edit.lead':'Add as much information as you like. For each item, choose a category and who can see it.',
   'edit.basic':'Basic information','edit.basicHint':'🔒 Only authorised responders see this information. To make any of it public, choose it under “Public information” below.','edit.items':'My health information',
   'edit.itemsHint':'👁 Everyone: if you consent below, anyone who scans the tag sees it (no sign-in). 🔒 Responder: only authorised responders see it.',
+  'edit.photo':'Profile photo (optional)','edit.photoPick':'Choose photo','edit.photoRemove':'Remove photo','edit.photoWho':'Who can see the photo',
+  'edit.photoStaff':'🔒 Responder','edit.photoPublic':'👁 Everyone',
+  'edit.photoHint':'Choose a photo that shows your face clearly. It is made smaller on this device before upload, and its location data is removed. If you choose “Everyone”, anyone who scans your tag sees it once you give consent below.',
   'edit.public':'Public information (optional)',
-  'edit.publicConsent':'I give my explicit consent for the details I select below, and the health information I marked “Everyone”, to be shown without sign-in to anyone who scans my tag.',
+  'edit.publicConsent':'I give my explicit consent for the details I select below, and the photo and health information I marked “Everyone”, to be shown without sign-in to anyone who scans my tag.',
   'edit.publicName':'My first name and the first letter of my surname (e.g. Ayşe Y****)','edit.publicBirth':'My date of birth','edit.publicBlood':'My blood type',
   'edit.publicHint':'Consent is not required. Without it, someone who scans your tag sees nothing about you, while authorised responders still see your full profile. You can withdraw it at any time by clearing this box and saving.',
   'edit.add':'Add information','edit.consent':'I understand that I am using test data only.','edit.save':'Save','edit.cancel':'Cancel',
@@ -303,6 +306,12 @@ const MSG = {
   'acc.needSql08':['Veritabanında 08 SQL dosyası çalıştırılmamış: adın, doğum tarihin ve kan grubun hâlâ herkese açık olabilir.','The 08 SQL file has not been run in the database: your name, date of birth and blood type may still be public.'],
   'edit.needSql08':['Açık rıza seçimi kaydedilemedi: veritabanında 08 SQL dosyası çalıştırılmamış.','Could not save your consent choice: the 08 SQL file has not been run in the database.'],
   'edit.needSql':['Bilgi listesi kaydedilemedi: veritabanında 04 SQL dosyası çalıştırılmamış.','Could not save the information list: the 04 SQL file has not been run in the database.'],
+  'edit.needSql11':['Fotoğraf kaydedilemedi: veritabanında 11 SQL dosyası çalıştırılmamış.','Could not save the photo: the 11 SQL file has not been run in the database.'],
+  'foto.alt':['Profil fotoğrafı','Profile photo'],
+  'foto.ready':['Fotoğraf hazır ({kb} KB). Kaydet\'e basınca yüklenir.','Photo ready ({kb} KB). It is uploaded when you press Save.'],
+  'foto.removed':['Kaydet\'e basınca fotoğrafın silinir.','Your photo is deleted when you press Save.'],
+  'foto.bad':['Bu dosya fotoğraf olarak açılamadı. JPEG veya PNG bir fotoğraf dene.','This file could not be opened as a photo. Try a JPEG or PNG.'],
+  'foto.fail':['fotoğraf yüklenemedi ({e})','the photo could not be uploaded ({e})'],
   'kat.alerji':['Alerji','Allergy'], 'kat.ilac':['Düzenli ilaç','Regular medication'], 'kat.kronik':['Kronik rahatsızlık','Chronic condition'],
   'kat.iletisim':['Acil iletişim','Emergency contact'], 'kat.cihaz':['Tıbbi cihaz / implant','Medical device / implant'],
   'kat.not':['Sağlık notu','Health note'], 'kat.diger':['Diğer','Other'],
@@ -532,7 +541,7 @@ loginForm.addEventListener('submit', async e => {
 $('#profileLogoutBtn').addEventListener('click', async () => {
   if (supabaseClient) await supabaseClient.auth.signOut();
   bekleyeniSil();
-  PROFILIM = null; await oturumuYenile();
+  PROFILIM = null; fotoOnbelleginiSil(); await oturumuYenile();
   authModu('login'); say(loginStatus, 'logout.done'); showView('register');
 });
 
@@ -565,16 +574,68 @@ function tarihOku(metin) {
 
 /** Veritabanındaki etiket_herkese_acik ile aynı kural: rıza yoksa hiçbir şey, varsa yalnızca seçilenler. */
 function acikGorunum(p, ogeler) {
-  if (!p.acik_riza) return { profil: null, ogeler: [] };
+  if (!p.acik_riza) return { profil: null, ogeler: [], foto: null };
   const profil = {};
   if (p.acik_ad) profil.full_name = maskeliAd(p.full_name);
   if (p.acik_dogum) { profil.birth_date = p.birth_date; profil.birth_year = p.birth_date ? null : p.birth_year; }
   if (p.acik_kan) profil.blood_type = p.blood_type;
-  return { profil: Object.keys(profil).length ? profil : null, ogeler: ogeler.filter(o => o.gorunurluk === 'herkes') };
+  return { profil: Object.keys(profil).length ? profil : null, ogeler: ogeler.filter(o => o.gorunurluk === 'herkes'), foto: p.acik_foto ? profilFotosu(p) : null };
+}
+
+/* ---- Profil fotoğrafı ----
+   Dosya, Supabase Storage'daki gizli kovada durur; profilde yalnızca yolu (<kimlik>/<rastgele ad>.jpg)
+   saklanır. Kimin indirebileceğine veritabanı karar verir (supabase/11_profil_fotografi.sql). */
+const FOTO_KOVASI = 'profil-fotograflari', FOTO_BOYUTU = 512;
+const profilFotosu = p => p?.foto_yolu ? { yol: p.foto_yolu, gorunurluk: p.acik_foto ? 'herkes' : 'gorevli' } : null;
+const fotoOnbellek = new Map();   // yol → indirilen fotoğrafın tarayıcı içi adresi (Promise)
+function fotoIndir(yol) {
+  if (!fotoOnbellek.has(yol)) {
+    const is = requireClient().storage.from(FOTO_KOVASI).download(yol)
+      .then(({ data, error }) => { if (error) throw error; return URL.createObjectURL(data); });
+    fotoOnbellek.set(yol, is);
+    is.catch(() => fotoOnbellek.delete(yol));
+  }
+  return fotoOnbellek.get(yol);
+}
+function fotoOnbelleginiSil() {
+  fotoOnbellek.forEach(is => is.then(URL.revokeObjectURL, () => {}));
+  fotoOnbellek.clear();
+}
+function fotoCiz(el, adres) {
+  const img = new Image(); img.alt = t('foto.alt'); img.src = adres;
+  el.replaceChildren(img); el.classList.remove('bos');
+}
+/** Çizilmiş karttaki fotoğraf yerini doldurur. Kart fotoğrafı beklemez; açılamazsa yer kaldırılır. */
+function fotolariDoldur(kok) {
+  $$('.profil-foto[data-yol]', kok).forEach(el => fotoIndir(el.dataset.yol)
+    .then(adres => fotoCiz(el, adres))
+    .catch(err => { console.warn('Fotoğraf açılamadı:', err.message); el.closest('.kart-foto').remove(); }));
+}
+/** Okutulan etiketin fotoğrafı: { yol, gorunurluk } ya da izin/fotoğraf yoksa null. Hata okumayı durdurmaz. */
+async function etiketFotografi(kod, kaynak) {
+  try { return (await supabaseClient.rpc('etiket_fotografi', { p_token: kod, p_kaynak: kaynak })).data || null; }
+  catch { return null; }
+}
+/** Seçilen dosyayı en fazla 512 piksellik JPEG'e çevirir. Yeniden çizildiği için konum gibi ek bilgiler silinir. */
+async function fotoKucult(dosya) {
+  const adres = URL.createObjectURL(dosya);
+  try {
+    const img = new Image(); img.src = adres;
+    await img.decode();
+    const oran = Math.min(1, FOTO_BOYUTU / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * oran)); c.height = Math.max(1, Math.round(img.naturalHeight * oran));
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);   // saydam PNG siyah olmasın
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    if (!blob) throw new Error('toBlob');
+    return blob;
+  } finally { URL.revokeObjectURL(adres); }
 }
 
 /** Profil kartı HTML'i. Herkese açık görünümde yalnızca cevapta bulunan alanlar çizilir. */
-function profilKartiHTML({ profil, ogeler = [] }, { not = '', rozet = '', gorunurlukRozeti = false, herkes = false } = {}) {
+function profilKartiHTML({ profil, ogeler = [], foto = null }, { not = '', rozet = '', gorunurlukRozeti = false, herkes = false } = {}) {
   const alanVar = alan => !!profil && (!herkes || alan in profil);
   const kan = alanVar('blood_type')
     ? `<span class="blood">${esc(profil.blood_type && profil.blood_type !== 'Bilinmiyor' ? profil.blood_type : t('card.bloodUnknown'))}</span>` : '';
@@ -582,11 +643,12 @@ function profilKartiHTML({ profil, ogeler = [] }, { not = '', rozet = '', gorunu
     ? `<p class="card-meta">${profil.birth_date
           ? `${esc(t('card.birthDate'))}: ${esc(tarihGoster(profil.birth_date))}`
           : `${esc(t('card.birth'))}: ${esc(profil.birth_year ?? t('card.none'))}`}</p>` : '';
-  const bas = `<h4>${esc(alanVar('full_name') ? profil.full_name : t('card.publicTitle'))}${kan}</h4>${dogum}`;
+  const rozetHTML = g => ` <span class="vis vis-${g === 'herkes' ? 'herkes' : 'gorevli'}">${g === 'herkes' ? '👁 ' + esc(t('vis.public')) : '🔒 ' + esc(t('vis.staff'))}</span>`;
+  const fotoHTML = foto ? `<div class="kart-foto"><div class="profil-foto bos" data-yol="${esc(foto.yol)}"></div>${gorunurlukRozeti ? rozetHTML(foto.gorunurluk) : ''}</div>` : '';
+  const bas = `<div class="kart-bas">${fotoHTML}<div><h4>${esc(alanVar('full_name') ? profil.full_name : t('card.publicTitle'))}${kan}</h4>${dogum}</div></div>`;
   const liste = ogeler.length
-    ? `<ul class="item-view">${ogeler.map(o => `<li class="kat-${esc(o.kategori)}"><small>${esc(katAdi(o))}${gorunurlukRozeti
-        ? ` <span class="vis vis-${o.gorunurluk === 'herkes' ? 'herkes' : 'gorevli'}">${o.gorunurluk === 'herkes' ? '👁 ' + esc(t('vis.public')) : '🔒 ' + esc(t('vis.staff'))}</span>` : ''}</small><span>${esc(o.deger)}</span></li>`).join('')}</ul>`
-    : (herkes && profil) ? '' : `<p class="form-hint">${esc(t(profil ? 'card.noItems' : 'card.noPublic'))}</p>`;
+    ? `<ul class="item-view">${ogeler.map(o => `<li class="kat-${esc(o.kategori)}"><small>${esc(katAdi(o))}${gorunurlukRozeti ? rozetHTML(o.gorunurluk) : ''}</small><span>${esc(o.deger)}</span></li>`).join('')}</ul>`
+    : (herkes && (profil || foto)) ? '' : `<p class="form-hint">${esc(t(profil ? 'card.noItems' : 'card.noPublic'))}</p>`;
   return `${rozet ? `<span class="tag yerel-rozet">${esc(rozet)}</span>` : ''}${bas}${liste}${not ? `<p class="audit-note">${esc(not)}</p>` : ''}`;
 }
 
@@ -628,8 +690,9 @@ function profilimiCiz() {
   const herkes = GORUNUM === 'herkes';
   const p = PROFILIM.profil;
   box.innerHTML = profilKartiHTML(
-    herkes ? acikGorunum(p, PROFILIM.ogeler) : { profil: p, ogeler: PROFILIM.ogeler },
+    herkes ? acikGorunum(p, PROFILIM.ogeler) : { profil: p, ogeler: PROFILIM.ogeler, foto: profilFotosu(p) },
     { gorunurlukRozeti: !herkes, herkes, rozet: herkes ? t('rozet.public') : '', not: t(!herkes ? 'acc.staffNote' : p.acik_riza ? 'acc.publicNote' : 'acc.publicOff') });
+  fotolariDoldur(box);
   if (PROFILIM.eski) say(profileStatus, 'acc.oldSchema', {}, true);
   else if (!('acik_riza' in p)) say(profileStatus, 'acc.needSql08', {}, true);
   else status(profileStatus, '');
@@ -670,6 +733,68 @@ const field = name => profileForm.elements.namedItem(name);
 // Alanlar ancak açık rıza kutusu işaretliyken seçilebilir
 const rizaArayuzu = () => { $('#publicFields').disabled = !field('acikRiza').checked; };
 field('acikRiza').addEventListener('change', rizaArayuzu);
+
+// Fotoğraf seçimi: Kaydet'e basılana kadar hiçbir şey yüklenmez veya silinmez
+let FOTO = { yeni: null, sil: false };
+const photoStatus = $('#photoStatus');
+function fotoArayuzu(var_) {
+  $('#photoRemoveBtn').classList.toggle('hidden', !var_);
+  field('fotoGorunurluk').disabled = !var_;
+  if (!var_) { $('#photoPreview').replaceChildren(); $('#photoPreview').classList.add('bos'); field('fotoGorunurluk').value = 'gorevli'; }
+}
+function fotoDuzenlemeyiYukle(p) {
+  FOTO = { yeni: null, sil: false };
+  status(photoStatus, '');
+  $('#photoEdit').classList.toggle('hidden', !!p && !('foto_yolu' in p));   // 11 SQL çalıştırılmamış
+  fotoArayuzu(false);
+  if (!p?.foto_yolu) return;
+  fotoArayuzu(true);
+  field('fotoGorunurluk').value = p.acik_foto ? 'herkes' : 'gorevli';
+  const secim = FOTO;
+  fotoIndir(p.foto_yolu).then(adres => { if (FOTO === secim && !FOTO.yeni && !FOTO.sil) fotoCiz($('#photoPreview'), adres); }).catch(() => {});
+}
+$('#photoPickBtn').addEventListener('click', () => $('#photoInput').click());
+$('#photoInput').addEventListener('change', async e => {
+  const dosya = e.target.files[0]; e.target.value = '';   // aynı dosya yeniden seçilebilsin
+  if (!dosya) return;
+  try {
+    const blob = await fotoKucult(dosya);
+    FOTO = { yeni: blob, sil: false };
+    fotoArayuzu(true); fotoCiz($('#photoPreview'), URL.createObjectURL(blob));
+    say(photoStatus, 'foto.ready', { kb: Math.max(1, Math.round(blob.size / 1024)) });
+  } catch { say(photoStatus, 'foto.bad', {}, true); }
+});
+$('#photoRemoveBtn').addEventListener('click', () => {
+  const kayitli = !!PROFILIM?.profil?.foto_yolu;
+  FOTO = { yeni: null, sil: kayitli };
+  fotoArayuzu(false);
+  if (kayitli) say(photoStatus, 'foto.removed'); else status(photoStatus, '');
+});
+/** Fotoğraf değişikliğini kaydeder: önce yeni dosya, sonra profildeki yol, en son eski dosyalar silinir. */
+async function fotoyuKaydet(client) {
+  const eskiYol = PROFILIM?.profil?.foto_yolu || null, acik = field('fotoGorunurluk').value === 'herkes';
+  if (!FOTO.yeni && !FOTO.sil && (!eskiYol || acik === !!PROFILIM.profil.acik_foto)) return;
+  const kova = client.storage.from(FOTO_KOVASI);
+  const temizle = async kalan => {   // kişinin klasöründe yalnızca geçerli fotoğraf kalsın
+    const { data } = await kova.list(OTURUM.id);
+    const fazla = (data || []).map(d => `${OTURUM.id}/${d.name}`).filter(y => y !== kalan);
+    if (fazla.length) await kova.remove(fazla);
+  };
+  let yol = FOTO.sil ? null : eskiYol;
+  if (FOTO.yeni) {
+    await temizle(eskiYol);          // yarıda kalmış eski denemeler yer kaplamasın
+    // Rastgele ad: adres tahmin edilemez, eski fotoğraf önbellekten gelmez (randomUUID http'de yok)
+    const ad = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    yol = `${OTURUM.id}/${ad}.jpg`;
+    const y = await kova.upload(yol, FOTO.yeni, { contentType: 'image/jpeg', cacheControl: '0' });
+    if (y.error) throw new Error(/bucket not found/i.test(y.error.message) ? t('edit.needSql11') : t('foto.fail', { e: y.error.message }));
+  }
+  const { error } = await client.from('participant_profiles').update({ foto_yolu: yol, acik_foto: !!yol && acik }).eq('id', OTURUM.id);
+  if (error) throw (/foto/.test(error.message) ? new Error(t('edit.needSql11')) : error);
+  FOTO = { yeni: null, sil: false };
+  if (PROFILIM?.profil) Object.assign(PROFILIM.profil, { foto_yolu: yol, acik_foto: !!yol && acik });
+  if (yol !== eskiYol) await temizle(yol);
+}
 
 function ogeSatiri(o = { kategori: 'alerji', baslik: '', deger: '', gorunurluk: 'gorevli' }) {
   const d = document.createElement('div');
@@ -728,6 +853,7 @@ async function duzenlemeyiYukle() {
   field('acikDogum').checked = !!p?.acik_dogum;
   field('acikKan').checked   = !!p?.acik_kan;
   rizaArayuzu();
+  fotoDuzenlemeyiYukle(p);
   listeyiCiz(PROFILIM.ogeler);
 }
 
@@ -746,9 +872,12 @@ profileForm.addEventListener('submit', async e => {
     const client = requireClient();
     const riza = field('acikRiza').checked;
     const sql08 = err => /acik_/.test(err.message) ? new Error(t('edit.needSql08')) : err;
-    // Rıza geri alındıysa önce onu kaydet: sonraki adımlar başarısız olsa da bilgiler kapanmış olur
-    if (PROFILIM?.profil?.acik_riza && !riza) {
-      const g = await client.from('participant_profiles').update({ acik_riza: false }).eq('id', OTURUM.id);
+    // Rıza geri alındıysa veya fotoğraf herkese kapatıldıysa önce onu kaydet: sonraki adımlar başarısız olsa da kapanmış olur
+    const kapat = {};
+    if (PROFILIM?.profil?.acik_riza && !riza) kapat.acik_riza = false;
+    if (PROFILIM?.profil?.acik_foto && field('fotoGorunurluk').value !== 'herkes') kapat.acik_foto = false;
+    if (Object.keys(kapat).length) {
+      const g = await client.from('participant_profiles').update(kapat).eq('id', OTURUM.id);
       if (g.error) throw sql08(g.error);
     }
     // 1) Temel bilgiler
@@ -767,7 +896,9 @@ profileForm.addEventListener('submit', async e => {
     }
     // 3) Eski metin alanları artık listede; boşalt
     await client.from('participant_profiles').update({ allergies: null, medications: null, health_notes: null }).eq('id', OTURUM.id);
-    // 4) Açık rıza en son açılır: bilgi listesi kaydedilmeden hiçbir şey herkese açılmaz
+    // 4) Fotoğraf
+    await fotoyuKaydet(client);
+    // 5) Açık rıza en son açılır: bilgi listesi kaydedilmeden hiçbir şey herkese açılmaz
     const k = await client.from('participant_profiles').update({
       acik_riza: riza, acik_ad: field('acikAd').checked, acik_dogum: field('acikDogum').checked, acik_kan: field('acikKan').checked
     }).eq('id', OTURUM.id);
@@ -815,7 +946,7 @@ function kayitMetni(r) {
   return null;
 }
 
-function kartiGoster(ciz) { sonKartCiz = ciz; ciz(); $('#tagProfile').classList.remove('hidden'); }
+function kartiGoster(ciz) { sonKartCiz = () => { ciz(); fotolariDoldur($('#tagProfile')); }; sonKartCiz(); $('#tagProfile').classList.remove('hidden'); }
 function aksiyonlar(html) { const a = $('#tagActions'); a.innerHTML = html; a.classList.toggle('hidden', !html); }
 
 function etiketGoster({ kod, seri, icerik, kaynak }) {
@@ -877,17 +1008,20 @@ async function cevrimiciEslestir(kod, kaynak) {
     const zaman = new Date();
     kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML(veri, { gorunurlukRozeti: true, not: t('m.staffNote', { u: OTURUM.email, d: tarihTR(zaman) }) }); });
     say(m, 'm.staffFound');
+    // Sağlık bilgileri fotoğrafı beklemez; fotoğraf gelince karta eklenir
+    const okunan = window.sonEtiket;
+    etiketFotografi(kod, kaynak).then(foto => { if (foto && window.sonEtiket === okunan && sonKartCiz) { veri.foto = foto; sonKartCiz(); } });
     return;
   }
 
   // Herkese açık bilgiler (giriş gerekmez)
-  const r = await supabaseClient.rpc('etiket_herkese_acik', { p_token: kod, p_kaynak: kaynak });
+  const [r, foto] = await Promise.all([supabaseClient.rpc('etiket_herkese_acik', { p_token: kod, p_kaynak: kaynak }), etiketFotografi(kod, kaynak)]);
   if (r.error && agHatasi(r.error)) throw r.error;
   const ogeler = (!r.error && r.data?.bulundu) ? r.data.ogeler : [];
   const acikProfil = (!r.error && r.data?.bulundu) ? r.data.profil : null;   // 08 SQL: yalnızca kişinin açık rızayla seçtiği alanlar
   const bagliDegil = !r.error && r.data && !r.data.bulundu;
-  const gosterilecek = acikProfil || ogeler.length;
-  if (gosterilecek) kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML({ profil: acikProfil, ogeler }, { rozet: t('rozet.public'), gorunurlukRozeti: true, herkes: true }); });
+  const gosterilecek = acikProfil || ogeler.length || foto;
+  if (gosterilecek) kartiGoster(() => { $('#tagProfile').innerHTML = profilKartiHTML({ profil: acikProfil, ogeler, foto }, { rozet: t('rozet.public'), gorunurlukRozeti: true, herkes: true }); });
 
   if (bagliDegil) {
     say(m, 'm.newTag');
