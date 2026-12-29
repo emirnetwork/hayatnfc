@@ -73,7 +73,7 @@ SQL Editor'da `04_profil_ogeleri.sql` dosyasını çalıştırın (03'ten sonra)
 - Etiketi okutan herkesin, giriş yapmadan yalnızca "herkes" bilgilerini görmesini sağlar (ad ve kan grubu gösterilmez).
 - Erişim kayıtlarına okumanın nasıl yapıldığını ekler (NFC, etiket bağlantısı, elle kod, saha cihazı).
 
-Site ikonu için `site/src/icon.png` dosyasını ekleyin.
+Site ikonu `site/icon.png` (tarayıcı sekmesi) ve `site/apple-touch-icon.png` (iPhone ana ekranı) dosyalarındadır.
 
 ## 6) Doğum tarihi ve herkese açık kimlik
 
