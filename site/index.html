@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f6f3ec">
-  <meta name="description" content="HayatNFC: Acil durumda kan grubu, alerji, kronik rahatsızlık ve acil iletişim bilgisine NFC veya QR ile hızlı ve yetkili erişim sağlayan öğrenci prototipi.">
-  <title>HayatNFC | Acil Sağlık Kimliği</title>
+  <meta name="description" content="HayatYanımda: Acil durumda kan grubu, alerji, kronik rahatsızlık ve acil iletişim bilgisine NFC ile hızlı ve yetkili erişim sağlayan öğrenci prototipi.">
+  <title>HayatYanımda | Acil Sağlık Kimliği</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,600&family=Manrope:wght@500;600;700;800&display=swap">
@@ -21,9 +21,9 @@
      data-scroll → ana sayfadaki bir bölüme kaydırır
      ========================================================= -->
 <header class="topbar" id="topbar">
-  <a class="brand" href="#home" data-view-link="home" aria-label="HayatNFC ana sayfa">
+  <a class="brand" href="#home" data-view-link="home" aria-label="HayatYanımda ana sayfa">
     <span class="brand-mark" aria-hidden="true">✚</span>
-    <span class="brand-text">Hayat<span class="accent">NFC</span><small data-i18n="brand.sub">Acil sağlık kimliği</small></span>
+    <span class="brand-text">Hayat<span class="accent">Yanımda</span><small data-i18n="brand.sub">Acil Sağlık Kimliği</small></span>
   </a>
 
   <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Menüyü aç/kapat">
@@ -31,9 +31,9 @@
   </button>
 
   <nav id="mainNav" class="main-nav" aria-label="Ana menü">
-    <button class="nav-link" data-scroll="how" data-i18n="nav.how">Nasıl çalışır</button>
+    <button class="nav-link" data-scroll="how" data-i18n="nav.how">Nasıl Çalışır</button>
     <button class="nav-link" data-scroll="trust" data-i18n="nav.trust">Güvenlik</button>
-    <button class="nav-link" data-scroll="demo" data-i18n="nav.demo">Örnek profil</button>
+    <button class="nav-link" data-scroll="demo" data-i18n="nav.demo">Örnek Profil</button>
     <span class="nav-sep" aria-hidden="true"></span>
     <button class="nav-btn" data-view="nfc" data-i18n="nav.nfc">Etiket Oku</button>
     <button class="nav-btn account-btn" id="accountBtn" type="button">
@@ -57,9 +57,9 @@
   <!-- 1) HERO -->
   <div class="hero wrap">
     <div class="hero-copy">
-      <p class="kicker" data-i18n="hero.kicker">ACİL DURUM SAĞLIK KİMLİĞİ · NFC + QR</p>
+      <p class="kicker" data-i18n="hero.kicker">ACİL DURUM SAĞLIK KİMLİĞİ · NFC</p>
       <h1 data-i18n-html="hero.title">Acil durumda <em>her saniye</em> önemlidir.</h1>
-      <p class="lead" data-i18n="hero.lead">HayatNFC; kan grubu, alerji, kronik rahatsızlık ve acil iletişim bilgisini bileklik, kart veya etiket üzerinden müdahale ekibine ulaştırmayı hedefler. Telefonunuzun kilidine, şarjına ya da ek bir uygulamaya bağlı kalmadan.</p>
+      <p class="lead" data-i18n="hero.lead">HayatYanımda; kan grubu, alerji, kronik rahatsızlık ve acil iletişim bilgisini bileklik, kart veya etiket üzerinden müdahale ekibine ulaştırmayı hedefler. Telefonunuzun kilidine, şarjına ya da ek bir uygulamaya bağlı kalmadan.</p>
       <div class="hero-actions">
         <button class="btn btn-primary" data-scroll="demo"><span data-i18n="hero.cta1">Örnek profili incele</span> <span aria-hidden="true">→</span></button>
         <button class="btn btn-ghost" data-scroll="how" data-i18n="hero.cta2">Nasıl çalışır?</button>
@@ -77,7 +77,7 @@
       <div class="band">
         <div class="band-strap"></div>
         <div class="band-face">
-          <span class="band-logo">✚ HayatNFC</span>
+          <span class="band-logo">✚ HayatYanımda</span>
           <span class="band-qr"></span>
         </div>
       </div>
@@ -93,7 +93,7 @@
   <!-- Hızlı özellik şeridi -->
   <div class="wrap">
     <ul class="facts">
-      <li><strong data-i18n="facts.1a">Tek dokunuş</strong><span data-i18n="facts.1b">NFC veya QR ile açılır</span></li>
+      <li><strong data-i18n="facts.1a">Tek dokunuş</strong><span data-i18n="facts.1b">NFC ile açılır</span></li>
       <li><strong data-i18n="facts.2a">Uygulamasız</strong><span data-i18n="facts.2b">Telefonun tarayıcısı yeterli</span></li>
       <li><strong data-i18n="facts.3a">Şarjsız</strong><span data-i18n="facts.3b">Pasif çip, pil gerektirmez</span></li>
       <li><strong data-i18n="facts.4a">İki katman</strong><span data-i18n="facts.4b">Temel bilgi + yetkili erişim</span></li>
@@ -115,7 +115,7 @@
         <p data-i18n="problem.c1p">Hasta bilinçsizse ya da panikteyse en kritik bilgiler sorulamaz.</p>
       </article>
       <article class="card">
-        <span class="card-icon" aria-hidden="true">▯</span>
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 12 20" width="12" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1" y="1" width="10" height="18" rx="2"/><path d="M5 16h2"/></svg></span>
         <h3 data-i18n="problem.c2t">Telefon yardım etmez</h3>
         <p data-i18n="problem.c2p">Kilitli, şarjı bitmiş, kırılmış veya enkazın altında kalmış olabilir.</p>
       </article>
@@ -145,7 +145,7 @@
         <li class="step">
           <span class="step-no">2</span>
           <h3 data-i18n="how.s2t">Her gün yanında taşı</h3>
-          <p data-i18n="how.s2p">Bileklik, kart veya anahtarlık etiketi. Pasif NFC çipi pil istemez, kapanmaz, şarjı bitmez. QR kod yedek olarak her telefonda çalışır.</p>
+          <p data-i18n="how.s2p">Bileklik, kart veya anahtarlık etiketi. Pasif NFC çipi pil istemez, kapanmaz, şarjı bitmez.</p>
         </li>
         <li class="step">
           <span class="step-no">3</span>
@@ -163,7 +163,7 @@
       <span class="num">03</span>
       <p class="kicker" data-i18n="carry.kicker">TAŞIMA ŞEKLİ</p>
       <h2 id="carrierTitle" data-i18n="carry.title">Bir çip, farklı taşıma seçenekleri.</h2>
-      <p class="block-lead" data-i18n="carry.lead">Her seçenekte aynı NFC çipi ve QR kod bulunur. Kişi kendi günlük hayatına en uygun olanı seçer.</p>
+      <p class="block-lead" data-i18n="carry.lead">Her seçenekte aynı NFC çipi bulunur. Kişi kendi günlük hayatına en uygun olanı seçer.</p>
     </div>
     <div class="grid-4">
       <article class="card carrier"><span class="carrier-ic band-ic" aria-hidden="true"></span><h3 data-i18n="carry.c1t">Bileklik</h3><p data-i18n="carry.c1p">Su geçirmez silikon; duşta, sporda, uykuda üzerinde.</p></article>
@@ -203,7 +203,7 @@
             <div class="layer active" id="layerChip" role="tabpanel" aria-labelledby="tabChip">
               <div class="layer-bar offline"><span>⌁ NFC</span><span data-i18n="demo.noLogin">giriş gerekmez</span></div>
               <div class="chip-view">
-                <p class="chip-title">✚ HayatNFC · <span data-i18n="demo.emergency">ACİL</span></p>
+                <p class="chip-title">✚ HayatYanımda · <span data-i18n="demo.emergency">ACİL</span></p>
                 <p><b>Deniz Y*****</b></p>
                 <p><span data-i18n="demo.blood">Kan grubu</span>: <b>0 Rh−</b></p>
                 <p class="crit-line"><span data-i18n="demo.allergy">Alerji</span>: <b data-i18n="demo.allergyVal">Penisilin (anafilaksi)</b></p>
@@ -266,7 +266,7 @@
       <span class="num">05</span>
       <p class="kicker" data-i18n="trust.kicker">GÜVEN VE GİZLİLİK</p>
       <h2 id="trustTitle" data-i18n="trust.title">Doğru bilgi, yalnızca doğru kişiye.</h2>
-      <p class="block-lead" data-i18n="trust.lead">Sağlık verisi en hassas veri türlerinden biridir. HayatNFC hız kadar mahremiyeti de tasarımın merkezine alır.</p>
+      <p class="block-lead" data-i18n="trust.lead">Sağlık verisi en hassas veri türlerinden biridir. HayatYanımda hız kadar mahremiyeti de tasarımın merkezine alır.</p>
     </div>
 
     <!-- Karşılaştırma -->
@@ -280,7 +280,7 @@
         </ul>
       </div>
       <div class="compare-col strong">
-        <p class="compare-label">HayatNFC</p>
+        <p class="compare-label">HayatYanımda</p>
         <ul>
           <li data-i18n="trust.b1">Bileklik veya kart, her zaman üzerinde</li>
           <li data-i18n="trust.b2">Pasif çip, pil ve şarj gerektirmez</li>
@@ -388,7 +388,7 @@
     </div>
     <div class="faq">
       <details><summary data-i18n="faq.q1">Etiketi bulan biri sağlık bilgilerimi görebilir mi?</summary><p data-i18n="faq.a1">Sen açık rıza vermedikçe hiçbir bilgini göremez. Rıza verirsen yalnızca tek tek seçtiğin bilgileri görür; rızanı istediğin an geri alabilirsin. Tam profil yalnızca yetkili görevli hesabıyla açılır.</p></details>
-      <details><summary data-i18n="faq.q2">iPhone'da çalışır mı?</summary><p data-i18n="faq.a2">Evet. Etikete yazılan bağlantı iPhone'da doğrudan Safari'de açılır. Android'de Web NFC desteği tarayıcıya göre değişir; QR kod her iki sistemde de çalışır.</p></details>
+      <details><summary data-i18n="faq.q2">iPhone'da çalışır mı?</summary><p data-i18n="faq.a2">Evet. Etikete yazılan bağlantı iPhone'da doğrudan Safari'de açılır. Android'de Web NFC desteği tarayıcıya göre değişir.</p></details>
       <details><summary data-i18n="faq.q3">Bileklik pil veya şarj ister mi?</summary><p data-i18n="faq.a3">Hayır. NFC çipi pasiftir. Enerjisini okuyan telefondan alır.</p></details>
       <details><summary data-i18n="faq.q4">Bilgilerimi nasıl güncellerim?</summary><p data-i18n="faq.a4">Hesabına giriş yap, Sağlık Profilim ekranında değişikliği yapıp kaydet. Aynı kayıt güncellenir.</p></details>
       <details><summary data-i18n="faq.q5">Şu an gerçek bilgimi girebilir miyim?</summary><p data-i18n="faq.a5">Hayır. Bu sürüm bir öğrenci prototipidir. Lütfen yalnızca test verisi kullan.</p></details>
@@ -646,9 +646,9 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <div class="brand small-brand">
+    <div class="brand">
       <span class="brand-mark" aria-hidden="true">✚</span>
-      <span class="brand-text">Hayat<span class="accent">NFC</span><small data-i18n="footer.sub">Öğrenci projesi prototipi</small></span>
+      <span class="brand-text">Hayat<span class="accent">Yanımda</span><small data-i18n="brand.sub">Acil Sağlık Kimliği</small></span>
     </div>
     <p data-i18n="footer.warn">Gerçek acil durumlarda bu prototipe tek başına güvenmeyin. Acil durumda 112'yi arayın.</p>
   </div>

@@ -1,5 +1,5 @@
 /* =============================================================
-   HayatNFC — uygulama kodu
+   HayatYanımda — uygulama kodu
    Bölümler:
      1) Arayüz: ekran geçişleri, menü, kaydırma, animasyon
      2) Örnek profil (demo) etkileşimi
@@ -146,16 +146,16 @@ setLayer('chip');
    ------------------------------------------------------------- */
 let LANG = 'tr';
 const EN = {
-  'brand.sub':'Emergency health ID',
-  'nav.how':'How it works','nav.trust':'Security','nav.demo':'Sample profile',
+  'brand.sub':'Emergency Health ID',
+  'nav.how':'How It Works','nav.trust':'Security','nav.demo':'Sample Profile',
   'nav.account':'Account / Sign in','nav.profile':'My health profile','nav.responder':'Responder panel','nav.nfc':'Read tag',
-  'hero.kicker':'EMERGENCY HEALTH ID · NFC + QR',
+  'hero.kicker':'EMERGENCY HEALTH ID · NFC',
   'hero.title':'In an emergency, <em>every second</em> counts.',
-  'hero.lead':'HayatNFC aims to get blood type, allergies, chronic conditions and emergency contacts to responders through a wristband, card or tag. No phone lock, battery or extra app required.',
+  'hero.lead':'HayatYanımda aims to get blood type, allergies, chronic conditions and emergency contacts to responders through a wristband, card or tag. No phone lock, battery or extra app required.',
   'hero.cta1':'View sample profile','hero.cta2':'How does it work?',
   'hero.t1':'No health data stored on the tag','hero.t2':'Full profile for authorised responders only','hero.t3':'Row-level data security (RLS)',
   'hero.read':'NFC read · 2 s','hero.allergyVal':'Penicillin',
-  'facts.1a':'One tap','facts.1b':'Opens via NFC or QR','facts.2a':'No app','facts.2b':'The phone browser is enough',
+  'facts.1a':'One tap','facts.1b':'Opens via NFC','facts.2a':'No app','facts.2b':'The phone browser is enough',
   'facts.3a':'No charging','facts.3b':'Passive chip, no battery','facts.4a':'Two layers','facts.4b':'Basic info + authorised access',
   'problem.kicker':'THE PROBLEM','problem.title':'In an emergency, patients often cannot speak.',
   'problem.lead':'In a disaster, accident or sudden crisis, responders meet a stranger. Every decision made without knowing blood type, allergies and medication carries risk.',
@@ -164,9 +164,9 @@ const EN = {
   'problem.c3t':'Networks fail in disasters','problem.c3p':'In events like earthquakes, internet and mobile networks can be down for hours.',
   'how.kicker':'HOW IT WORKS','how.title':'Three steps from sign-up to response.',
   'how.s1t':'Create your profile','how.s1p':'Open an account with email, verify it and fill in your health profile on a separate screen. Your data is tied only to your own account.','how.s1cta':'Create account',
-  'how.s2t':'Carry it every day','how.s2p':'Wristband, card or key tag. A passive NFC chip needs no battery and never runs out. The QR code works on any phone as a backup.',
+  'how.s2t':'Carry it every day','how.s2p':'Wristband, card or key tag. A passive NFC chip needs no battery and never runs out.',
   'how.s3t':'Responders scan','how.s3p':'The responder holds a phone to the tag. The code on the tag opens the person’s record on the site. If the person gave consent, the basic details they chose appear right away; the full profile opens only for a verified responder.','how.s3cta':'See the example',
-  'carry.kicker':'HOW TO CARRY','carry.title':'One chip, several ways to carry it.','carry.lead':'Every option has the same NFC chip and QR code. Each person picks what fits their daily life.',
+  'carry.kicker':'HOW TO CARRY','carry.title':'One chip, several ways to carry it.','carry.lead':'Every option has the same NFC chip. Each person picks what fits their daily life.',
   'carry.c1t':'Wristband','carry.c1p':'Waterproof silicone; in the shower, at sport, while sleeping.',
   'carry.c2t':'Wallet card','carry.c2p':'Credit-card size, next to your ID.',
   'carry.c3t':'Key tag','carry.c3p':'The one thing you never leave home without.',
@@ -186,7 +186,7 @@ const EN = {
   'demo.disclaimer':'The person and data in this example are fictional and do not belong to a real person.',
   'status.active':'Live in prototype',
   'trust.kicker':'TRUST & PRIVACY','trust.title':'The right information, only to the right person.',
-  'trust.lead':'Health data is among the most sensitive kinds of data. HayatNFC puts privacy at the centre of the design, alongside speed.',
+  'trust.lead':'Health data is among the most sensitive kinds of data. HayatYanımda puts privacy at the centre of the design, alongside speed.',
   'trust.cmpA':'Health note on a phone','trust.a1':'Can be stuck behind the lock screen','trust.a2':'Unreachable if the battery dies','trust.a3':'No record of who looked',
   'trust.b1':'Wristband or card, always on you','trust.b2':'Passive chip, no battery or charging','trust.b3':'Every authorised view is logged',
   'trust.c1t':'Two-layer access','trust.c1p':'Basic emergency info and the full health profile are separate. Scanning a tag alone does not open the full profile.',
@@ -203,14 +203,14 @@ const EN = {
   'roles.r3tag':'INSTITUTION / ADMIN','roles.r3t':'Controls authorisation','roles.r3a':'Assigns and removes responder roles','roles.r3b':'Reviews access logs','roles.r3c':'Scales with schools, municipalities and AFAD',
   'faq.kicker':'FAQ','faq.title':'Common questions.',
   'faq.q1':'Can someone who finds my tag see my health data?','faq.a1':'Not unless you give explicit consent. If you do, they see only the items you chose one by one, and you can withdraw consent at any time. The full profile opens only with an authorised responder account.',
-  'faq.q2':'Does it work on iPhone?','faq.a2':'Yes. The link written to the tag opens directly in Safari on iPhone. Web NFC support on Android depends on the browser; the QR code works on both.',
+  'faq.q2':'Does it work on iPhone?','faq.a2':'Yes. The link written to the tag opens directly in Safari on iPhone. Web NFC support on Android depends on the browser.',
   'faq.q3':'Does the wristband need a battery or charging?','faq.a3':'No. The NFC chip is passive and takes its power from the reading phone.',
   'faq.q4':'How do I update my information?','faq.a4':'Sign in, make the change on the My health profile screen and save. The same record is updated.',
   'faq.q5':'Can I enter my real data now?','faq.a5':'No. This version is a student prototype. Please use test data only.',
   'cta.title':'Create your profile, try the prototype.','cta.lead':'Open an account with test data, save a health profile and walk through the whole flow.',
   'cta.btn1':'Create account','cta.btn2':'Sample profile',
   'notice.title':'Important: this version is a prototype.','notice.body':'Use test data only. Authorisation, guardian consent, KVKK and security reviews must be completed before collecting real health data.',
-  'footer.sub':'Student project prototype','footer.warn':'Do not rely on this prototype alone in real emergencies. In an emergency, call 112.'
+  'footer.warn':'Do not rely on this prototype alone in real emergencies. In an emergency, call 112.'
 };
 
 // Uygulama ekranlarının (kayıt, hesap, düzenleme, NFC) İngilizce karşılıkları
@@ -306,7 +306,7 @@ const MSG = {
   'islem.cevrimdisi_okundu':['Tam profil görüntülendi (çevrimdışı)','Full profile viewed (offline)'],
   'islem.cevrimdisi_bulunamadi':['Etiket bulunamadı (çevrimdışı)','Tag not found (offline)'],
   'islem.herkese_acik_okundu':['Herkese açık bilgiler görüntülendi','Public information viewed'],
-  'yontem.nfc':['NFC ile okutuldu','NFC scan'], 'yontem.baglanti':['Etiket bağlantısı (iPhone/QR)','Tag link (iPhone/QR)'],
+  'yontem.nfc':['NFC ile okutuldu','NFC scan'], 'yontem.baglanti':['Etiket bağlantısı (iPhone)','Tag link (iPhone)'],
   'yontem.elle':['Etiket kodu elle girildi','Code entered manually'], 'yontem.saha':['Saha cihazı (çevrimdışı)','Field device (offline)'],
   'tag.none':['Etiket durumunu görmek için giriş yap.','Sign in to see your tag status.'],
   'tag.stateFail':['Etiket durumu alınamadı: {e}','Could not load tag status: {e}'],
@@ -317,12 +317,12 @@ const MSG = {
   'act.wrong':['Aktivasyon kodu yanlış. Kalan deneme: {n}','Wrong activation code. Attempts left: {n}'],
   'act.wrongLocked':['Aktivasyon kodu yanlış. Çok fazla deneme yapıldığı için bu etiket 15 dakika kilitlendi.','Wrong activation code. Too many attempts; this tag is locked for 15 minutes.'],
   'act.locked':['Çok fazla yanlış deneme yapıldı. {d} dakika sonra yeniden dene.','Too many wrong attempts. Try again in {d} minutes.'],
-  'act.unknown':['Bu etiket HayatNFC etiket listesinde yok, bu yüzden bağlanamaz. Etiketi aldığın yere başvur.','This tag is not on the HayatNFC tag list, so it cannot be linked. Contact whoever you got it from.'],
+  'act.unknown':['Bu etiket HayatYanımda etiket listesinde yok, bu yüzden bağlanamaz. Etiketi aldığın yere başvur.','This tag is not on the HayatYanımda tag list, so it cannot be linked. Contact whoever you got it from.'],
   'act.needSql09':['Etiket listesi henüz kurulmamış: veritabanında 09 SQL dosyası çalıştırılmamış.','The tag list is not set up yet: the 09 SQL file has not been run in the database.'],
   'reg.done':['Etiket listeye eklendi. Etiket kodu: {k}','Tag added to the list. Tag code: {k}'],
   'reg.fail':['Etiket listeye eklenemedi: {e}','Could not add the tag to the list: {e}'],
   'pend.login':['Etiketini hesabına bağlamak için giriş yap.','Sign in to link the tag to your account.'],
-  'tag.invalid':['Bu bir HayatNFC etiket kodu veya bağlantısı değil.','This is not a HayatNFC tag code or link.'],
+  'tag.invalid':['Bu bir HayatYanımda etiket kodu veya bağlantısı değil.','This is not a HayatYanımda tag code or link.'],
   'tag.linked':['Etiket profiline bağlandı. Artık okutulduğunda bilgilerin görünecek.','Tag linked to your profile. Your information will now appear when it is scanned.'],
   'tag.linkFail':['Bağlanamadı: {e}','Could not link: {e}'],
   'tag.cancelSure':['Emin misin? İptal için tekrar bas','Sure? Press again to cancel'],
@@ -330,10 +330,10 @@ const MSG = {
   'tag.cancelFail':['İptal edilemedi: {e}','Could not cancel: {e}'],
   'tag.noNfc':['Bu cihazda NFC ile okuma yok. Etiket kodunu veya bağlantısını yazarak bağlayabilirsin.','No NFC reading on this device. You can link by typing the tag code or link.'],
   'tag.holdMine':['Etiketini telefonun arkasına yaklaştır…','Hold your tag to the back of the phone…'],
-  'tag.notOurs':['Bu etiket HayatNFC biçiminde değil.','This tag is not in HayatNFC format.'],
+  'tag.notOurs':['Bu etiket HayatYanımda biçiminde değil.','This tag is not in HayatYanımda format.'],
   'tag.nfcFail':['NFC başlatılamadı: {e}','Could not start NFC: {e}'],
   'm.searching':['Etiket kodu geçerli. Veritabanında aranıyor…','Valid tag code. Searching the database…'],
-  'm.notFormat':['Bu etiket HayatNFC biçiminde değil.','This tag is not in HayatNFC format.'],
+  'm.notFormat':['Bu etiket HayatYanımda biçiminde değil.','This tag is not in HayatYanımda format.'],
   'm.notFound':['Bu etiket hiçbir aktif profile bağlı değil (yeni, iptal edilmiş veya hiç bağlanmamış).','This tag is not linked to any active profile (new, cancelled or never linked).'],
   'm.newTag':['Bu etiket şu anda bir hesaba bağlı değil (yeni veya iptal edilmiş olabilir). Seninse hesabına kaydedebilirsin.','This tag is not linked to an account right now (it may be new or cancelled). If it is yours, you can register it.'],
   'm.staffFound':['Profil bulundu.','Profile found.'],
@@ -342,7 +342,7 @@ const MSG = {
   'm.needStaff':['Bu kişinin herkese açık bilgisi yok. Tam profil için yetkili görevli girişi gerekir.','This person has no public information. Responder sign-in is required for the full profile.'],
   'm.participant':['Görevli değilsin; yalnızca herkese açık bilgileri görebilirsin. Bu senin etiketinse profiline bağlayabilirsin.','You are not a responder; you can see public information only. If this is your tag, you can link it to your profile.'],
   'm.fail':['Profil alınamadı: {e}','Could not get profile: {e}'],
-  'm.offlineNoDb':['Veritabanına bağlanılamadı (internet yok olabilir). Elle kod girişi ve Hayat Yanımda asistanı yine çalışır.','Could not reach the database (no internet?). Manual code entry and the Hayat Yanımda assistant still work.'],
+  'm.offlineNoDb':['Veritabanına bağlanılamadı (internet yok olabilir). Elle kod girişi ve Hayat Yanımda AI asistanı yine çalışır.','Could not reach the database (no internet?). Manual code entry and the Hayat Yanımda AI assistant still work.'],
   'm.offlineEmpty':['İnternet yok ve saha cihazı henüz hiç eşitlenmemiş; yerel kopya boş.','No internet and the field device has never synced; the local copy is empty.'],
   'm.offlineAsk':['İnternet yok. Saha cihazındaki yerel kopya kullanılacak (son eşitleme: {d}, {n} profil).','No internet. The field device’s local copy will be used (last sync: {d}, {n} profiles).'],
   'm.offlineNotFound':['Bu etiket yerel kopyada yok (son eşitleme: {d}). Etiket bu tarihten sonra bağlanmış olabilir.','This tag is not in the local copy (last sync: {d}). It may have been linked after that.'],
@@ -386,7 +386,7 @@ const MSG = {
   'mg.hold':['Etiketi telefonun arkasına yaklaştır ve güncelleme bitene kadar sabit tut…','Hold the tag to the back of the phone until the update finishes…'],
   'mg.done':['Etiket yeni adrese taşındı. Kod aynı kaldı ({k}), kişiye bağlantısı korunuyor.','Tag moved to the new address. The code is unchanged ({k}) and stays linked to its owner.'],
   'mg.already':['Bu etiket zaten yeni adreste. Bir şey yapmaya gerek yok.','This tag already points to the new address. Nothing to do.'],
-  'mg.notOurs':['Bu etikette HayatNFC kodu bulunamadı.','No HayatNFC code found on this tag.']
+  'mg.notOurs':['Bu etikette HayatYanımda kodu bulunamadı.','No HayatYanımda code found on this tag.']
 };
 
 function t(k, v = {}) {
@@ -1047,7 +1047,7 @@ $('#myTagCancelBtn').addEventListener('click', async () => {
   else say($('#myTagStatus'), 'tag.cancelDone');
   etiketDurumunuYukle();
 });
-/** Bir HayatNFC etiketi okuyup kodunu verir; durum mesajlarını el'e yazar. */
+/** Bir HayatYanımda etiketi okuyup kodunu verir; durum mesajlarını el'e yazar. */
 async function tekEtiketOku(el, okununca) {
   if (!('NDEFReader' in window) || !window.isSecureContext) { say(el, 'tag.noNfc', {}, true); return; }
   try {

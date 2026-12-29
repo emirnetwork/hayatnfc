@@ -1,5 +1,5 @@
 /* =============================================================
-   Hayat Yanımda — HayatNFC acil durum yönlendirme asistanı
+   Hayat Yanımda — HayatYanımda acil durum yönlendirme asistanı
    Kendi stilini ve penceresini kendisi ekler. Bilgi tabanı: bilgi_tabani.json
    (Pi sunucusu ile AYNI dosya). Cevap üretilmez, kayıt olduğu gibi gösterilir.
    Cevap kaynağı, sırayla:
@@ -25,19 +25,19 @@
   const DIL = () => (document.documentElement.lang === 'en' ? 'en' : 'tr');
   const ARAYUZ = {
     tr: { fabSub: 'Acil Yönlendirme', sub: 'Acil Yönlendirme & Gençlik Rehberi', ph: 'Durumunu yaz (örn. alerji, deprem)', send: 'Gönder',
-          open: 'Hayat Yanımda asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…',
+          open: 'Hayat Yanımda AI asistanını aç', close: 'Kapat', msg: 'Mesaj', typing: 'yazıyor…',
           note: 'Genel ilk yardım yönlendirmesidir, tıbbi tavsiye yerine geçmez.', maybe: 'Bunlardan biri olabilir mi?',
           local: 'Yerel yapay zekâ · internetsiz çalışır', server: 'Yerel sunucu · internetsiz çalışır', tarayici: 'Tarayıcı içi · internetsiz çalışır',
           kaynak: 'Kaynak', aynen: 'kaynaktan aynen', ozet: 'kaynaktan özet', karsilastirilacak: 'Bakanlık metniyle henüz karşılaştırılmadı', modKritik: '⚠️ Hayati durum', modYerel: '📴 Yerel yapay zekâ · internetsiz', modTarayici: '📴 Tarayıcı içi arama · sunucusuz' },
     en: { fabSub: 'Emergency guidance', sub: 'Emergency guidance & youth guide', ph: 'Describe the situation (in Turkish for now)', send: 'Send',
-          open: 'Open the Hayat Yanımda assistant', close: 'Close', msg: 'Message', typing: 'typing…',
+          open: 'Open the Hayat Yanımda AI assistant', close: 'Close', msg: 'Message', typing: 'typing…',
           note: 'General first-aid guidance; not medical advice.', maybe: 'Could it be one of these?',
           local: 'Local AI · works offline', server: 'Local server · works offline', tarayici: 'In-browser · works offline',
           kaynak: 'Source', aynen: 'verbatim', ozet: 'summary of the source', karsilastirilacak: 'not yet checked against the Ministry text', modKritik: '⚠️ Life-threatening', modYerel: '📴 Local AI · offline', modTarayici: '📴 In-browser search · no server' }
   };
   const A = k => ARAYUZ[DIL()][k];
-  const KARSILAMA_EN = 'Hi, I am <b>Hayat Yanımda</b>. Describe your emergency or pick a topic below and I will guide you step by step. <i>Guidance is currently given in Turkish.</i><br><i>If life is in danger, call 112 first.</i>';
-  const KARSILAMA = 'Merhaba, ben <b>Hayat Yanımda</b>. Acil durumunu bir kelimeyle yaz veya aşağıdan seç; sana adım adım yol göstereyim.<br><i>Hayati tehlike varsa önce 112\'yi ara.</i>';
+  const KARSILAMA_EN = 'Hi, I am <b>Hayat Yanımda AI</b>. Describe your emergency or pick a topic below and I will guide you step by step. <i>Guidance is currently given in Turkish.</i><br><i>If life is in danger, call 112 first.</i>';
+  const KARSILAMA = 'Merhaba, ben <b>Hayat Yanımda AI</b>. Acil durumunu bir kelimeyle yaz veya aşağıdan seç; sana adım adım yol göstereyim.<br><i>Hayati tehlike varsa önce 112\'yi ara.</i>';
   const YUKLENEMEDI = 'Bilgi tabanı şu an yüklenemedi. Hayati tehlike varsa hemen <b>112</b>\'yi ara.';
 
   /* ---------- 3) STİL ---------- */
@@ -79,13 +79,13 @@
 
     const fab = document.createElement('button');
     fab.className = 'hy-fab'; fab.type = 'button';
-    fab.innerHTML = '<span class="hy-plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></span><span><b>Hayat Yanımda</b><small class="hy-fab-sub"></small></span>';
+    fab.innerHTML = '<span class="hy-plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></span><span><b>Hayat Yanımda AI</b><small class="hy-fab-sub"></small></span>';
 
     const panel = document.createElement('section');
-    panel.className = 'hy-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Hayat Yanımda');
+    panel.className = 'hy-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Hayat Yanımda AI');
     panel.innerHTML = `
       <div class="hy-head"><div class="hy-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></div>
-        <div><b>Hayat Yanımda</b><small class="hy-sub"></small></div>
+        <div><b>Hayat Yanımda AI</b><small class="hy-sub"></small></div>
         <button class="hy-close" type="button" aria-label="Kapat">×</button></div>
       <div class="hy-msgs" aria-live="polite"></div>
       <div class="hy-chips"></div>
