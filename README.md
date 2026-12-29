@@ -61,7 +61,7 @@ saha-cihazi/
 supabase/
 ├── kurulum.sql                      # yeni projede tek dosyayla tüm kurulum
 ├── sentetik_veri.sql                # yalnızca test projesi için uydurma veri
-└── gecmis/                          # canlı projenin adım adım geçmişi (00–13)
+└── gecmis/                          # canlı projenin adım adım geçmişi (00–14)
 ```
 Saha cihazı siteyi yandaki `site/` klasöründen yayınlar; bu yüzden cihaza repoyu bütün olarak kopyalayın.
 
