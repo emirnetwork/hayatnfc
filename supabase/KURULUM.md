@@ -87,7 +87,7 @@ Görevli okuması bundan etkilenmez.
 **Canlıya alma sırası:** önce `08_acik_riza.sql`, sonra yeni site dosyaları. 08 çalışınca mevcut kullanıcılar dahil
 herkesin herkese açık görünümü kapanır; isteyen kişi profilini düzenleyip yeniden açar.
 
-## 7) Hayat Yanımda asistanı
+## 7) Hayat Yanımda AI asistanı
 Asistan artık Supabase kullanmaz; cevaplar tarayıcıda veya saha cihazında bulunur. Eski `hayat-yanimda` fonksiyonu
 ve `GEMINI_API_KEY` sırrı yüklüyse yeni site yayına alındıktan sonra Dashboard'dan silin ve anahtarı Google tarafında iptal edin.
 
