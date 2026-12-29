@@ -59,7 +59,9 @@ saha-cihazi/
 ├── test_sorular.json / .py, test_tarayici.js, kaynak_aktar.py
 └── .env.ornek                       # ayar şablonu (anahtarlar .env'ye yazılır, GitHub'a girmez)
 supabase/
-└── 00_tablolar.sql … 11_profil_fotografi.sql
+├── kurulum.sql                      # yeni projede tek dosyayla tüm kurulum
+├── sentetik_veri.sql                # yalnızca test projesi için uydurma veri
+└── gecmis/                          # canlı projenin adım adım geçmişi (00–12)
 ```
 Saha cihazı siteyi yandaki `site/` klasöründen yayınlar; bu yüzden cihaza repoyu bütün olarak kopyalayın.
 

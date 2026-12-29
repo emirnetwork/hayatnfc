@@ -659,7 +659,7 @@ function acikGorunum(p, ogeler) {
 
 /* ---- Profil fotoğrafı ----
    Dosya, Supabase Storage'daki gizli kovada durur; profilde yalnızca yolu (<kimlik>/<rastgele ad>.jpg)
-   saklanır. Kimin indirebileceğine veritabanı karar verir (supabase/11_profil_fotografi.sql). */
+   saklanır. Kimin indirebileceğine veritabanı karar verir (supabase/kurulum.sql, bölüm 7). */
 const FOTO_KOVASI = 'profil-fotograflari', FOTO_BOYUTU = 512;
 const profilFotosu = p => p?.foto_yolu ? { yol: p.foto_yolu, gorunurluk: p.acik_foto ? 'herkes' : 'gorevli' } : null;
 const fotoOnbellek = new Map();   // yol → indirilen fotoğrafın tarayıcı içi adresi (Promise)
