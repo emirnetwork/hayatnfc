@@ -20,7 +20,7 @@ yayınlarsa, eski etiketleri okutanlar onun sitesine gider ve etiket kodları o 
 Bu yüzden eski etiketleri en kısa sürede aşağıdaki yöntemle yeniden yazın.
 
 ## Önemli: veritabanında hiçbir şey değişmez
-Veritabanı bağlantıyı değil, yalnızca **etiket kodunun hash'ini** saklar. Etiketi yeni adresle ama **aynı kodla**
+Veritabanı etiketi bağlantıyla değil, **etiket koduyla** tanır. Etiketi yeni adresle ama **aynı kodla**
 yeniden yazarsanız etiket aynı kişiye bağlı kalır. Kullanıcının yeniden bağlama yapmasına gerek yoktur.
 
 ## 1) Eski etiketleri yeniden yazmak (önerilen)

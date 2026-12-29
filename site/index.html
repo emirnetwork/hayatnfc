@@ -308,7 +308,7 @@
       <article class="card">
         <span class="card-icon teal" aria-hidden="true">#</span>
         <h3 data-i18n="trust.c4t">Etikette veri yok</h3>
-        <p data-i18n="trust.c4p">Etikette sağlık bilgisi değil, rastgele bir anahtar bulunur. Veritabanında bu anahtarın yalnızca özeti (SHA-256) saklanır.</p>
+        <p data-i18n="trust.c4p">Etikette sağlık bilgisi değil, rastgele bir anahtar bulunur. Bu anahtar herkese açık ekranda gösterilmez; kayıtlarda yalnızca yönetici görür.</p>
       </article>
       <article class="card">
         <span class="card-icon teal" aria-hidden="true">☰</span>
@@ -485,7 +485,7 @@
       <div class="dashboard-top"><div><h3 data-i18n="audit.title">Erişim kayıtları</h3><p data-i18n="audit.lead">Yalnızca yöneticiler görür. Son 30 işlem ve hangi yolla yapıldığı.</p></div>
         <button id="auditRefreshBtn" class="btn btn-ghost" type="button" data-i18n="audit.refresh">Yenile</button></div>
       <div class="table-wrap"><table class="audit-table"><thead><tr>
-        <th data-i18n="audit.time">Zaman</th><th data-i18n="audit.action">İşlem</th><th data-i18n="audit.method">Yöntem</th><th data-i18n="audit.staff">Okuyan</th><th data-i18n="audit.person">Kişi</th><th data-i18n="audit.tag">Etiket ID</th>
+        <th data-i18n="audit.time">Zaman</th><th data-i18n="audit.action">İşlem</th><th data-i18n="audit.method">Yöntem</th><th data-i18n="audit.staff">Okuyan</th><th data-i18n="audit.person">Kişi</th><th data-i18n="audit.tag">Etiket ID</th><th data-i18n="audit.code">Gizli ID</th>
       </tr></thead><tbody id="auditRows"></tbody></table></div>
     </div>
   </div>
@@ -634,10 +634,11 @@
       <div id="tagProfile" class="tag-profile hidden"></div>
       <div id="tagActions" class="nfc-actions hidden"></div>
       <div class="record-details">
-        <div class="detail"><small data-i18n="nfc.code">Etiket kodu</small><span id="tagToken">–</span></div>
         <div class="detail"><small data-i18n="nfc.tagId">Etiket ID</small><span id="tagId">–</span></div>
+        <!-- Yalnızca görevli görür (bkz. app.js gizliIdCiz) -->
+        <div id="tagTokenRow" class="detail hidden"><small data-i18n="nfc.code">Gizli ID</small><span id="tagToken">–</span></div>
         <div class="detail"><small data-i18n="nfc.serial">Çip seri numarası</small><span id="tagSerial">–</span></div>
-        <div class="detail"><small data-i18n="nfc.content">Etiketteki içerik</small><span id="tagContent">–</span></div>
+        <div id="tagContentRow" class="detail"><small data-i18n="nfc.content">Etiketteki içerik</small><span id="tagContent">–</span></div>
       </div>
     </div>
     <div class="or-line"><span data-i18n="nfc.or">veya</span></div>

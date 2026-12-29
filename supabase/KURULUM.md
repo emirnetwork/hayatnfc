@@ -12,11 +12,11 @@ Ekipte herkes kendi ücretsiz Supabase projesini açıp bu iki dosyayla aynı te
 
 ## Canlı projede değişiklik yapmak
 Canlı projeyi `kurulum.sql` ile **yeniden kurmayın**. Yeni bir değişiklik gerektiğinde:
-1. Değişikliği `gecmis/` klasörüne sıradaki numarayla küçük bir dosya olarak ekleyin (ör. `13_....sql`) ve canlıda çalıştırın.
+1. Değişikliği `gecmis/` klasörüne sıradaki numarayla küçük bir dosya olarak ekleyin (ör. `14_....sql`) ve canlıda çalıştırın.
 2. Aynı değişikliği `kurulum.sql` içine de işleyin, böylece yeni kurulumlar da aynı sonuca ulaşır.
 
-`gecmis/` klasöründeki 00–12 dosyaları canlı projenin bugüne kadarki adımlarıdır; yeni kurulumda çalıştırmayın.
-`kurulum.sql`, 00–11'in sırayla çalıştırılmasıyla oluşan sonucun aynısını kurar (29.12.2026'da yerel bir Supabase kopyasında karşılaştırıldı).
+`gecmis/` klasöründeki 00–13 dosyaları canlı projenin bugüne kadarki adımlarıdır; yeni kurulumda çalıştırmayın.
+`kurulum.sql`, 00–11'in sırayla çalıştırılmasıyla oluşan sonucun aynısını kurar (29.12.2026'da yerel bir Supabase kopyasında karşılaştırıldı). 13 de ayrıca işlendi.
 
 ## Görevli ve yönetici atama
 Görevli olacak kişi önce sitede normal hesap açıp e-postasını doğrulamalı. Sonra SQL Editor'de:
@@ -41,7 +41,7 @@ Site `https://emirnetwork.github.io/hayatnfc/` adresinde yayınlanıyor. E-posta
 1. **Kullanıcı** profilini kaydeder, sonra **Sağlık Profilim → Etiketim** bölümünden etiketini okutup ya da kodunu yazıp, kutudaki aktivasyon koduyla bağlar. Yeni etiketi önce okutup sonra hesap açan kişide site etiketi 24 saat hatırlar.
 2. **Görevli** giriş yapıp etiketi okutur ve yalnızca o kişinin acil profilini görür. Toplu profil listesi yoktur.
 3. Her okuma, bağlama ve iptal `access_audit` tablosuna yazılır; kayıtları yalnızca **yönetici** görür.
-4. Veritabanında etiket kodunun kendisi değil, SHA-256 hash'i saklanır.
+4. Etiketler SHA-256 hash'leriyle eşleştirilir. Kodun kendisi yalnızca yöneticinin erişim kayıtları için ayrı bir tabloda durur (bkz. bölüm 9).
 5. Etiket kaybolursa kullanıcı **Etiketimi iptal et** ile onu geçersiz kılar.
 
 ## 4) Çevrimdışı (internetsiz) saha modu
@@ -93,11 +93,13 @@ ve `GEMINI_API_KEY` sırrı yüklüyse yeni site yayına alındıktan sonra Dash
 
 ## 9) Erişim kayıtlarında etiket ID'si
 
-Erişim kayıtları tablosuna **Etiket ID** sütunu gelir (ör. `3F9A-12C7`).
+Erişim kayıtlarında iki sütun vardır: **Etiket ID** (kısa kimlik, ör. `3F9A-12C7`) ve **Gizli ID** (etiketin uzun kodu, yani bağlantıdaki `?tag=` değeri).
 
 - ID, etiket kodunun hash'inden üretilir. Aynı ID etiket okutulunca ekranda da yazar, böylece kayıt ile eldeki etiket eşleştirilebilir.
-- Etiket kodunun kendisi yine saklanmaz ve ID'den bulunamaz.
-- 29.12.2026'dan önceki eski kayıtlarda bu sütun boş (`—`) kalır.
+- Etiket ID'den gizli ID bulunamaz. Gizli ID'yi etiket okutulunca yalnızca görevli, erişim kayıtlarında yalnızca yönetici görür.
+- Gizli ID `etiket_kodlari` tablosunda açık hâliyle durur ve etiket okutulunca ya da bağlanınca kaydedilir. Bu tablo sızarsa kodu alan kişi, etikete dokunmadan "Herkes" işaretli bilgileri okuyabilir. Vazgeçerseniz `delete from public.etiket_kodlari;` yeterlidir, okuma ve bağlama etkilenmez.
+- Çevrimdışı okumalarda gizli ID, etiket internet varken en az bir kez okutulduysa görünür.
+- 29.12.2026'dan önceki eski kayıtlarda bu sütunlar boş (`—`) kalır.
 
 ## 10) Profil fotoğrafı
 
