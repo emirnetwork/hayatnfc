@@ -13,14 +13,16 @@ Supabase panelinde **SQL Editor → New query** açın. Dosyaları sırayla yap�
 | 6 | `07_sadelestirme.sql` | Kullanılmayan eski tabloları ve yinelenen politikaları siler, izinleri daraltır |
 | 7 | `08_acik_riza.sql` | Herkese açık bilgileri isteğe bağlı ve açık rızaya bağlı yapar (bkz. bölüm 6) |
 | 8 | `09_etiket_listesi.sql` | Yalnızca sizin ürettiğiniz etiketlerin, aktivasyon koduyla bağlanmasını sağlar (bkz. bölüm 8) |
-| 9 | `06_sentetik_veri.sql` | **Yalnızca test projesinde:** 10 kişilik uydurma veri ve `sentetik_etiket_01` … `10` etiketleri |
+| 9 | `10_erisim_etiket_id.sql` | Erişim kayıtlarına hangi etiketin okutulduğunu ekler (bkz. bölüm 9) |
+| 10 | `06_sentetik_veri.sql` | **Yalnızca test projesinde:** 10 kişilik uydurma veri ve `sentetik_etiket_01` … `10` etiketleri |
 
-Hepsi tekrar çalıştırılabilir; yalnızca 04 veya 05'i yeniden çalıştırırsanız ardından 08'i, 01'i yeniden çalıştırırsanız ardından 09'u da yeniden çalıştırın. Sonuç ekranında:
+Hepsi tekrar çalıştırılabilir; yalnızca 04 veya 05'i yeniden çalıştırırsanız ardından 08'i, 01'i yeniden çalıştırırsanız ardından 09'u da yeniden çalıştırın. 01, 04, 05, 08 veya 09'dan sonra en son 10'u da yeniden çalıştırın. Sonuç ekranında:
 - 0. dosyanın sonunda 4 tablo adı listelenmeli.
 - 1. dosyanın sonunda 7 fonksiyon adı listelenmeli.
 - 2. dosyanın sonunda yalnızca `hayatnfc_kendi_profilini_...` politikaları kalmalı.
 - `08_acik_riza.sql` sonunda `acik` ile başlayan 5 sütun listelenmeli.
 - `09_etiket_listesi.sql` sonunda 2 fonksiyon listelenmeli.
+- `10_erisim_etiket_id.sql` sonunda `token_hash` sütunu listelenmeli.
 - `06_sentetik_veri.sql` sonunda 10 sentetik kişi listelenmeli.
 
 Ekipte herkes kendi ücretsiz Supabase projesini açıp bu dosyaları tablodaki sırayla çalıştırarak aynı test ortamını kurabilir.
@@ -104,3 +106,11 @@ SQL Editor'da `09_etiket_listesi.sql` dosyasını çalıştırın (08'den sonra)
 - Yazılmış ama bağlanmamış etiketleri yönetici aynı bölümdeki **Yazılmış etiketi okut ve ekle** ile listeye ekler.
 - Aktivasyon kartı kaybolursa aynı işlem yeni bir kod üretir, eskisi geçersiz olur.
 - Kişi başka bir etikete geçerse eski etiketi yeniden bağlamak için yine aktivasyon kodu gerekir.
+
+## 9) Erişim kayıtlarında etiket ID'si
+
+SQL Editor'da `10_erisim_etiket_id.sql` dosyasını çalıştırın (09'dan sonra). Erişim kayıtları tablosuna **Etiket ID** sütunu gelir (ör. `3F9A-12C7`).
+
+- ID, etiket kodunun hash'inden üretilir. Aynı ID etiket okutulunca ekranda da yazar, böylece kayıt ile eldeki etiket eşleştirilebilir.
+- Etiket kodunun kendisi yine saklanmaz ve ID'den bulunamaz.
+- Dosya çalıştırılmadan önceki kayıtlarda bu sütun boş (`—`) kalır.

@@ -396,6 +396,7 @@ textarea{resize:vertical}
 .tag-result{margin:18px auto 0;max-width:560px;text-align:left;border:1px solid var(--line,#e2dccf);border-radius:16px;padding:16px 18px;background:#fff}
 .tag-result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .tag-result .detail span{word-break:break-all}
+.tag-result .nfc-actions{margin-top:14px}
 .nfc-writer{margin:22px auto 0;max-width:560px;text-align:left;border-top:1px dashed var(--line,#e2dccf);padding-top:14px}
 .nfc-writer summary{cursor:pointer;font-weight:600}
 .nfc-writer code{word-break:break-all;font-size:.85em}
